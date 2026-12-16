@@ -112,7 +112,8 @@ prompts in CLI mode and supports `--json`. Guided setup and `--web`
 reject `--json`; guided setup also requires a terminal.
 
 If setup commits but cannot deliver its output, it exits with an error and
-reports that the instance is initialized. JSON errors include `"initialized": true`. Recover the password with `dopbase admin reset-password EMAIL` using the
+reports that the instance is initialized. JSON errors include `"initialized": true`. Recover the password with `dopbase admin reset-password EMAIL`, or
+`dopbase --json admin reset-password EMAIL` for a generated one, using the
 same instance options. Running setup again never replaces an existing account.
 
 ## Web setup

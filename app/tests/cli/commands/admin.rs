@@ -246,7 +246,9 @@ async fn offline_password_reset_updates_the_account_and_revokes_sessions() {
 
 #[cfg(unix)]
 mod reset_password {
-  use super::super::support::{EMAIL, Fixture, PASSWORD, command, terminal::Terminal};
+  use super::super::support::{
+    EMAIL, Fixture, PASSWORD, command, output, success, terminal::Terminal,
+  };
   use serde_json::json;
 
   const NEW_PASSWORD: &str = "replacement-password-123";
@@ -306,6 +308,32 @@ mod reset_password {
     .unwrap();
     assert_eq!(running, 1);
     assert!(app::services::audit_chain::verify(pool).await.unwrap().ok);
+  }
+
+  #[tokio::test(flavor = "multi_thread")]
+  async fn json_sets_a_generated_password_without_a_terminal() {
+    let fixture = Fixture::new().await;
+    let _lock = app::server::InstanceLock::acquire(&app::config::sqlite_url(
+      &fixture.data_dir.join("dopbase.db"),
+    ))
+    .unwrap();
+    // Closed stdin, as in a script or `docker exec` without `-it`.
+    let mut cmd = command(&fixture.data_dir);
+    cmd.args(["--json", "admin", "reset-password", EMAIL]);
+    let printed = success(&output(cmd, None).await);
+    assert_eq!(printed["email"], EMAIL);
+    assert_eq!(printed["serverRunning"], true);
+    let password = printed["password"].as_str().unwrap();
+
+    assert_eq!(login(&fixture, password).await, 200);
+    assert_eq!(login(&fixture, PASSWORD).await, 401);
+    let generated: i64 = sqlx::query_scalar(
+      "SELECT COUNT(*) FROM audit_events WHERE action='admin.password_reset' AND json_extract(metadata,'$.generated')=1",
+    )
+    .fetch_one(fixture.state.db.pool())
+    .await
+    .unwrap();
+    assert_eq!(generated, 1);
   }
 
   #[tokio::test]

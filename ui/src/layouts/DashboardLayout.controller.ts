@@ -6,11 +6,14 @@ import { isPageName, visibleSections } from "~/navigation/access-map";
 import { prefetchRoute } from "~/navigation/prefetch";
 import { pendingRoute } from "~/navigation/progress";
 import type { PageName } from "~/navigation/access-map";
-import { formatRole } from "~/utils/format";
+import { formatRole, isCloudHost } from "~/utils/format";
+
+const CLOUD_CONSOLE_URL = "https://cloud.dopbase.com";
 
 /**
  * DashboardLayout controller: the sidebar sections this account can open,
- * the account menu (email, role name, which links it offers) and the
+ * the account menu (email, role name, which links it offers, including
+ * Dopbase Cloud for root on a Cloud workspace) and the
  * logout action. Logout always routes back to the login
  * screen — even when the server call fails — because the auth store has
  * already cleared the local session by the time the error surfaces.
@@ -50,6 +53,12 @@ export function useDashboardLayoutController() {
   // Root has no personal tokens; the Account page hides the card for root.
   const showPersonalTokens = computed(
     () => !auth.isRoot && auth.can("tokens.personal"),
+  );
+  // Root is the workspace owner, the only one who can open its Cloud account.
+  const cloudConsoleUrl = computed(() =>
+    auth.isRoot && isCloudHost(window.location.hostname)
+      ? CLOUD_CONSOLE_URL
+      : null,
   );
   const sessionExpired = computed(() => auth.sessionExpired);
   const loggingOut = ref(false);
@@ -103,6 +112,7 @@ export function useDashboardLayoutController() {
     pendingPage,
     prefetch,
     showPersonalTokens,
+    cloudConsoleUrl,
     sessionExpired,
     loggingOut,
     navOpen,

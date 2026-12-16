@@ -28,6 +28,7 @@ const props = defineProps<{
   email: string;
   roleName: string;
   showPersonalTokens: boolean;
+  cloudConsoleUrl: string | null;
   loggingOut: boolean;
 }>();
 
@@ -96,6 +97,7 @@ const icons: Record<PageName, Component> = {
       :email="email"
       :role-name="roleName"
       :show-personal-tokens="showPersonalTokens"
+      :cloud-console-url="cloudConsoleUrl"
       :logging-out="loggingOut"
       @logout="emit('logout')" />
   </div>

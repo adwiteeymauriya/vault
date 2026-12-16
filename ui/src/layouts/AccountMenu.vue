@@ -12,15 +12,17 @@ import { DOCS_URL } from "~/utils/docs";
 
 /**
  * AccountMenu — the sidebar footer. Shows the signed-in email and role
- * name, without an avatar, and opens links to Account, Personal tokens and the docs, plus
- * Sign out. It renders what it's given: the layout controller decides
- * whether Personal tokens shows. Closes on Escape, an outside click, or
- * a chosen link.
+ * name, without an avatar, and opens links to Account, Personal tokens,
+ * Dopbase Cloud and the docs, plus Sign out. It renders what it's given:
+ * the layout controller decides whether Personal tokens and Dopbase Cloud
+ * show. Closes on Escape, an outside click, or a chosen link.
  */
 defineProps<{
   email: string;
   roleName: string;
   showPersonalTokens: boolean;
+  /** Where Dopbase Cloud links; `null` hides it. */
+  cloudConsoleUrl: string | null;
   loggingOut: boolean;
 }>();
 
@@ -81,6 +83,17 @@ const itemClass =
         <KeyIcon class="h-4 w-4 text-ink-muted" />
         Personal tokens
       </RouterLink>
+      <a
+        v-if="cloudConsoleUrl"
+        :href="cloudConsoleUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        :class="itemClass"
+        data-testid="cloud-console-link"
+        @click="close">
+        <ExternalLinkIcon class="h-4 w-4 text-ink-muted" />
+        Dopbase Cloud
+      </a>
       <a
         :href="DOCS_URL"
         target="_blank"

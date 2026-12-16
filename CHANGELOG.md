@@ -10,6 +10,15 @@ All notable changes to Dopbase are documented in this file.
   prints it once in the JSON. It asks nothing and needs no terminal, so it
   works in scripts and `docker exec` without `-it`. See
   [admin commands](docs/cli/commands.md#server-administration).
+- On Dopbase Cloud, root's account menu has a **Dopbase Cloud** link back to
+  the Cloud console, for the plan and billing. It shows only to root and only
+  on a `*.dopbase.dev` workspace, so self-hosted servers don't have it.
+
+### Changed
+
+- `dopbase server start` no longer prints the `Reporting:` line. Error
+  reporting works as before; the
+  [environment variables](docs/cli/environment-variables.md) page covers it.
 
 ## 0.2.4 - 2026-12-12
 

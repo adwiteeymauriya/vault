@@ -24,11 +24,13 @@ const { controller } = await vi.hoisted(async () => {
       loadError: ref(null),
       actionError: ref<string | null>(null),
       revealedKey: none<string>(),
+      revealingKey: none<string>(),
       revealedValue: none<string>(),
       revealedFile: none<{ name: string; encoding: string; size: number }>(),
       revealCountdown: ref("28s"),
       showReferences: ref(false),
       revealedResolved: none<FilledInValue>(),
+      resolvingReferences: ref(false),
       setShowReferences: vi.fn(),
       editorHiddenFiles: ref<string[]>([]),
       editorContent: ref(""),
@@ -51,7 +53,9 @@ const { controller } = await vi.hoisted(async () => {
       backToEditing: vi.fn(),
       reload: vi.fn(),
       setSecret: vi.fn(async () => undefined),
+      generateSecret: vi.fn(async () => undefined),
       deleteSecret: vi.fn(async () => undefined),
+      exportSecretsFile: vi.fn(async () => undefined),
     },
   };
 });

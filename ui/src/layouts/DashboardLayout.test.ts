@@ -23,6 +23,7 @@ const { controller } = await vi.hoisted(async () => {
       pendingPage: ref<string | null>(null),
       prefetch: vi.fn(),
       showPersonalTokens: ref(true),
+      cloudConsoleUrl: ref<string | null>(null),
       loggingOut: ref(false),
       sessionExpired: ref(false),
       navOpen: ref(false),
@@ -48,6 +49,7 @@ afterEach(() => {
   controller.sessionExpired.value = false;
   controller.navOpen.value = false;
   controller.showPersonalTokens.value = true;
+  controller.cloudConsoleUrl.value = null;
   controller.logout.mockClear();
   controller.pendingPage.value = null;
   controller.prefetch.mockClear();
@@ -194,5 +196,22 @@ describe("DashboardLayout", () => {
     expect(
       aside?.querySelector('[data-testid="account-menu"]')?.textContent,
     ).not.toContain("Personal tokens");
+  });
+
+  it("hands the Cloud console address to the account menu", async () => {
+    controller.cloudConsoleUrl.value = "https://cloud.dopbase.com";
+    mountLayout();
+    const aside = document.body.querySelector<HTMLElement>("aside");
+
+    aside
+      ?.querySelector<HTMLButtonElement>('[data-testid="account-menu-button"]')
+      ?.click();
+    await nextTick();
+
+    expect(
+      aside
+        ?.querySelector('[data-testid="cloud-console-link"]')
+        ?.getAttribute("href"),
+    ).toBe("https://cloud.dopbase.com");
   });
 });

@@ -1,5 +1,5 @@
 import { nextTick } from "vue";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { freshPinia } from "~/tests/pinia";
 import { useDashboardLayoutController } from "./DashboardLayout.controller";
 import * as authApi from "~/services/auth.api";
@@ -117,6 +117,40 @@ describe("useDashboardLayoutController", () => {
     const c = mountController(useDashboardLayoutController).controller;
 
     expect(c.showPersonalTokens.value).toBe(false);
+  });
+
+  describe("Dopbase Cloud link", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    function onHost(hostname: string): void {
+      vi.stubGlobal("location", { ...window.location, hostname });
+    }
+
+    it("links root on a Cloud workspace to the Cloud console", () => {
+      onHost("acme.dopbase.dev");
+      signInRoot();
+      const c = mountController(useDashboardLayoutController).controller;
+
+      expect(c.cloudConsoleUrl.value).toBe("https://cloud.dopbase.com");
+    });
+
+    it("gives root on a self-hosted server no Cloud link", () => {
+      onHost("vault.acme.com");
+      signInRoot();
+      const c = mountController(useDashboardLayoutController).controller;
+
+      expect(c.cloudConsoleUrl.value).toBeNull();
+    });
+
+    it("gives anyone but root no Cloud link, even on Cloud", () => {
+      onHost("acme.dopbase.dev");
+      signInMember();
+      const c = mountController(useDashboardLayoutController).controller;
+
+      expect(c.cloudConsoleUrl.value).toBeNull();
+    });
   });
 
   it("shows root every section", () => {

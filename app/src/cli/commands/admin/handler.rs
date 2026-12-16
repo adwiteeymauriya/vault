@@ -9,6 +9,7 @@ use std::{
   io::{self, IsTerminal},
   path::{Path, PathBuf},
 };
+use zeroize::Zeroizing;
 use zip::{CompressionMethod, ZipWriter, write::SimpleFileOptions};
 
 pub(crate) async fn execute(
@@ -21,7 +22,7 @@ pub(crate) async fn execute(
       email,
       config,
       master_key_file,
-    } => reset_password(email, data_dir, config, master_key_file).await?,
+    } => reset_password(email, data_dir, config, master_key_file, json_output).await?,
     AdminCommand::Passcode { email, ttl, config } => {
       issue_passcode(email, ttl, data_dir, config, json_output).await?
     }
@@ -502,15 +503,19 @@ pub fn factory_reset_quarantine_path(data_dir: &Path) -> Result<PathBuf> {
 /// Set a new password straight in the instance's database. It works with
 /// the server running or stopped. It never creates an instance, a master
 /// key or runs migrations, so pointing it at the wrong directory changes
-/// nothing.
+/// nothing. With `--json` it generates the password instead of asking, so
+/// it needs no terminal, and prints it once.
 async fn reset_password(
   email: String,
   data_dir: Option<PathBuf>,
   config: Option<PathBuf>,
   master_key_file: Option<PathBuf>,
+  json_output: bool,
 ) -> Result<()> {
-  if !io::stdin().is_terminal() {
-    bail!("password reset requires an interactive terminal");
+  if !json_output && !io::stdin().is_terminal() {
+    bail!(
+      "password reset requires an interactive terminal. Pass --json to set a random password and print it"
+    );
   }
   let config = ServerConfig::load(&ServerOverrides {
     data_dir,
@@ -530,16 +535,29 @@ async fn reset_password(
 
   crate::services::db::refuse_legacy(&config.database_url).await?;
   let db = crate::services::db::DbClient::connect(&config.database_url).await?;
-  let reset = reset_password_in(&db, &config, email.trim()).await;
+  let reset = reset_password_in(&db, &config, email.trim(), json_output).await;
   db.close().await;
-  let running = reset?;
+  let reset = reset?;
 
+  if let Some(password) = &reset.generated {
+    let mut rendered = Zeroizing::new(serde_json::to_string_pretty(&GeneratedPassword {
+      email: &reset.email,
+      password,
+      data_dir: &config.data_dir,
+      server_running: reset.server_running,
+    })?);
+    rendered.push('\n');
+    // The old password is already gone, so say how to get a usable one.
+    return output::print_raw(&rendered).context(
+      "the password was changed but could not be shown. Run the command again to set a new one",
+    );
+  }
   output::print_success(&format!(
     "Password reset on the instance in {}.",
     config.data_dir.display()
   ));
   output::print_text("All sessions on this instance were revoked.");
-  if running {
+  if reset.server_running {
     output::print_text(
       "If too many wrong passwords paused sign-in for this account, that pause still runs out on its own.",
     );
@@ -547,12 +565,30 @@ async fn reset_password(
   Ok(())
 }
 
-/// Returns whether the server was running when the password was written.
+struct PasswordReset {
+  email: String,
+  server_running: bool,
+  /// The new password when it was generated rather than typed.
+  generated: Option<Zeroizing<String>>,
+}
+
+/// What `--json admin reset-password` prints. It borrows the password, so
+/// the only copies are the `Zeroizing` ones that are wiped on drop.
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct GeneratedPassword<'a> {
+  email: &'a str,
+  password: &'a str,
+  data_dir: &'a Path,
+  server_running: bool,
+}
+
 async fn reset_password_in(
   db: &crate::services::db::DbClient,
   config: &ServerConfig,
   email: &str,
-) -> Result<bool> {
+  generate: bool,
+) -> Result<PasswordReset> {
   check_schema(db).await?;
   crate::services::crypto::CryptoService::open_existing(db.pool(), &config.master_key.path).await?;
   let admin: Option<(String, String)> =
@@ -561,11 +597,15 @@ async fn reset_password_in(
       .fetch_optional(db.pool())
       .await?;
   let (admin_id, normalized) = admin.context("no administrator exists with that email")?;
-  let password = prompt::new_password(
-    "New password:",
-    "Confirm new password:",
-    crate::cli::CliCancelled::PasswordConfirmation,
-  )?;
+  let password = if generate {
+    Zeroizing::new(crate::services::token::generate("")?)
+  } else {
+    prompt::new_password(
+      "New password:",
+      "Confirm new password:",
+      crate::cli::CliCancelled::PasswordConfirmation,
+    )?
+  };
   let hash = crate::modules::common::hash_password(&password)
     .map_err(|_| anyhow::anyhow!("password hashing failed"))?;
 
@@ -613,7 +653,7 @@ async fn reset_password_in(
     None,
     Some("admin"),
     Some(&admin_id),
-    json!({"email":normalized,"serverRunning":running}),
+    json!({"email":normalized,"serverRunning":running,"generated":generate}),
   )
   .await?;
   tx.commit().await?;
@@ -622,7 +662,11 @@ async fn reset_password_in(
     db.checkpoint().await?;
   }
   drop(lock);
-  Ok(running)
+  Ok(PasswordReset {
+    email: normalized,
+    server_running: running,
+    generated: generate.then_some(password),
+  })
 }
 
 /// Refuse a database this binary cannot safely write: one that isn't a

@@ -149,6 +149,11 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 debug = false
 
+# `debug = false` implies `strip = "debuginfo"`, which hits the same macOS 27
+# LINKEDIT bug as the release note below: sqlx-macros then fails to load.
+[profile.dev.package.sqlx-macros]
+strip = false
+
 [profile.release]
 opt-level = "z"
 strip = "symbols"

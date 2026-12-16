@@ -343,5 +343,5 @@ step("Checking the pushed tags");
 checkPushed(version);
 
 console.log(
-  `\nPublished ${IMAGE}:${version} and ${IMAGE}:latest. The Docker Hub description doesn't change with a push: paste docker/DOCKERHUB.md on the repository page if it changed.`,
+  `\nPublished ${IMAGE}:${version} and ${IMAGE}:latest. The Release workflow updates the Docker Hub description; after a push by hand, paste docker/DOCKERHUB.md on the repository page if it changed.`,
 );

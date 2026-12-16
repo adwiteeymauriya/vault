@@ -394,6 +394,8 @@ jobs:
   # The image installs the binary from the GitHub release, so it waits for
   # that release. publish:docker refuses a tag Docker Hub already has or a
   # version older than its newest tag, and pushes <version> and latest.
+  # Then it copies docker/DOCKERHUB.md to the Docker Hub page, which a push
+  # never changes.
   docker:
     name: Publish Docker image
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
@@ -429,7 +431,6 @@ jobs:
           esac
 
       - name: Check out release source
-        if: steps.hub.outputs.published == 'false'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -465,3 +466,15 @@ jobs:
           DOPBASE_DOCKER_BUILDER: ${{ steps.buildx.outputs.name }}
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
         run: bun run publish:docker -- --version "$RELEASE_VERSION"
+
+      # Runs even when the image was already there, so re-running the job
+      # fixes a page an earlier run couldn't update. Docker Hub's description
+      # API needs a token with Read, Write, Delete scope; Read & Write is
+      # enough to push but not for this step.
+      - name: Update the Docker Hub description
+        uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: dopbase/dopbase
+          readme-filepath: docker/DOCKERHUB.md

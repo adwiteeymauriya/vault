@@ -9,9 +9,10 @@ pub enum AdminCommand {
   /// Reset a user's password on the instance hosted on this machine.
   ///
   /// Writes to the instance's database directly, with the server running or
-  /// stopped, and needs an interactive terminal. Run it on the machine or
-  /// inside the container that hosts the server. It refuses when this CLI is
-  /// connected to a different server.
+  /// stopped, and asks for the new password in an interactive terminal. With
+  /// --json it asks nothing: it sets a random password and prints it once.
+  /// Run it on the machine or inside the container that hosts the server. It
+  /// refuses when this CLI is connected to a different server.
   #[command(after_help = RESET_PASSWORD_HELP)]
   ResetPassword {
     /// Email of the account to reset.
@@ -72,6 +73,7 @@ Examples:
 const RESET_PASSWORD_HELP: &str = "\
 Examples:
   dopbase admin reset-password admin@dopbase.com
+  dopbase --json admin reset-password admin@dopbase.com
 ";
 const PASSCODE_HELP: &str = "\
 Examples:

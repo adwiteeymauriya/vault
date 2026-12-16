@@ -2,6 +2,15 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## Unreleased
+
+### Added
+
+- `dopbase --json admin reset-password EMAIL` sets a random password and
+  prints it once in the JSON. It asks nothing and needs no terminal, so it
+  works in scripts and `docker exec` without `-it`. See
+  [admin commands](docs/cli/commands.md#server-administration).
+
 ## 0.2.4 - 2026-12-12
 
 [Dopbase](https://dopbase.com) 0.2.4 runs on Windows x64 and has a PowerShell

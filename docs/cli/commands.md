@@ -1170,6 +1170,28 @@ doesn't match, and a database a newer Dopbase version has upgraded.
 
 The command requires an interactive terminal, prompts for a new password (12 to 128 characters), updates the stored Argon2id hash, and revokes every active session on the instance. If the server is running and too many wrong passwords paused sign-in for the account, that pause still runs out on its own.
 
+With `--json` it asks nothing and needs no terminal, so it also works in a
+script or in `docker exec` without `-it`. It sets a random password, revokes
+sessions the same way, and prints the password once on stdout:
+
+```bash
+dopbase --json admin reset-password admin@dopbase.com
+```
+
+```json
+{
+  "email": "admin@dopbase.com",
+  "password": "<generated-password>",
+  "dataDir": "/srv/dopbase",
+  "serverRunning": true
+}
+```
+
+Save the password before you close the terminal. Terminal recordings,
+redirected output and CI logs keep the printed value. If the command can't
+print it, the password has still changed; run the command again to set a new
+one.
+
 `admin passcode` prints a one-time passcode and a link that signs an account
 in to the Admin UI without a password. Run it on the server machine while the
 server is running, as a user who can write the server's data directory:

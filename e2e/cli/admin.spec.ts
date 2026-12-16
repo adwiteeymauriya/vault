@@ -241,6 +241,58 @@ test(
 );
 
 test(
+  "admin reset-password --json sets a generated password without a terminal",
+  {
+    tag: "@admin",
+    annotation: about(
+      "With `--json`, `admin reset-password` asks nothing: piped, it sets a random password and prints it once, and after start that password signs in and the old one fails.",
+    ),
+  },
+  async () => {
+    test.setTimeout(60_000);
+    const instance = await Instance.create(app, "reset-json");
+    try {
+      const oldPassword = await step(
+        "dopbase server setup --email owner@dopbase.com",
+        async () => instance.setup(),
+      );
+      const reset = await step(
+        "dopbase --json admin reset-password owner@dopbase.com with piped input",
+        async () =>
+          instance
+            .cli(["--json", "admin", "reset-password", "owner@dopbase.com"])
+            .json(),
+      );
+      await step("It prints the account and a new password", async () => {
+        expect(reset.email).toBe("owner@dopbase.com");
+        expect(reset.dataDir).toBe(instance.dataDir);
+        expect(reset.password).not.toBe(oldPassword);
+      });
+
+      await step("dopbase server start", async () => {
+        await instance.startForeground();
+      });
+      await step("The printed password signs in", async () => {
+        expect(
+          await passwordLogin(
+            instance.url,
+            "owner@dopbase.com",
+            reset.password,
+          ),
+        ).toBe(200);
+      });
+      await step("The old password is refused", async () => {
+        expect(
+          await passwordLogin(instance.url, "owner@dopbase.com", oldPassword),
+        ).toBe(401);
+      });
+    } finally {
+      await instance.stop();
+    }
+  },
+);
+
+test(
   "admin factory-reset removes the instance and the next start asks for setup",
   {
     tag: "@admin",

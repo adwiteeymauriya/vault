@@ -11,6 +11,12 @@ All notable changes to Dopbase are documented in this file.
   works in scripts and `docker exec` without `-it`. See
   [admin commands](docs/cli/commands.md#server-administration).
 
+### Changed
+
+- `dopbase server start` no longer prints the `Reporting:` line. Error
+  reporting works as before; the
+  [environment variables](docs/cli/environment-variables.md) page covers it.
+
 ## 0.2.4 - 2026-12-12
 
 [Dopbase](https://dopbase.com) 0.2.4 runs on Windows x64 and has a PowerShell

@@ -32,7 +32,7 @@ use crate::{
   config::{ServerConfig, database_path, ensure_data_dir},
   constants::{
     api,
-    config::{AUDIT_RETENTION_INTERVAL, ENV_ERROR_REPORTING, LEGACY_PID_FILENAME},
+    config::{AUDIT_RETENTION_INTERVAL, LEGACY_PID_FILENAME},
     errors::{INTERNAL_ERROR, REQUEST_INVALID},
     limits,
   },
@@ -324,7 +324,6 @@ pub fn startup_banner(
   data_dir: &std::path::Path,
   docs_enabled: bool,
   web_ui_enabled: bool,
-  error_reporting: bool,
 ) -> String {
   let public_url = public_url.trim_end_matches('/');
   let heading = Style::new().effects(Effects::BOLD);
@@ -347,13 +346,6 @@ pub fn startup_banner(
   ];
   if docs_enabled {
     rows.push(format!("API Specs:  {public_url}/api/docs"));
-  }
-  // Operators should learn from the server itself that it sends data out.
-  // With reporting off nothing leaves, so there is nothing to say.
-  if error_reporting {
-    rows.push(format!(
-      "Reporting:  errors, traces and logs go to Dopbase ({ENV_ERROR_REPORTING}=false turns this off)"
-    ));
   }
   rows.join("\n")
 }
@@ -510,7 +502,6 @@ async fn serve_instance(
       &state.config.data_dir,
       state.config.docs_enabled,
       state.config.web_ui_enabled,
-      state.config.error_reporting.is_some(),
     )
   );
   if let Some(warning) = state.config.public_url_warning() {

@@ -11,6 +11,7 @@ pub struct ExportArgs {
   pub environment: Option<String>,
   /// File to write. The format is inferred from its filename by default.
   #[arg(
+    short,
     long,
     value_name = "FILE",
     conflicts_with = "stdout",

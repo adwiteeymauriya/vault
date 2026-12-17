@@ -48,9 +48,33 @@ async fn backup_download_writes_a_private_archive_without_overwriting_files() {
     &fixture
       .run(&["backup", "second", "--output", path.to_str().unwrap()])
       .await,
-    "already exists",
+    "already exists. Pass --force to overwrite it",
   );
   assert_eq!(std::fs::read(&path).unwrap(), contents);
+  // The file is checked before the server makes the backup.
+  assert!(!fixture.data_dir.join("backups/second.dop").exists());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn backup_force_replaces_an_existing_output_file() {
+  use super::support::Fixture;
+  let fixture = Fixture::new().await;
+  let path = fixture.directory.path().join("snapshot.dop");
+  std::fs::write(&path, b"older backup").unwrap();
+  let created = fixture
+    .json(&[
+      "backup",
+      "replacement",
+      "-o",
+      path.to_str().unwrap(),
+      "--force",
+    ])
+    .await;
+  assert_eq!(created["key"], "replacement.dop");
+  assert_eq!(
+    std::fs::read(&path).unwrap(),
+    std::fs::read(fixture.data_dir.join("backups/replacement.dop")).unwrap()
+  );
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -1,6 +1,6 @@
 use super::{RollbackTarget, SecretCommand, args::HISTORY_LIMIT};
 use crate::cli::{commands::environment, output, prompt, secret_file};
-use crate::utils::env_layout::valid_key;
+use crate::utils::{env_layout::valid_key, private_file::Pending};
 use crate::{
   cli::{client, local_config},
   constants::api as api_paths,
@@ -10,10 +10,7 @@ use anyhow::{Context, Result, bail};
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::{
-  io::{self, IsTerminal},
-  path::Path,
-};
+use std::io::{self, IsTerminal};
 use zeroize::Zeroizing;
 
 /// The body of a secret write: a value, or `generate` for the server to
@@ -53,15 +50,14 @@ fn file_of(secret: &Value) -> Option<SecretFile> {
     .and_then(|file| SecretFile::deserialize(file).ok())
 }
 
-/// Prints a revealed value, or writes it to `output`: the original file for
+/// Prints a revealed value, or writes it to `file`: the original file for
 /// a file secret, the value as text for any other.
 fn show_revealed(
   data: Value,
-  output: Option<&Path>,
-  force: bool,
+  file: Option<Pending>,
   json_output: bool,
 ) -> Result<()> {
-  let Some(path) = output else {
+  let Some(mut file) = file else {
     return if json_output {
       output::print_json(&data)
     } else {
@@ -72,7 +68,9 @@ fn show_revealed(
     serde_json::from_value(data).context("unexpected secret reveal response")?;
   let value = Zeroizing::new(revealed.value);
   let bytes = secret_file::contents(&value, revealed.file.as_ref())?;
-  output::write_private(path, &bytes, force)?;
+  file.write_all(&bytes)?;
+  let path = file.path().to_owned();
+  file.commit()?;
   output::print_success(&format!(
     "Wrote {} ({})",
     path.display(),
@@ -121,6 +119,21 @@ pub(crate) async fn execute(
   let environment = server
     .environment(command.environment_mut().take())?
     .reference;
+  // Opened before signing in, so an existing file is refused before the
+  // password prompt and the reveal.
+  let reveal_file = match &command {
+    SecretCommand::Get {
+      output: Some(path),
+      force,
+      ..
+    } => {
+      if json_output {
+        bail!("--output and --json cannot be combined");
+      }
+      Some(Pending::create(path, *force)?)
+    }
+    _ => None,
+  };
   let api = if matches!(&command, SecretCommand::Get { reveal: true, .. }) {
     client::recently_authenticated_client(server).await?
   } else if matches!(
@@ -261,13 +274,10 @@ pub(crate) async fn execute(
       environment: _,
       key,
       reveal,
-      output: output_path,
-      force,
+      output: _,
+      force: _,
       version: Some(version),
     } => {
-      if output_path.is_some() && json_output {
-        bail!("--output and --json cannot be combined");
-      }
       let env = environment::resolve_environment(&api, &environment).await?;
       let env_id = environment::env_id(&env)?;
       if reveal {
@@ -278,7 +288,7 @@ pub(crate) async fn execute(
             None,
           )
           .await?;
-        show_revealed(data, output_path.as_deref(), force, json_output)?;
+        show_revealed(data, reveal_file, json_output)?;
       } else {
         let Some(item) = find_version(&api, env_id, &key, version).await? else {
           bail!("version {version} of {key} was not found in {environment}");
@@ -305,13 +315,10 @@ pub(crate) async fn execute(
       environment: _,
       key,
       reveal,
-      output: output_path,
-      force,
+      output: _,
+      force: _,
       version: None,
     } => {
-      if output_path.is_some() && json_output {
-        bail!("--output and --json cannot be combined");
-      }
       let env = environment::resolve_environment(&api, &environment).await?;
       let action = if reveal {
         api_paths::secrets::reveal(environment::env_id(&env)?, &key)
@@ -326,7 +333,7 @@ pub(crate) async fn execute(
         )
         .await?;
       if reveal {
-        show_revealed(data, output_path.as_deref(), force, json_output)?;
+        show_revealed(data, reveal_file, json_output)?;
       } else if json_output {
         output::print_json(&data)?;
       } else {

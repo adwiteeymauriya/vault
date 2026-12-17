@@ -592,14 +592,18 @@ test(
             "--output",
             outPem,
           ],
-          { env: clientEnv, steps: password },
+          { env: clientEnv },
         ),
     );
-    await step("The existing file is untouched", async () => {
-      expect(kept.code).not.toBe(0);
-      expect(kept.output).toContain("Pass --force to overwrite it");
-      expect(await readFile(outPem, "utf8")).toBe("mine");
-    });
+    await step(
+      "The existing file is untouched, refused before the password prompt",
+      async () => {
+        expect(kept.code).not.toBe(0);
+        expect(kept.output).toContain("Pass --force to overwrite it");
+        expect(kept.output).not.toContain("Password:");
+        expect(await readFile(outPem, "utf8")).toBe("mine");
+      },
+    );
     const forced = await step("With --force it is replaced", async () =>
       pty(
         [

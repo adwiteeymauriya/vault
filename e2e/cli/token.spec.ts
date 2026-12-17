@@ -161,7 +161,9 @@ test(
     await step(
       "It fails authentication and the child never starts",
       async () => {
-        expect(refused.stderr).toContain("Dopbase authentication failed");
+        expect(refused.stderr).toContain(
+          "the token in DOPBASE_TOKEN is invalid, expired or revoked",
+        );
         expect(refused.stdout).not.toContain("started");
       },
     );

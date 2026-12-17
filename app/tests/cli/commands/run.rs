@@ -910,7 +910,10 @@ async fn run_injects_secrets_preserves_child_status_and_never_launches_with_a_re
       r#"printf started > "$DOPBASE_CHILD_MARKER""#,
     ]);
   let result = output(command, None).await;
-  failure(&result, "Dopbase authentication failed");
+  failure(
+    &result,
+    "the token in DOPBASE_TOKEN is invalid, expired or revoked",
+  );
   assert!(
     !marker.exists(),
     "run started its child after authentication failed"

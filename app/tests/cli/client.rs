@@ -5,7 +5,7 @@ use app::cli::{
   },
   local_config::{ClientConfig, ResolvedServer, ServerSource},
 };
-use reqwest::Method;
+use reqwest::{Method, StatusCode};
 use std::process::{Command as ProcessCommand, Stdio};
 use tempfile::TempDir;
 use tokio::{
@@ -967,6 +967,33 @@ async fn a_refused_folder_token_without_a_login_is_reported() {
       .is_err()
   );
   assert_eq!(*tokens.lock().unwrap(), ["dpp_folder"]);
+}
+
+#[test]
+fn a_refused_project_token_says_whether_it_is_unknown_or_not_allowed() {
+  use app::cli::client::refused_credential;
+  let unknown = refused_credential(CredentialSource::FolderToken, StatusCode::UNAUTHORIZED);
+  let not_allowed = refused_credential(CredentialSource::FolderToken, StatusCode::FORBIDDEN);
+  assert!(
+    unknown.starts_with("this project's saved token is invalid, expired or revoked"),
+    "{unknown}"
+  );
+  assert!(
+    not_allowed.starts_with("this project's saved token can't run this command"),
+    "{not_allowed}"
+  );
+}
+
+#[test]
+fn a_refused_saved_login_says_to_sign_in_again() {
+  let message = app::cli::client::refused_credential(
+    CredentialSource::EncryptedSession,
+    StatusCode::UNAUTHORIZED,
+  );
+  assert!(
+    message.starts_with("your saved login has expired. Run `dopbase login`"),
+    "{message}"
+  );
 }
 
 fn stored(token: &str) -> app::cli::session::StoredSession {

@@ -1388,7 +1388,9 @@ pub async fn recently_authenticated_client(server: &ResolvedServer) -> Result<Ap
     return authenticated_client(server, credential);
   }
   if !io::stdin().is_terminal() {
-    bail!("interactive password confirmation is required for plaintext secret access");
+    bail!(
+      "interactive password confirmation is required for plaintext secret access. Run this in a terminal, or set DOPBASE_TOKEN to a personal token"
+    );
   }
   acquire_human_client(server)
     .await?
@@ -1412,7 +1414,9 @@ pub(crate) async fn export_client(server: &ResolvedServer) -> Result<ApiClient> 
     _ => {}
   }
   if !io::stdin().is_terminal() {
-    bail!("interactive password confirmation is required for plaintext secret access");
+    bail!(
+      "interactive password confirmation is required for plaintext secret access. Run this in a terminal, or set DOPBASE_TOKEN to a runner or personal token"
+    );
   }
   acquire_human_client_with_credential(server, credential)
     .await?

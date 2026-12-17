@@ -196,11 +196,15 @@ test(
       async () =>
         app.cli(["secret", "get", env.ref, "API_KEY", "--reveal"]).fails(1),
     );
-    await step("It needs an interactive password confirmation", async () => {
-      expect(piped.stderr).toContain(
-        "interactive password confirmation is required for plaintext secret access",
-      );
-    });
+    await step(
+      "It needs an interactive password confirmation, or a personal token",
+      async () => {
+        expect(piped.stderr).toContain(
+          "interactive password confirmation is required for plaintext secret access",
+        );
+        expect(piped.stderr).toContain("set DOPBASE_TOKEN to a personal token");
+      },
+    );
     const clientEnv = await signedInEnv(app);
     const revealed = await step(
       `dopbase secret get ${env.ref} API_KEY --reveal, typing the password`,

@@ -307,9 +307,15 @@ async fn api_client_classifies_response_statuses() {
 
 #[test]
 fn plaintext_access_rejects_non_interactive_execution_before_connecting() {
-  for args in [
-    vec!["secret", "get", "billing/production", "API_KEY", "--reveal"],
-    vec!["export", "demo/local", "--stdout"],
+  for (args, way_out) in [
+    (
+      vec!["secret", "get", "billing/production", "API_KEY", "--reveal"],
+      "set DOPBASE_TOKEN to a personal token",
+    ),
+    (
+      vec!["export", "demo/local", "--stdout"],
+      "set DOPBASE_TOKEN to a runner or personal token",
+    ),
   ] {
     let directory = TempDir::new().unwrap();
     let output = ProcessCommand::new(env!("CARGO_BIN_EXE_dopbase"))
@@ -331,6 +337,7 @@ fn plaintext_access_rejects_non_interactive_execution_before_connecting() {
       stderr.contains("interactive password confirmation is required for plaintext secret access"),
       "{stderr}"
     );
+    assert!(stderr.contains(way_out), "{stderr}");
   }
 }
 

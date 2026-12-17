@@ -513,7 +513,8 @@ lists, and `PUT` refuses a `preset` that is not one of them with
 `SSO_PRESET_INVALID`.
 
 The browser signs in with `GET /api/v1/auth/sso/start`, which redirects to the
-provider. The provider returns to `GET /api/v1/auth/sso/callback`, which sends
+provider. Called on a hostname other than the public URL's, it first sends the
+browser to the same path on the public URL. The provider returns to `GET /api/v1/auth/sso/callback`, which sends
 the browser to the Admin UI with a one-time code in the URL fragment, and
 `POST /api/v1/auth/sso/exchange` trades that code for a session. Signed-in
 users link with `POST /api/v1/auth/sso/link`, read or remove their identity

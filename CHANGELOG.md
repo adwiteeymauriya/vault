@@ -20,6 +20,14 @@ All notable changes to Dopbase are documented in this file.
   reporting works as before; the
   [environment variables](docs/cli/environment-variables.md) page covers it.
 
+### Fixed
+
+- A single sign-on started on a hostname other than the public URL now
+  moves to the public URL first. Before, the sign-in failed at the callback,
+  because the provider returns to the public URL and the browser's sign-in
+  cookie belonged to the other name. This happens when a server answers on
+  two names, such as a Dopbase Cloud vault on its own domain.
+
 ## 0.2.4 - 2026-12-12
 
 [Dopbase](https://dopbase.com) 0.2.4 runs on Windows x64 and has a PowerShell

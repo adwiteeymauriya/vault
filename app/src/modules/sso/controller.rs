@@ -4,7 +4,7 @@ use super::{
   service::{self, CallbackRedirect},
 };
 use crate::{
-  constants::api::auth::SSO_CALLBACK,
+  constants::api::auth::{SSO_CALLBACK, SSO_START},
   extractors::require_mutation,
   http::{HttpResponse, HttpResponseFormat},
   models::AuthIdentity,
@@ -12,12 +12,16 @@ use crate::{
   state::AppState,
 };
 use axum::{
-  extract::{Query, State},
+  extract::{Query, RawQuery, State},
   http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header},
   response::{IntoResponse, Response},
 };
 
 const BINDING_COOKIE: &str = "dopbase_sso";
+/// Added by `start` when it sends the browser to the public host. A proxy
+/// that doesn't pass the browser's Host on would otherwise bounce the
+/// sign-in between the two names forever.
+const MOVED_PARAM: &str = "moved";
 
 /// Path of the binding cookie: every SSO endpoint the browser calls back.
 fn binding_path() -> &'static str {
@@ -61,6 +65,40 @@ fn read_binding(headers: &HeaderMap) -> Option<String> {
     .find_map(|cookie| cookie.strip_prefix("dopbase_sso="))
     .filter(|value| !value.is_empty())
     .map(str::to_owned)
+}
+
+/// Where to begin again when the browser called `start` on a name other
+/// than the public URL's, such as a vault's old address after it moved to
+/// its own domain. The binding cookie only comes back to the host that set
+/// it, and the provider calls back on the public URL, so a sign-in begun
+/// anywhere else always fails at the callback. `None` when the host is the
+/// public one or can't be read, and when this request was moved once already.
+fn public_host_start(
+  state: &AppState,
+  headers: &HeaderMap,
+  raw_query: Option<&str>,
+) -> Option<String> {
+  let query = raw_query.unwrap_or_default();
+  let moved = query
+    .split('&')
+    .any(|pair| pair.split('=').next() == Some(MOVED_PARAM));
+  if moved {
+    return None;
+  }
+  let public = url::Url::parse(&state.config.public_url).ok()?;
+  let requested = headers.get(header::HOST)?.to_str().ok()?;
+  let requested = url::Url::parse(&format!("http://{requested}")).ok()?;
+  if requested
+    .host_str()?
+    .eq_ignore_ascii_case(public.host_str()?)
+  {
+    return None;
+  }
+  let base = state.config.public_url.trim_end_matches('/');
+  let separator = if query.is_empty() { "" } else { "&" };
+  Some(format!(
+    "{base}{SSO_START}?{query}{separator}{MOVED_PARAM}=1"
+  ))
 }
 
 fn redirect(
@@ -254,7 +292,9 @@ pub async fn delete_provider(
 /// Start a single sign-on login
 ///
 /// Redirect the browser to the identity provider. Errors redirect to the
-/// login page with an `sso_error` reason. No authentication required.
+/// login page with an `sso_error` reason. A request on a host other than
+/// the public URL's is first sent to the same path there. No authentication
+/// required.
 #[utoipa::path(
   get,
   path = crate::constants::api::auth::SSO_START,
@@ -264,8 +304,13 @@ pub async fn delete_provider(
 )]
 pub async fn start(
   State(state): State<AppState>,
+  headers: HeaderMap,
+  RawQuery(raw_query): RawQuery,
   Query(query): Query<StartQuery>,
 ) -> Response {
+  if let Some(location) = public_host_start(&state, &headers, raw_query.as_deref()) {
+    return redirect(&location, None);
+  }
   match service::start_login(&state, query.redirect).await {
     Ok(flow) => redirect(
       &flow.authorize_url,

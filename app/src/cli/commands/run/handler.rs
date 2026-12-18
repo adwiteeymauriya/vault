@@ -43,6 +43,7 @@ pub(crate) async fn execute(
   // runner token, the line it prints and the cache it uses all follow the
   // credential that worked.
   let fallback = credential.fallback.take();
+  let mut source = credential.source;
   let api = client::authenticated_client(server, credential)?;
   let mut attempt = load_runtime(server, &api, environment.clone()).await;
   if let (Err(error), Some(login)) = (&attempt.loaded, fallback)
@@ -60,6 +61,7 @@ pub(crate) async fn execute(
       },
     )?;
     attempt = load_runtime(server, &api, environment).await;
+    source = CredentialSource::EncryptedSession;
   }
   let RuntimeAttempt {
     loaded,
@@ -68,9 +70,10 @@ pub(crate) async fn execute(
   } = attempt;
   let loaded = match loaded {
     Err(error) if client::is_authentication_error(&error) => {
-      bail!(
-        "Dopbase authentication failed. Run `dopbase login` again or set a valid DOPBASE_TOKEN."
-      )
+      bail!(client::refused_credential(
+        source,
+        reqwest::StatusCode::UNAUTHORIZED
+      ))
     }
     Err(error) if error.to_string().contains("ENVIRONMENT_NOT_FOUND") => {
       match chosen.as_ref().filter(|chosen| chosen.is_saved()) {

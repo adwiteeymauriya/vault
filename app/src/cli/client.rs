@@ -151,14 +151,42 @@ pub(crate) fn response_status(error: &anyhow::Error) -> Option<reqwest::StatusCo
   Some(error.downcast_ref::<ResponseError>()?.status)
 }
 
-/// The server refused the credential itself: 401 for one it doesn't know or
-/// that expired, 403 for one that can't be used here, such as a runner token
-/// on a person's command. Any other failure says nothing about the
-/// credential.
-fn is_refused_credential(error: &anyhow::Error) -> bool {
-  response_status(error).is_some_and(|status| {
-    status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN
+/// The status of a server refusing the credential itself: 401 for one it
+/// doesn't know or that expired, 403 for one that can't be used here, such
+/// as a runner token on a person's command. Any other failure says nothing
+/// about the credential.
+fn refused_status(error: &anyhow::Error) -> Option<reqwest::StatusCode> {
+  response_status(error).filter(|status| {
+    *status == reqwest::StatusCode::UNAUTHORIZED || *status == reqwest::StatusCode::FORBIDDEN
   })
+}
+
+/// What to tell someone whose credential the server refused with `status`
+/// when no prompt can sign them in. Where the credential came from decides
+/// the fix.
+#[doc(hidden)]
+pub fn refused_credential(
+  source: CredentialSource,
+  status: reqwest::StatusCode,
+) -> &'static str {
+  let unusable = status == reqwest::StatusCode::FORBIDDEN;
+  match source {
+    CredentialSource::Environment if unusable => {
+      "the token in DOPBASE_TOKEN can't run this command. Use a personal token, or unset DOPBASE_TOKEN to use your login"
+    }
+    CredentialSource::Environment => {
+      "the token in DOPBASE_TOKEN is invalid, expired or revoked. Set a valid token, or unset DOPBASE_TOKEN to use your login"
+    }
+    CredentialSource::FolderToken if unusable => {
+      "this project's saved token can't run this command. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN to a personal token"
+    }
+    CredentialSource::FolderToken => {
+      "this project's saved token is invalid, expired or revoked. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN"
+    }
+    CredentialSource::EncryptedSession | CredentialSource::None => {
+      "your saved login has expired. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN for automation"
+    }
+  }
 }
 
 #[doc(hidden)]
@@ -1278,13 +1306,15 @@ async fn acquire_human_client_with_credential(
       return Ok(HumanClient::PersonalToken(client));
     }
     let client = ApiClient::new(server, Some(token))?;
-    match client.request(Method::GET, api::auth::SESSION, None).await {
+    let refused = match client.request(Method::GET, api::auth::SESSION, None).await {
       Ok(_) => return Ok(HumanClient::Existing(client)),
       // Only a refused credential leads to signing in again. A server that
       // is down or failing is reported as that.
-      Err(error) if is_refused_credential(&error) => {}
-      Err(error) => return Err(error),
-    }
+      Err(error) => match refused_status(&error) {
+        Some(status) => status,
+        None => return Err(error),
+      },
+    };
     // A folder token that can't act for a person, such as a runner token,
     // steps aside for your login before anything asks you to sign in.
     if source == CredentialSource::FolderToken
@@ -1302,7 +1332,7 @@ async fn acquire_human_client_with_credential(
       .await;
     }
     if source == CredentialSource::Environment || !io::stdin().is_terminal() {
-      bail!("the configured Dopbase credential is invalid or expired");
+      bail!(refused_credential(source, refused));
     }
   }
   // A new sign-in is saved as your login, never over a folder's token.
@@ -1388,7 +1418,9 @@ pub async fn recently_authenticated_client(server: &ResolvedServer) -> Result<Ap
     return authenticated_client(server, credential);
   }
   if !io::stdin().is_terminal() {
-    bail!("interactive password confirmation is required for plaintext secret access");
+    bail!(
+      "interactive password confirmation is required for plaintext secret access. Run this in a terminal, or set DOPBASE_TOKEN to a personal token"
+    );
   }
   acquire_human_client(server)
     .await?
@@ -1412,7 +1444,9 @@ pub(crate) async fn export_client(server: &ResolvedServer) -> Result<ApiClient> 
     _ => {}
   }
   if !io::stdin().is_terminal() {
-    bail!("interactive password confirmation is required for plaintext secret access");
+    bail!(
+      "interactive password confirmation is required for plaintext secret access. Run this in a terminal, or set DOPBASE_TOKEN to a runner or personal token"
+    );
   }
   acquire_human_client_with_credential(server, credential)
     .await?

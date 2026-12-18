@@ -332,11 +332,17 @@ test(
       `dopbase export ${env.ref} --stdout with piped input`,
       async () => app.cli(["export", env.ref, "--stdout"]).fails(1),
     );
-    await step("It needs an interactive password confirmation", async () => {
-      expect(piped.stderr).toContain(
-        "interactive password confirmation is required for plaintext secret access",
-      );
-    });
+    await step(
+      "It needs an interactive password confirmation, or a runner or personal token",
+      async () => {
+        expect(piped.stderr).toContain(
+          "interactive password confirmation is required for plaintext secret access",
+        );
+        expect(piped.stderr).toContain(
+          "set DOPBASE_TOKEN to a runner or personal token",
+        );
+      },
+    );
     const typed = await step(
       `dopbase export ${env.ref} --stdout, typing the root password`,
       async () =>

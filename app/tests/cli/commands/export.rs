@@ -217,7 +217,10 @@ async fn file_export_preserves_existing_files_unless_force_is_passed() {
       command.arg("--force");
     }
     let mut terminal = Terminal::new(command);
-    terminal.reply("Password:", &format!("{PASSWORD}\r"));
+    // An existing file is refused before the password prompt.
+    if expected_success {
+      terminal.reply("Password:", &format!("{PASSWORD}\r"));
+    }
     assert_eq!(terminal.finish().success(), expected_success);
     assert!(!terminal.transcript.contains("file-export-private-marker"));
     if expected_success {
@@ -236,6 +239,11 @@ async fn file_export_preserves_existing_files_unless_force_is_passed() {
       fs::write(&path, b"existing-file-marker").unwrap();
     } else {
       assert_eq!(fs::read(&path).unwrap(), b"existing-file-marker");
+      assert!(
+        !terminal.transcript.contains("Password:"),
+        "{}",
+        terminal.transcript
+      );
     }
   }
 }
@@ -554,7 +562,9 @@ async fn runner_export_uses_injected_and_saved_credentials_and_audits_the_snapsh
     .iter()
     .filter(|entry| entry["actorType"] == "runner")
     .collect();
-  assert_eq!(runner_audits.len(), 5);
+  // The export refused for an existing file fetched nothing, so it left no
+  // audit record.
+  assert_eq!(runner_audits.len(), 4);
   for entry in runner_audits {
     assert_eq!(entry["actorId"], created["token"]["id"]);
     assert_eq!(entry["environmentId"], id);

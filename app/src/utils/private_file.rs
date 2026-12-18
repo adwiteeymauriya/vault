@@ -119,6 +119,11 @@ impl Pending {
     open().with_context(|| format!("failed to write {}", path.display()))
   }
 
+  /// The destination, where the file appears on commit.
+  pub fn path(&self) -> &Path {
+    &self.path
+  }
+
   pub fn write_all(
     &mut self,
     bytes: &[u8],

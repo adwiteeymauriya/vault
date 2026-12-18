@@ -227,24 +227,31 @@ async fn a_failing_server_is_reported_as_that_and_not_as_a_bad_credential() {
   let result = run(url).await;
   server.abort();
   failure(&result, "SERVER_FAILED: The server failed.");
-  assert!(!String::from_utf8_lossy(&result.stderr).contains("invalid or expired"));
+  assert!(!String::from_utf8_lossy(&result.stderr).contains("the token in DOPBASE_TOKEN"));
 
   let result = run("http://127.0.0.1:1".into()).await;
   failure(
     &result,
     "Could not connect to Dopbase at http://127.0.0.1:1",
   );
-  assert!(!String::from_utf8_lossy(&result.stderr).contains("invalid or expired"));
+  assert!(!String::from_utf8_lossy(&result.stderr).contains("the token in DOPBASE_TOKEN"));
 
-  // A credential the server refuses still reads as one.
-  for status in [StatusCode::UNAUTHORIZED, StatusCode::FORBIDDEN] {
+  // A credential the server refuses still reads as one, and an unknown
+  // token reads differently from one that can't act for a person.
+  for (status, expected) in [
+    (
+      StatusCode::UNAUTHORIZED,
+      "the token in DOPBASE_TOKEN is invalid, expired or revoked",
+    ),
+    (
+      StatusCode::FORBIDDEN,
+      "the token in DOPBASE_TOKEN can't run this command",
+    ),
+  ] {
     let (url, server) = session_answers(status).await;
     let result = run(url).await;
     server.abort();
-    failure(
-      &result,
-      "the configured Dopbase credential is invalid or expired",
-    );
+    failure(&result, expected);
   }
 }
 

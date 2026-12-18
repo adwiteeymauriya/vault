@@ -3,7 +3,7 @@ use anstyle::{AnsiColor, Color, Effects, Style};
 use anyhow::Result;
 use chrono::{DateTime, Utc};
 use serde_json::Value;
-use std::{io::Write, path::Path};
+use std::io::Write;
 
 const HEADING: Style = Style::new().effects(Effects::BOLD);
 const SUCCESS: Style = Style::new().fg_color(Some(Color::Ansi(AnsiColor::Green)));
@@ -282,12 +282,4 @@ pub(super) fn number(
   field: &str,
 ) -> u64 {
   value.get(field).and_then(Value::as_u64).unwrap_or_default()
-}
-
-pub(super) fn write_private(
-  path: &Path,
-  contents: &[u8],
-  force: bool,
-) -> Result<()> {
-  crate::utils::private_file::write(path, contents, force)
 }

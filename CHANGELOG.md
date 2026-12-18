@@ -2,7 +2,13 @@
 
 All notable changes to Dopbase are documented in this file.
 
-## Unreleased
+## 0.2.5 - 2026-12-18
+
+[Dopbase](https://dopbase.com) 0.2.5 is a small release.
+`dopbase --json admin reset-password` sets a generated password without a
+terminal, root on Dopbase Cloud gets a link back to the Cloud console, and
+single sign-on works when a server answers on a second hostname. 0.2.5 doesn't
+migrate the database.
 
 ### Added
 
@@ -14,7 +20,7 @@ All notable changes to Dopbase are documented in this file.
   the Cloud console, for the plan and billing. It shows only to root and only
   on a `*.dopbase.dev` workspace, so self-hosted servers don't have it.
 
-### Changed
+### Improvement
 
 - `dopbase server start` no longer prints the `Reporting:` line. Error
   reporting works as before; the

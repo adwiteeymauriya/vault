@@ -727,12 +727,6 @@ pub(crate) async fn update_account(
       "You cannot change your own role.",
     ));
   }
-  if is_root && changes_role {
-    return Err(HttpError::forbidden(
-      "ROOT_PROTECTED",
-      "The root role cannot be changed.",
-    ));
-  }
   if is_root && request.password.is_some() {
     return Err(HttpError::forbidden(
       "ROOT_PROTECTED",

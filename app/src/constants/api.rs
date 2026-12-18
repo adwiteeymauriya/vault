@@ -180,10 +180,6 @@ pub mod secrets {
     super::render(IMPORT, &[("environment_id", environment_id)])
   }
 
-  pub fn layout(environment_id: &str) -> String {
-    super::render(LAYOUT, &[("environment_id", environment_id)])
-  }
-
   pub fn export(environment_id: &str) -> String {
     super::render(EXPORT, &[("environment_id", environment_id)])
   }
@@ -348,18 +344,6 @@ pub mod users {
   pub const TOKENS: &str = api_path!("/users/{id}/tokens");
   pub const TOKEN_REVOKE: &str = api_path!("/users/{id}/tokens/{token_id}/revoke");
 
-  pub fn item(id: &str) -> String {
-    super::render(ITEM, &[("id", id)])
-  }
-
-  pub fn disable(id: &str) -> String {
-    super::render(DISABLE, &[("id", id)])
-  }
-
-  pub fn enable(id: &str) -> String {
-    super::render(ENABLE, &[("id", id)])
-  }
-
   pub fn access(id: &str) -> String {
     super::render(ACCESS, &[("id", id)])
   }
@@ -385,31 +369,8 @@ pub mod agents {
   pub const TOKENS: &str = api_path!("/agents/{id}/tokens");
   pub const TOKEN_REVOKE: &str = api_path!("/agents/{id}/tokens/{token_id}/revoke");
 
-  pub fn item(id: &str) -> String {
-    super::render(ITEM, &[("id", id)])
-  }
-
-  pub fn disable(id: &str) -> String {
-    super::render(DISABLE, &[("id", id)])
-  }
-
-  pub fn enable(id: &str) -> String {
-    super::render(ENABLE, &[("id", id)])
-  }
-
   pub fn access(id: &str) -> String {
     super::render(ACCESS, &[("id", id)])
-  }
-
-  pub fn tokens(id: &str) -> String {
-    super::render(TOKENS, &[("id", id)])
-  }
-
-  pub fn token_revoke(
-    id: &str,
-    token_id: &str,
-  ) -> String {
-    super::render(TOKEN_REVOKE, &[("id", id), ("token_id", token_id)])
   }
 }
 

@@ -360,13 +360,6 @@ pub fn startup_warning(warning: &str) -> String {
 /// Formats the one-time setup token message shown on first run, including a
 /// one-click link that pre-fills the token input in the Admin UI. The token is
 /// appended to the URL fragment-free query so the browser can auto-fill it.
-pub fn setup_token_message(
-  public_url: &str,
-  token: &str,
-) -> String {
-  setup_token_message_with_email(public_url, token, None)
-}
-
 fn setup_token_message_with_email(
   public_url: &str,
   token: &str,

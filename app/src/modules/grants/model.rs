@@ -22,15 +22,6 @@ impl PrincipalType {
       Self::Group => "group",
     }
   }
-
-  pub fn parse(value: &str) -> Option<Self> {
-    match value {
-      "user" => Some(Self::User),
-      "agent" => Some(Self::Agent),
-      "group" => Some(Self::Group),
-      _ => None,
-    }
-  }
 }
 
 /// What a grant covers.

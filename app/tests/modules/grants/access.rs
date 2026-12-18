@@ -678,6 +678,52 @@ async fn a_scoped_admin_cannot_reach_past_its_own_access() {
 }
 
 #[tokio::test]
+async fn nobody_removes_their_own_grant() {
+  let (_dir, state, router) = test_app().await;
+  let (root, _) = instance(&state, &router).await;
+  let admin = person(&router, &root, "lead@dopbase.com", "admin").await;
+  async fn own_grants(
+    router: &Router,
+    root: &Person,
+    id: &str,
+  ) -> Value {
+    let (_, access) = send(
+      router,
+      "GET",
+      &format!("/api/v1/users/{id}/access"),
+      root.browser(),
+      None,
+    )
+    .await;
+    access["data"]["grants"].clone()
+  }
+  let (status, body) = grant(
+    &router,
+    &root,
+    ("user", &admin.id),
+    ("project", Some("payments")),
+    "project_manager",
+  )
+  .await;
+  assert_eq!(status, 200, "{body}");
+  let own = body["data"]["id"].as_str().unwrap().to_owned();
+  let grants = own_grants(&router, &root, &admin.id).await;
+
+  let (status, body) = send(
+    &router,
+    "DELETE",
+    &format!("/api/v1/grants/{own}"),
+    admin.browser(),
+    None,
+  )
+  .await;
+  assert_eq!(status, 403, "{body}");
+  assert!(body["error"]["SELF_GRANT"].is_string(), "{body}");
+  assert_eq!(own_grants(&router, &root, &admin.id).await, grants);
+  state.db.close().await;
+}
+
+#[tokio::test]
 async fn a_project_manager_grants_only_to_people_and_groups_they_can_list() {
   let (_dir, state, router) = test_app().await;
   let (root, _) = instance(&state, &router).await;

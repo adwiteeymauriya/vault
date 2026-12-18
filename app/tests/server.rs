@@ -49,6 +49,35 @@ fn instance_lock_reports_held_and_released_states() {
   assert!(!InstanceLock::is_held(&database_url).unwrap());
 }
 
+#[test]
+fn an_in_memory_database_takes_no_instance_lock() {
+  let database_url = "sqlite::memory:";
+  assert!(InstanceLock::acquire(database_url).unwrap().is_none());
+  assert!(
+    InstanceLock::acquire_if_free(database_url)
+      .unwrap()
+      .is_none()
+  );
+  assert!(!InstanceLock::is_held(database_url).unwrap());
+}
+
+#[test]
+fn taking_the_lock_if_free_steps_aside_for_a_running_server() {
+  let directory = tempfile::TempDir::new().unwrap();
+  let database_url = format!("sqlite://{}", directory.path().join("server.db").display());
+  let running = InstanceLock::acquire(&database_url).unwrap();
+  assert!(
+    InstanceLock::acquire_if_free(&database_url)
+      .unwrap()
+      .is_none()
+  );
+
+  drop(running);
+  let taken = InstanceLock::acquire_if_free(&database_url).unwrap();
+  assert!(taken.is_some());
+  assert!(InstanceLock::is_held(&database_url).unwrap());
+}
+
 #[tokio::test]
 async fn failed_bind_does_not_create_configuration_references() {
   let directory = tempfile::TempDir::new().unwrap();

@@ -51,3 +51,26 @@ async fn a_session_records_its_last_use_at_most_once_a_minute() {
   assert_eq!(status, 401);
   state.db.close().await;
 }
+
+#[tokio::test]
+async fn a_cli_session_token_is_refused_as_a_browser_cookie() {
+  let (_dir, state, router) = test_app().await;
+  let token = bootstrap_admin(&state, &router).await;
+
+  let request = Request::builder()
+    .method("GET")
+    .uri("/api/v1/projects")
+    .header(header::COOKIE, format!("dopbase_session={token}"))
+    .body(Body::empty())
+    .unwrap();
+  let response = router.clone().oneshot(request).await.unwrap();
+  let status = response.status().as_u16();
+  let body: Value =
+    serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap()).unwrap();
+  assert_eq!(status, 401, "{body}");
+  assert_eq!(
+    body["error"]["AUTHENTICATION_INVALID"],
+    "The session type is invalid."
+  );
+  state.db.close().await;
+}

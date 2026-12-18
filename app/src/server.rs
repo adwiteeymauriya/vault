@@ -32,7 +32,7 @@ use crate::{
   config::{ServerConfig, database_path, ensure_data_dir},
   constants::{
     api,
-    config::{AUDIT_RETENTION_INTERVAL, ENV_ERROR_REPORTING, LEGACY_PID_FILENAME},
+    config::{AUDIT_RETENTION_INTERVAL, LEGACY_PID_FILENAME},
     errors::{INTERNAL_ERROR, REQUEST_INVALID},
     limits,
   },
@@ -324,7 +324,6 @@ pub fn startup_banner(
   data_dir: &std::path::Path,
   docs_enabled: bool,
   web_ui_enabled: bool,
-  error_reporting: bool,
 ) -> String {
   let public_url = public_url.trim_end_matches('/');
   let heading = Style::new().effects(Effects::BOLD);
@@ -348,13 +347,6 @@ pub fn startup_banner(
   if docs_enabled {
     rows.push(format!("API Specs:  {public_url}/api/docs"));
   }
-  // Operators should learn from the server itself that it sends data out.
-  // With reporting off nothing leaves, so there is nothing to say.
-  if error_reporting {
-    rows.push(format!(
-      "Reporting:  errors, traces and logs go to Dopbase ({ENV_ERROR_REPORTING}=false turns this off)"
-    ));
-  }
   rows.join("\n")
 }
 
@@ -368,13 +360,6 @@ pub fn startup_warning(warning: &str) -> String {
 /// Formats the one-time setup token message shown on first run, including a
 /// one-click link that pre-fills the token input in the Admin UI. The token is
 /// appended to the URL fragment-free query so the browser can auto-fill it.
-pub fn setup_token_message(
-  public_url: &str,
-  token: &str,
-) -> String {
-  setup_token_message_with_email(public_url, token, None)
-}
-
 fn setup_token_message_with_email(
   public_url: &str,
   token: &str,
@@ -510,7 +495,6 @@ async fn serve_instance(
       &state.config.data_dir,
       state.config.docs_enabled,
       state.config.web_ui_enabled,
-      state.config.error_reporting.is_some(),
     )
   );
   if let Some(warning) = state.config.public_url_warning() {

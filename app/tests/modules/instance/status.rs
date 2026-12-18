@@ -1003,3 +1003,45 @@ async fn an_account_check_that_cannot_run_is_reported_as_a_warning() {
   assert_eq!(check(&data, "database.ping")["status"], "ok");
   state.db.close().await;
 }
+
+#[tokio::test]
+async fn an_older_off_site_copy_says_how_long_ago_it_was_made() {
+  let (_dir, state, router) = test_app().await;
+  let (root, environments) = instance(&state, &router).await;
+  put_secret(&router, &root, &environments["payments/dev"], "API_KEY").await;
+  let (status_code, created) = send(
+    &router,
+    "POST",
+    "/api/v1/backups",
+    root.cli(),
+    Some(json!({})),
+  )
+  .await;
+  assert_eq!(status_code, 201, "{created}");
+  let key = created["data"]["key"].as_str().unwrap().to_owned();
+  let (status_code, _) = send(
+    &router,
+    "GET",
+    &format!("/api/v1/backups/{key}"),
+    root.cli(),
+    None,
+  )
+  .await;
+  assert_eq!(status_code, 200);
+  // Backdating sealed records needs the guard trigger out of the way.
+  sqlx::query("DROP TRIGGER audit_events_sealed_immutable")
+    .execute(state.db.pool())
+    .await
+    .unwrap();
+  let three_days_ago = chrono::Utc::now() - chrono::Duration::days(3);
+  sqlx::query("UPDATE audit_events SET created_at = ? WHERE action = 'backup.downloaded'")
+    .bind(three_days_ago.to_rfc3339())
+    .execute(state.db.pool())
+    .await
+    .unwrap();
+
+  let data = status(&router, &root).await;
+  assert_eq!(check(&data, "backup.offsite")["status"], "ok");
+  assert_eq!(check(&data, "backup.offsite")["value"], "3 days ago");
+  state.db.close().await;
+}

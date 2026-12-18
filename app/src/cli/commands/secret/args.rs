@@ -58,7 +58,7 @@ pub enum SecretCommand {
     reveal: bool,
     /// Write the value to this file instead of printing it. A file secret
     /// comes back as the original file.
-    #[arg(long, value_name = "PATH", requires = "reveal")]
+    #[arg(short, long, value_name = "PATH", requires = "reveal")]
     output: Option<PathBuf>,
     /// Overwrite the output file if it already exists.
     #[arg(long, requires = "output")]

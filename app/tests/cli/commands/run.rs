@@ -910,7 +910,10 @@ async fn run_injects_secrets_preserves_child_status_and_never_launches_with_a_re
       r#"printf started > "$DOPBASE_CHILD_MARKER""#,
     ]);
   let result = output(command, None).await;
-  failure(&result, "Dopbase authentication failed");
+  failure(
+    &result,
+    "the token in DOPBASE_TOKEN is invalid, expired or revoked",
+  );
   assert!(
     !marker.exists(),
     "run started its child after authentication failed"
@@ -2559,6 +2562,44 @@ async fn a_run_names_the_project_file_its_environment_came_from() {
       repo.join("dopbase.json").display()
     )),
     "{stderr}"
+  );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_run_names_the_project_file_when_its_environment_is_gone() {
+  use super::support::{Fixture, failure, output};
+  let fixture = Fixture::new().await;
+  fixture.environment().await;
+  let repo = fixture.checkout(json!({
+    "server": fixture.url,
+    "project": "fixture",
+    "environment": "deleted",
+  }));
+
+  let mut command = fixture.command_in(&repo);
+  command.args(["run", "--", "true"]);
+  let result = output(command, None).await;
+  failure(
+    &result,
+    &format!(
+      "Environment fixture/deleted from {} is unavailable.",
+      repo.join("dopbase.json").display()
+    ),
+  );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_run_says_how_to_replace_a_saved_default_that_is_gone() {
+  use super::support::{Fixture, failure};
+  let fixture = Fixture::new().await;
+  let id = fixture.environment().await;
+  fixture.json(&["env", "default", "fixture/local"]).await;
+  fixture.json(&["env", "delete", &id, "--yes"]).await;
+
+  let result = fixture.run(&["run", "--", "true"]).await;
+  failure(
+    &result,
+    "Saved default environment fixture/local is unavailable. Set a new one with `dopbase env default",
   );
 }
 

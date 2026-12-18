@@ -560,11 +560,19 @@ async fn file_secrets_round_trip_through_set_and_get() {
   assert!(!transcript.contains("MIIBroundtrip"), "{transcript}");
   assert_eq!(fs::read_to_string(&out_pem).unwrap(), pem);
 
-  // An existing file is kept unless --force is passed.
+  // An existing file is kept unless --force is passed, and is refused
+  // before the password prompt.
   fs::write(&out_pem, "mine").unwrap();
-  let (status, transcript) = reveal("TLS_CERT", out_pem.clone(), false);
+  let mut command = fixture.command();
+  command
+    .args(["secret", "get", &id, "TLS_CERT", "--reveal", "--output"])
+    .arg(&out_pem);
+  let mut terminal = Terminal::new(command);
+  let status = terminal.finish();
+  let transcript = &terminal.transcript;
   assert!(!status.success(), "{transcript}");
   assert!(transcript.contains("Pass --force"), "{transcript}");
+  assert!(!transcript.contains("Password:"), "{transcript}");
   assert_eq!(fs::read_to_string(&out_pem).unwrap(), "mine");
   let (status, transcript) = reveal("TLS_CERT", out_pem.clone(), true);
   assert!(status.success(), "{transcript}");
@@ -687,7 +695,7 @@ async fn secret_get_reveal_with_json_prints_the_value_as_json() {
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread")]
 async fn secret_get_refuses_output_with_json_for_any_version() {
-  use super::support::{PASSWORD, terminal::Terminal};
+  use super::support::terminal::Terminal;
   let fixture = Fixture::new().await;
   let id = fixture.environment().await;
   put_versions(&fixture, &id, &["marker-one"]).await;
@@ -701,11 +709,16 @@ async fn secret_get_refuses_output_with_json_for_any_version() {
     if let Some(version) = version {
       command.args(["--version", version]);
     }
+    // Refused before the password prompt.
     let mut terminal = Terminal::new(command);
-    terminal.reply("Password:", &format!("{PASSWORD}\n"));
     assert!(!terminal.finish().success());
     assert!(
       terminal.transcript.contains("--output and --json"),
+      "{}",
+      terminal.transcript
+    );
+    assert!(
+      !terminal.transcript.contains("Password:"),
       "{}",
       terminal.transcript
     );
@@ -1065,5 +1078,29 @@ async fn a_lone_environment_is_not_taken_for_a_key() {
   failure(
     &fixture.run(&["secret", "set", "fixture/local"]).await,
     "KEY is missing. fixture/local is an environment, not a secret key. Run: dopbase secret set fixture/local API_KEY",
+  );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_missing_key_hint_repeats_the_command_that_was_run() {
+  let fixture = Fixture::new().await;
+  fixture.environment().await;
+  for command in ["get", "history", "delete"] {
+    failure(
+      &fixture.run(&["secret", command, "fixture/local"]).await,
+      &format!("Run: dopbase secret {command} fixture/local API_KEY"),
+    );
+  }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_key_that_starts_with_a_digit_is_refused_before_any_prompt() {
+  let fixture = Fixture::new().await;
+  fixture.environment().await;
+  failure(
+    &fixture
+      .run(&["secret", "set", "fixture/local", "1API_KEY"])
+      .await,
+    "1API_KEY isn't a secret key.",
   );
 }

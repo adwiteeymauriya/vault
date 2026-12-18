@@ -38,7 +38,7 @@ pub enum AuditCommand {
   #[command(after_help = EXPORT_HELP)]
   Export {
     /// Write the export to a file instead of standard output.
-    #[arg(long, value_name = "FILE")]
+    #[arg(short, long, value_name = "FILE")]
     output: Option<PathBuf>,
 
     /// Overwrite the output file if it already exists.

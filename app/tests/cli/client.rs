@@ -5,7 +5,7 @@ use app::cli::{
   },
   local_config::{ClientConfig, ResolvedServer, ServerSource},
 };
-use reqwest::Method;
+use reqwest::{Method, StatusCode};
 use std::process::{Command as ProcessCommand, Stdio};
 use tempfile::TempDir;
 use tokio::{
@@ -307,9 +307,15 @@ async fn api_client_classifies_response_statuses() {
 
 #[test]
 fn plaintext_access_rejects_non_interactive_execution_before_connecting() {
-  for args in [
-    vec!["secret", "get", "billing/production", "API_KEY", "--reveal"],
-    vec!["export", "demo/local", "--stdout"],
+  for (args, way_out) in [
+    (
+      vec!["secret", "get", "billing/production", "API_KEY", "--reveal"],
+      "set DOPBASE_TOKEN to a personal token",
+    ),
+    (
+      vec!["export", "demo/local", "--stdout"],
+      "set DOPBASE_TOKEN to a runner or personal token",
+    ),
   ] {
     let directory = TempDir::new().unwrap();
     let output = ProcessCommand::new(env!("CARGO_BIN_EXE_dopbase"))
@@ -331,6 +337,7 @@ fn plaintext_access_rejects_non_interactive_execution_before_connecting() {
       stderr.contains("interactive password confirmation is required for plaintext secret access"),
       "{stderr}"
     );
+    assert!(stderr.contains(way_out), "{stderr}");
   }
 }
 
@@ -960,6 +967,36 @@ async fn a_refused_folder_token_without_a_login_is_reported() {
       .is_err()
   );
   assert_eq!(*tokens.lock().unwrap(), ["dpp_folder"]);
+}
+
+#[test]
+fn a_refused_project_token_says_whether_it_is_unknown_or_not_allowed() {
+  use app::cli::client::refused_credential;
+  let unknown = refused_credential(CredentialSource::FolderToken, StatusCode::UNAUTHORIZED);
+  let not_allowed = refused_credential(CredentialSource::FolderToken, StatusCode::FORBIDDEN);
+  assert!(
+    unknown.starts_with("this project's saved token is invalid, expired or revoked"),
+    "{unknown}"
+  );
+  assert!(
+    not_allowed.starts_with("this project's saved token can't run this command"),
+    "{not_allowed}"
+  );
+}
+
+#[test]
+fn a_refused_saved_login_says_whether_it_expired_or_is_not_allowed() {
+  use app::cli::client::refused_credential;
+  let expired = refused_credential(CredentialSource::EncryptedSession, StatusCode::UNAUTHORIZED);
+  let not_allowed = refused_credential(CredentialSource::EncryptedSession, StatusCode::FORBIDDEN);
+  assert!(
+    expired.starts_with("your saved login has expired. Run `dopbase login`"),
+    "{expired}"
+  );
+  assert!(
+    not_allowed.starts_with("your saved login can't run this command"),
+    "{not_allowed}"
+  );
 }
 
 fn stored(token: &str) -> app::cli::session::StoredSession {

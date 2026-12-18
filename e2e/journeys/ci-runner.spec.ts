@@ -94,7 +94,9 @@ test(
           })
           .fails();
         expect(run.stdout).not.toContain(apiKey);
-        expect(run.stderr).toContain("authentication failed");
+        expect(run.stderr).toContain(
+          "the token in DOPBASE_TOKEN is invalid, expired or revoked",
+        );
       },
     );
 

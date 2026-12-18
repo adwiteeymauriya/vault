@@ -104,14 +104,6 @@ impl Reach {
     Ok(Self { data, catalog })
   }
 
-  pub fn data(&self) -> &DataAccess {
-    &self.data
-  }
-
-  pub fn catalog(&self) -> &Catalog {
-    &self.catalog
-  }
-
   fn target(
     &self,
     environment_id: &str,
@@ -127,14 +119,6 @@ impl Reach {
     self
       .target(environment_id)
       .map(|target| self.data.environment(target))
-  }
-
-  /// The level on an environment the caller already has the row for.
-  pub fn environment_of(
-    &self,
-    target: EnvironmentTarget<'_>,
-  ) -> Level {
-    self.data.environment(target)
   }
 
   /// The level on a project; `None` when the caller can't see it.
@@ -209,16 +193,5 @@ impl Reach {
       .filter(|target| self.data.environment(*target) == Level::None)
       .map(|target| target.environment_id.to_owned())
       .collect()
-  }
-
-  /// Whether this reach is at least `other`'s on every project and
-  /// environment. Stops an account from managing someone with more access.
-  pub fn covers(
-    &self,
-    other: &DataAccess,
-  ) -> bool {
-    self
-      .data
-      .covers(other, &self.catalog.projects, &self.catalog.environments())
   }
 }

@@ -15,8 +15,3 @@ impl Stamp for DateTime<Utc> {
     self.to_rfc3339_opts(SecondsFormat::Millis, true)
   }
 }
-
-/// The current time, as stored.
-pub fn now() -> String {
-  Utc::now().stamp()
-}

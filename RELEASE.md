@@ -239,7 +239,8 @@ authorizes recovery after reviewing the impact.
 The `Publish Docker image` job in the `Release` workflow runs
 `bun run publish:docker` once the GitHub release is out. It signs in to Docker
 Hub with the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; the
-token needs read and write access to `dopbase/dopbase`.
+token needs Read, Write, Delete access to `dopbase/dopbase`. Read and write is
+enough to push the image, but not to update the description afterwards.
 
 The script builds `docker/Dockerfile`, which installs the GitHub release. It
 stops when the release has no `checksums.txt` yet, when Docker Hub already has
@@ -260,8 +261,10 @@ checkout instead (the `source` stage of the same Dockerfile). It skips the GitHu
 check and keeps the Docker Hub checks. Use it only with the owner's go-ahead,
 since the image then doesn't match the release archives.
 
-A push doesn't change the Docker Hub description. When `docker/DOCKERHUB.md`
-changed, paste it on the repository page.
+After the push, the job copies `docker/DOCKERHUB.md` to the Docker Hub page.
+That step runs even when the image was already there, so re-running the job
+fixes a page an earlier run couldn't update. After a `publish:docker` run by
+hand, paste `docker/DOCKERHUB.md` on the repository page if it changed.
 
 ## release instruction
 

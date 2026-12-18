@@ -2,6 +2,56 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.5 - 2026-12-18
+
+[Dopbase](https://dopbase.com) 0.2.5 is a small release.
+`dopbase --json admin reset-password` sets a generated password without a
+terminal, root on Dopbase Cloud gets a link back to the Cloud console, and
+single sign-on works when a server answers on a second hostname. CLI errors
+without a terminal now say what to do next. 0.2.5 doesn't migrate the
+database.
+
+### Added
+
+- `dopbase --json admin reset-password EMAIL` sets a random password and
+  prints it once in the JSON. It asks nothing and needs no terminal, so it
+  works in scripts and `docker exec` without `-it`. See
+  [admin commands](docs/cli/commands.md#server-administration).
+- On Dopbase Cloud, root's account menu has a **Dopbase Cloud** link back to
+  the Cloud console, for the plan and billing. It shows only to root and only
+  on a `*.dopbase.dev` workspace, so self-hosted servers don't have it.
+- `dopbase backup --force` replaces an existing `--output` file, as
+  `export --force` does. `-o` now works for `--output` on `export`,
+  `secret get` and `audit export`, not only on `backup`.
+
+### Improvement
+
+- `dopbase server start` no longer prints the `Reporting:` line. Error
+  reporting works as before; the
+  [environment variables](docs/cli/environment-variables.md) page covers it.
+- Reading secret values without a terminal now names the token that works:
+  a personal token in `DOPBASE_TOKEN` for `secret get --reveal`, a runner or
+  personal token for `export`.
+- A refused credential now says which one was refused (`DOPBASE_TOKEN`, the
+  project's saved token or your saved login) and how to fix it. A token the
+  server doesn't know reads differently from a valid token that can't run
+  the command, such as a runner token on a command meant for a person.
+  `dopbase run` uses the same messages.
+
+### Fixed
+
+- A single sign-on started on a hostname other than the public URL now
+  moves to the public URL first. Before, the sign-in failed at the callback,
+  because the provider returns to the public URL and the browser's sign-in
+  cookie belonged to the other name. This happens when a server answers on
+  two names, such as a Dopbase Cloud vault on its own domain.
+- `dopbase backup --output FILE` told you to pass `--force` when FILE
+  existed, a flag it didn't have, and checked only after the server had
+  made the backup. `export --output` and `secret get --output` also checked
+  late, after the password prompt, and `secret get` after the value had been
+  revealed and logged. All three now refuse an existing file before they do
+  anything else.
+
 ## 0.2.4 - 2026-12-12
 
 [Dopbase](https://dopbase.com) 0.2.4 runs on Windows x64 and has a PowerShell

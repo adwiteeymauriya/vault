@@ -21,6 +21,7 @@ const {
   pendingPage,
   prefetch,
   showPersonalTokens,
+  cloudConsoleUrl,
   sessionExpired,
   loggingOut,
   navOpen,
@@ -55,6 +56,7 @@ const {
         :email="email"
         :role-name="roleName"
         :show-personal-tokens="showPersonalTokens"
+        :cloud-console-url="cloudConsoleUrl"
         :logging-out="loggingOut"
         @logout="logout"
         @prefetch="prefetch" />
@@ -86,6 +88,7 @@ const {
         :email="email"
         :role-name="roleName"
         :show-personal-tokens="showPersonalTokens"
+        :cloud-console-url="cloudConsoleUrl"
         :logging-out="loggingOut"
         @logout="logout"
         @prefetch="prefetch" />

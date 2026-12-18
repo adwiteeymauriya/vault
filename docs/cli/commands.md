@@ -441,10 +441,11 @@ dopbase secret set mobile/production ANDROID_KEYSTORE --file ./release.jks
 
 `secret list` adds a `FILE` column when an environment holds a file, and
 `secret get` shows the file's name, size and encoding. With `--reveal`,
-`--output <PATH>` writes to a file only you can read instead of printing. A
+`-o, --output <PATH>` writes to a file only you can read instead of printing. A
 file secret comes back as the original file, decoded if it was binary, and any
 other secret is written as its value. An existing file is kept unless you
-pass `--force`. See [Files](/guide/projects-environments-secrets#files).
+pass `--force`, and it is refused before the password prompt. See
+[Files](/guide/projects-environments-secrets#files).
 
 `--generate` has the server make a random value and store it. After `=` it
 takes a format (`base62`, `hex`, `base64` or `base64url`) and, after a colon,
@@ -475,7 +476,8 @@ Dopbase does not provide a plaintext `--value` argument. With a saved login,
 `--reveal` requires interactive password confirmation on every invocation and
 cannot be bypassed with `--json`, stdin, or a confirmation flag. A personal
 token reveals without a prompt when it reaches read on the environment; a
-names-only token is refused, and so is a runner token. Reveal and deletion
+names-only token is refused, and so is a runner token. Without a terminal, set
+`DOPBASE_TOKEN` to a personal token. Reveal and deletion
 operations are explicit, permission-controlled, and audited. Normal human and
 JSON output never contains a value.
 
@@ -634,7 +636,7 @@ dopbase export payment-service/staging --stdout --format docker |
     node script.js
 ```
 
-`--output` and `--stdout` are mutually exclusive. File output infers its format
+`-o, --output` and `--stdout` are mutually exclusive. File output infers its format
 from the filename, while stdout defaults to dotenv. `--format` overrides either
 default. Docker and shell formats are selected explicitly with
 `--format docker` and `--format shell`; a `.sh` filename still gives dotenv, and
@@ -654,9 +656,9 @@ not use `-i` because Docker consumes stdin as the env file. If the program also
 needs stdin, export to a temporary private file, pass its path to `--env-file`,
 and remove the file after the command exits.
 
-File export refuses to overwrite an existing path unless `--force` is passed
-and creates the file with restrictive permissions where the platform supports
-them. Export reveals plaintext values and records access in the audit log.
+File export refuses to overwrite an existing path unless `--force` is passed,
+before it asks for your password or fetches anything, and creates the file
+with restrictive permissions where the platform supports them. Export reveals plaintext values and records access in the audit log.
 Human CLI exports require interactive password confirmation. Runner tokens can
 export only their assigned environment without a prompt, using `DOPBASE_TOKEN`
 or an encrypted saved runner credential. A personal token exports without a
@@ -869,7 +871,7 @@ verification continues from the pruning anchor and reports
 chain does and does not prove.
 
 `dopbase audit export` writes one JSON object per line to standard output, or
-to a file with `--output <FILE>` (mode `0600`, never replacing an existing
+to a file with `-o, --output <FILE>` (mode `0600`, never replacing an existing
 file without `--force`). Each line is the record exactly as the audit list API
 returns it, chain fields `seq`, `prevHash` and `recordHash` included, so any
 exported record can later serve as an `--anchor`:
@@ -887,7 +889,7 @@ dopbase audit export --project production --environment production/main
 | `--environment <ENVIRONMENT_REF>` | Only records for this environment (`PROJECT/NAME` or ID)    |
 | `--actor <ACTOR>`                 | Only records for this actor (email or actor ID)             |
 | `--limit <N>`                     | Stop after `N` records                                      |
-| `--output <FILE>`                 | Write to a file instead of standard output                  |
+| `-o, --output <FILE>`             | Write to a file instead of standard output                  |
 | `--force`                         | Replace an existing output file                             |
 
 Without filters the whole log is exported by following pagination to the end.
@@ -1059,11 +1061,12 @@ dopbase backup pre-upgrade --json
 | --------------------- | ------------------------------------------------------------- |
 | `[name]`              | Optional name prefix (default: `dopbase_backup_<timestamp>`)  |
 | `-o, --output <path>` | Download a copy of the encrypted archive to a local file path |
+| `--force`             | Replace an existing file at the `--output` path               |
 | `--json`              | Format results as machine-readable JSON                       |
 
 ### Operation flow
 
-1. Dopbase contacts the server and verifies that the instance is running and reachable (`server_status: connected (live)`).
+1. Dopbase contacts the server and verifies that the instance is running and reachable (`server_status: connected (live)`). With `--output`, it also refuses an existing file there unless you pass `--force`, before the server does any work.
 2. The server acquires an online SQLite snapshot lock, generates `dopbase.db` and `manifest.json`, and encrypts the ZIP container using **XChaCha20-Poly1305** with the server's master key (`~/.dopbase/master.key`).
 3. The encrypted `.dop` archive is stored on the server under `~/.dopbase/backups/`.
 4. If `--output` was specified, the CLI streams and downloads the archive to your local device.
@@ -1169,6 +1172,28 @@ doesn't match, and a database a newer Dopbase version has upgraded.
 | `--master-key-file <FILE>` | Path to the server master key file                |
 
 The command requires an interactive terminal, prompts for a new password (12 to 128 characters), updates the stored Argon2id hash, and revokes every active session on the instance. If the server is running and too many wrong passwords paused sign-in for the account, that pause still runs out on its own.
+
+With `--json` it asks nothing and needs no terminal, so it also works in a
+script or in `docker exec` without `-it`. It sets a random password, revokes
+sessions the same way, and prints the password once on stdout:
+
+```bash
+dopbase --json admin reset-password admin@dopbase.com
+```
+
+```json
+{
+  "email": "admin@dopbase.com",
+  "password": "<generated-password>",
+  "dataDir": "/srv/dopbase",
+  "serverRunning": true
+}
+```
+
+Save the password before you close the terminal. Terminal recordings,
+redirected output and CI logs keep the printed value. If the command can't
+print it, the password has still changed; run the command again to set a new
+one.
 
 `admin passcode` prints a one-time passcode and a link that signs an account
 in to the Admin UI without a password. Run it on the server machine while the

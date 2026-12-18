@@ -333,6 +333,30 @@ async fn single_sign_on_confirms_an_account_without_a_password() {
 }
 
 #[tokio::test]
+async fn requiring_single_sign_on_stops_confirming_with_a_password() {
+  let fixture = sso_fixture().await;
+  let (status, body) = set_required(&fixture, true).await;
+  assert_eq!(status, 200, "{body}");
+  // The member still has a password; single sign-on is how they get in now.
+  let (cookie, csrf) = sso_session(&fixture, "m1", "member-subject", "member@dopbase.com").await;
+
+  let (status, body, _) = send(
+    &fixture.router,
+    "POST",
+    "/api/v1/auth/reauthenticate",
+    &[&cookie],
+    Some(&csrf),
+    Some(json!({"password":"correct-horse-456"})),
+  )
+  .await;
+  assert_eq!(status, 403, "{body}");
+  assert!(
+    body["error"]["PASSWORD_LOGIN_DISABLED"].is_string(),
+    "{body}"
+  );
+}
+
+#[tokio::test]
 async fn an_account_without_a_password_can_set_one_after_confirming() {
   let fixture = sso_fixture().await;
   create_user(&fixture, "sso-only@dopbase.com", None).await;

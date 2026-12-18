@@ -6,7 +6,11 @@ import AccountMenu from "./AccountMenu.vue";
 let app: ReturnType<typeof createApp> | null = null;
 
 async function mount(
-  props: { showPersonalTokens?: boolean; loggingOut?: boolean } = {},
+  props: {
+    showPersonalTokens?: boolean;
+    cloudConsoleUrl?: string | null;
+    loggingOut?: boolean;
+  } = {},
   onLogout = vi.fn(),
 ): Promise<HTMLElement> {
   const host = document.createElement("div");
@@ -17,6 +21,7 @@ async function mount(
         email: "root@dopbase.com",
         roleName: "Root",
         showPersonalTokens: props.showPersonalTokens ?? true,
+        cloudConsoleUrl: props.cloudConsoleUrl ?? null,
         loggingOut: props.loggingOut ?? false,
         onLogout,
       }),
@@ -82,6 +87,23 @@ describe("AccountMenu", () => {
     const host = await mount({ showPersonalTokens: false });
     await openMenu(host);
     expect(hasLink(host, "Personal tokens")).toBe(false);
+  });
+
+  it("opens the Cloud console in a new tab when given its address", async () => {
+    const host = await mount({
+      cloudConsoleUrl: "https://cloud.dopbase.com",
+    });
+    await openMenu(host);
+    const link = byId(host, "cloud-console-link") as HTMLAnchorElement;
+    expect(link.getAttribute("href")).toBe("https://cloud.dopbase.com");
+    expect(link.target).toBe("_blank");
+    expect(link.rel).toBe("noopener noreferrer");
+  });
+
+  it("leaves the Cloud console link out without an address", async () => {
+    const host = await mount({ cloudConsoleUrl: null });
+    await openMenu(host);
+    expect(byId(host, "cloud-console-link")).toBeNull();
   });
 
   it("asks to sign out once per click", async () => {

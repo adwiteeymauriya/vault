@@ -2,6 +2,7 @@ use crate::cli::{commands::client as command_client, output};
 use crate::{
   cli::{client as api_client, local_config},
   constants::api,
+  utils::private_file,
 };
 use anyhow::{Context, Result};
 use reqwest::Method;
@@ -27,8 +28,18 @@ pub(crate) async fn execute(
   args: BackupArgs,
   json_output: bool,
 ) -> Result<i32> {
-  let BackupArgs { name, output } = args;
+  let BackupArgs {
+    name,
+    output,
+    force,
+  } = args;
   command_client::ensure_server_is_connected(server, "backup").await?;
+  // Opened before the server makes the backup, so an existing file is
+  // refused before any work.
+  let file = output
+    .as_deref()
+    .map(|path| private_file::Pending::create(path, force))
+    .transpose()?;
 
   let steps_total = if output.is_some() { 2 } else { 1 };
   if !json_output {
@@ -52,18 +63,20 @@ pub(crate) async fn execute(
     .context("Backup response missing key")?;
   let size = data.get("size").and_then(Value::as_u64).unwrap_or(0);
 
-  let local_path_saved = if let Some(out_path) = output {
+  let local_path_saved = if let Some(mut file) = file {
     if !json_output {
       output::print_progress(
         2,
         steps_total,
-        &format!("Downloading the backup to {}...", out_path.display()),
+        &format!("Downloading the backup to {}...", file.path().display()),
       );
     }
     let download_url = api::backups::item(key);
     let bytes = api.download_bytes(&download_url).await?;
-    output::write_private(&out_path, &bytes, false)?;
-    Some(out_path)
+    file.write_all(&bytes)?;
+    let saved = file.path().to_owned();
+    file.commit()?;
+    Some(saved)
   } else {
     None
   };

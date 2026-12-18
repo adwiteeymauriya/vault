@@ -49,6 +49,35 @@ fn instance_lock_reports_held_and_released_states() {
   assert!(!InstanceLock::is_held(&database_url).unwrap());
 }
 
+#[test]
+fn an_in_memory_database_takes_no_instance_lock() {
+  let database_url = "sqlite::memory:";
+  assert!(InstanceLock::acquire(database_url).unwrap().is_none());
+  assert!(
+    InstanceLock::acquire_if_free(database_url)
+      .unwrap()
+      .is_none()
+  );
+  assert!(!InstanceLock::is_held(database_url).unwrap());
+}
+
+#[test]
+fn taking_the_lock_if_free_steps_aside_for_a_running_server() {
+  let directory = tempfile::TempDir::new().unwrap();
+  let database_url = format!("sqlite://{}", directory.path().join("server.db").display());
+  let running = InstanceLock::acquire(&database_url).unwrap();
+  assert!(
+    InstanceLock::acquire_if_free(&database_url)
+      .unwrap()
+      .is_none()
+  );
+
+  drop(running);
+  let taken = InstanceLock::acquire_if_free(&database_url).unwrap();
+  assert!(taken.is_some());
+  assert!(InstanceLock::is_held(&database_url).unwrap());
+}
+
 #[tokio::test]
 async fn failed_bind_does_not_create_configuration_references() {
   let directory = tempfile::TempDir::new().unwrap();
@@ -253,7 +282,6 @@ fn startup_banner_reports_web_ui_state_independently_of_docs() {
         std::path::Path::new("/tmp/data"),
         docs_enabled,
         web_ui_enabled,
-        false,
       );
       assert!(banner.contains(&format!(
         "Dopbase {}\u{1b}[0m\nKeep control of what they can access.\n\n",
@@ -268,22 +296,4 @@ fn startup_banner_reports_web_ui_state_independently_of_docs() {
       assert_eq!(banner.contains("API Specs:"), docs_enabled);
     }
   }
-}
-
-#[test]
-fn startup_banner_says_whether_errors_leave_the_server() {
-  let banner = |error_reporting| {
-    app::server::startup_banner(
-      "http://localhost:8840",
-      "127.0.0.1:8840",
-      std::path::Path::new("/tmp/data"),
-      false,
-      true,
-      error_reporting,
-    )
-  };
-  assert!(banner(true).contains(
-    "Reporting:  errors, traces and logs go to Dopbase (DOPBASE_ERROR_REPORTING=false turns this off)"
-  ));
-  assert!(!banner(false).contains("Reporting:"), "{}", banner(false));
 }

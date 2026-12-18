@@ -196,11 +196,15 @@ test(
       async () =>
         app.cli(["secret", "get", env.ref, "API_KEY", "--reveal"]).fails(1),
     );
-    await step("It needs an interactive password confirmation", async () => {
-      expect(piped.stderr).toContain(
-        "interactive password confirmation is required for plaintext secret access",
-      );
-    });
+    await step(
+      "It needs an interactive password confirmation, or a personal token",
+      async () => {
+        expect(piped.stderr).toContain(
+          "interactive password confirmation is required for plaintext secret access",
+        );
+        expect(piped.stderr).toContain("set DOPBASE_TOKEN to a personal token");
+      },
+    );
     const clientEnv = await signedInEnv(app);
     const revealed = await step(
       `dopbase secret get ${env.ref} API_KEY --reveal, typing the password`,
@@ -592,14 +596,18 @@ test(
             "--output",
             outPem,
           ],
-          { env: clientEnv, steps: password },
+          { env: clientEnv },
         ),
     );
-    await step("The existing file is untouched", async () => {
-      expect(kept.code).not.toBe(0);
-      expect(kept.output).toContain("Pass --force to overwrite it");
-      expect(await readFile(outPem, "utf8")).toBe("mine");
-    });
+    await step(
+      "The existing file is untouched, refused before the password prompt",
+      async () => {
+        expect(kept.code).not.toBe(0);
+        expect(kept.output).toContain("Pass --force to overwrite it");
+        expect(kept.output).not.toContain("Password:");
+        expect(await readFile(outPem, "utf8")).toBe("mine");
+      },
+    );
     const forced = await step("With --force it is replaced", async () =>
       pty(
         [

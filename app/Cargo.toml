@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "0.2.4"
+version = "0.2.5"
 edition = "2024"
 license = "Apache-2.0"
 
@@ -148,6 +148,11 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# `debug = false` implies `strip = "debuginfo"`, which hits the same macOS 27
+# LINKEDIT bug as the release note below: sqlx-macros then fails to load.
+[profile.dev.package.sqlx-macros]
+strip = false
 
 [profile.release]
 opt-level = "z"

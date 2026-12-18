@@ -6,6 +6,7 @@ use crate::{
   cli::{client, local_config, secret_format},
   constants::api,
   models::SecretInput,
+  utils::private_file,
 };
 use anyhow::{Context, Result, bail};
 use reqwest::Method;
@@ -35,6 +36,12 @@ pub(crate) async fn execute(
   }
   let format = ExportFormat::for_output(output.as_deref(), format);
   let environment = server.environment(environment)?.reference;
+  // Opened before signing in, so an existing file is refused before any
+  // secret is fetched.
+  let file = output
+    .as_deref()
+    .map(|path| private_file::Pending::create(path, force))
+    .transpose()?;
   let api = client::export_client(server).await?;
   let env = environment::resolve_environment(&api, &environment).await?;
   let id = environment::env_id(&env)?;
@@ -53,8 +60,10 @@ pub(crate) async fn execute(
     {
       return Err(error);
     }
-  } else if let Some(path) = output {
-    output::write_private(&path, rendered.as_bytes(), force)?;
+  } else if let Some(mut file) = file {
+    file.write_all(rendered.as_bytes())?;
+    let path = file.path().to_owned();
+    file.commit()?;
     if json_output {
       output::print_json(&json!({"output":path,"secret_count":entries.len()}))?;
     } else {

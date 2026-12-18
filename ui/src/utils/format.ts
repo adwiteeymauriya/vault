@@ -155,7 +155,10 @@ export function formatList(names: string[]): string {
  * `*.dopbase.dev` workspace, `Self-hosted` anywhere else.
  */
 export function formatHosting(hostname: string): string {
-  return hostname.toLowerCase().endsWith(".dopbase.dev")
-    ? "Secure cloud"
-    : "Self-hosted";
+  return isCloudHost(hostname) ? "Secure cloud" : "Self-hosted";
+}
+
+/** Dopbase Cloud runs every workspace at `<name>.dopbase.dev`. */
+export function isCloudHost(hostname: string): boolean {
+  return hostname.toLowerCase().endsWith(".dopbase.dev");
 }

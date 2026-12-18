@@ -9,6 +9,9 @@ pub struct BackupArgs {
   /// Optional local file path to download and save the backup to.
   #[arg(short, long, value_name = "FILE")]
   pub output: Option<PathBuf>,
+  /// Overwrite the output file if it already exists.
+  #[arg(long, requires = "output")]
+  pub force: bool,
 }
 
 pub(crate) const HELP: &str = "\

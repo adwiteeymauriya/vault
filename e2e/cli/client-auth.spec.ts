@@ -644,7 +644,7 @@ test(
       expect(listed.stderr).toContain(
         `Could not connect to Dopbase at ${down}`,
       );
-      expect(listed.stderr).not.toContain("invalid or expired");
+      expect(listed.stderr).not.toContain("the token in DOPBASE_TOKEN");
     });
     const refused = await step(
       "DOPBASE_TOKEN=dbc_… dopbase project list against the running server",
@@ -656,10 +656,10 @@ test(
           .fails(),
     );
     await step(
-      "A token the server refuses still reads as invalid or expired",
+      "A token the server refuses says DOPBASE_TOKEN is invalid and how to fix it",
       async () => {
         expect(refused.stderr).toContain(
-          "the configured Dopbase credential is invalid or expired",
+          "the token in DOPBASE_TOKEN is invalid, expired or revoked",
         );
       },
     );

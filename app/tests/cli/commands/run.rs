@@ -2566,6 +2566,44 @@ async fn a_run_names_the_project_file_its_environment_came_from() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_run_names_the_project_file_when_its_environment_is_gone() {
+  use super::support::{Fixture, failure, output};
+  let fixture = Fixture::new().await;
+  fixture.environment().await;
+  let repo = fixture.checkout(json!({
+    "server": fixture.url,
+    "project": "fixture",
+    "environment": "deleted",
+  }));
+
+  let mut command = fixture.command_in(&repo);
+  command.args(["run", "--", "true"]);
+  let result = output(command, None).await;
+  failure(
+    &result,
+    &format!(
+      "Environment fixture/deleted from {} is unavailable.",
+      repo.join("dopbase.json").display()
+    ),
+  );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_run_says_how_to_replace_a_saved_default_that_is_gone() {
+  use super::support::{Fixture, failure};
+  let fixture = Fixture::new().await;
+  let id = fixture.environment().await;
+  fixture.json(&["env", "default", "fixture/local"]).await;
+  fixture.json(&["env", "delete", &id, "--yes"]).await;
+
+  let result = fixture.run(&["run", "--", "true"]).await;
+  failure(
+    &result,
+    "Saved default environment fixture/local is unavailable. Set a new one with `dopbase env default",
+  );
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_runner_token_runs_its_own_environment_whatever_the_project_file_picks() {
   use super::support::{Fixture, output};
   let fixture = Fixture::new().await;

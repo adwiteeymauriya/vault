@@ -391,6 +391,15 @@ impl Layout {
   ) -> serde_json::Value {
     crate::commands::support::success(&self.status(arguments))
   }
+
+  /// `status` as a person reads it, run in the checkout.
+  fn status_text(&self) -> String {
+    let mut command = crate::commands::support::command(&self.data);
+    command.current_dir(&self.repo).arg("status");
+    let output = command.output().unwrap();
+    assert!(output.status.success(), "{output:?}");
+    String::from_utf8(output.stdout).unwrap()
+  }
 }
 
 /// Nothing answers here, so status doesn't wait.
@@ -409,6 +418,49 @@ fn a_project_file_picks_the_server_over_the_global_file() {
   assert_eq!(status["server"], PROJECT_SERVER);
   assert_eq!(status["server_source"], "project");
   assert_eq!(status["global_server"], GLOBAL_SERVER);
+}
+
+#[test]
+fn status_names_the_global_server_a_project_file_overrides() {
+  let layout = Layout::new(&format!("server = '{GLOBAL_SERVER}'\n"));
+  layout.project_file(
+    "dopbase.json",
+    &format!(r#"{{"server":"{PROJECT_SERVER}"}}"#),
+  );
+
+  let stdout = layout.status_text();
+  assert_eq!(
+    crate::commands::support::field(&stdout, "Global server:"),
+    format!("{GLOBAL_SERVER} (not used here)")
+  );
+}
+
+#[test]
+fn status_says_a_project_file_server_is_not_confirmed_yet() {
+  let layout = Layout::new("");
+  layout.project_file(
+    "dopbase.json",
+    &format!(r#"{{"server":"{PROJECT_SERVER}"}}"#),
+  );
+
+  let stdout = layout.status_text();
+  assert!(
+    crate::commands::support::field(&stdout, "Trusted:").starts_with("no "),
+    "{stdout}"
+  );
+}
+
+#[test]
+fn status_of_the_global_server_shows_no_override_or_trust_warning() {
+  let layout = Layout::new(&format!("server = '{GLOBAL_SERVER}'\n"));
+  layout.project_file(
+    "dopbase.json",
+    &format!(r#"{{"server":"{GLOBAL_SERVER}"}}"#),
+  );
+
+  let stdout = layout.status_text();
+  assert!(!stdout.contains("Global server:"), "{stdout}");
+  assert!(!stdout.contains("Trusted:"), "{stdout}");
 }
 
 #[test]

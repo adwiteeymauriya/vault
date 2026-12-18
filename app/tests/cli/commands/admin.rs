@@ -125,6 +125,32 @@ fn factory_reset_no_backup_removes_data_without_an_archive() {
   );
 }
 
+#[test]
+fn factory_reset_leaves_the_data_alone_when_its_backup_name_is_taken() {
+  let directory = TempDir::new().unwrap();
+  let data_dir = directory.path().join("instance");
+  std::fs::create_dir_all(&data_dir).unwrap();
+  std::fs::write(data_dir.join("dopbase.db"), b"database").unwrap();
+  // The backup is named after the current second; take this one and the next.
+  let now = chrono::Utc::now();
+  for at in [now, now + chrono::Duration::seconds(1)] {
+    let name = format!("instance.factory-reset-{}.zip", at.format("%Y%m%d%H%M%S"));
+    std::fs::write(directory.path().join(name), b"older backup").unwrap();
+  }
+
+  let error = complete_factory_reset(&data_dir, false)
+    .unwrap_err()
+    .to_string();
+  assert!(
+    error.contains("factory reset backup path already exists"),
+    "{error}"
+  );
+  assert_eq!(
+    std::fs::read(data_dir.join("dopbase.db")).unwrap(),
+    b"database"
+  );
+}
+
 #[cfg(unix)]
 #[test]
 fn factory_reset_restores_data_when_the_zip_cannot_include_a_symlink() {

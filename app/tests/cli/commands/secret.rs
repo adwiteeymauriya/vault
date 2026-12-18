@@ -1080,3 +1080,27 @@ async fn a_lone_environment_is_not_taken_for_a_key() {
     "KEY is missing. fixture/local is an environment, not a secret key. Run: dopbase secret set fixture/local API_KEY",
   );
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_missing_key_hint_repeats_the_command_that_was_run() {
+  let fixture = Fixture::new().await;
+  fixture.environment().await;
+  for command in ["get", "history", "delete"] {
+    failure(
+      &fixture.run(&["secret", command, "fixture/local"]).await,
+      &format!("Run: dopbase secret {command} fixture/local API_KEY"),
+    );
+  }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_key_that_starts_with_a_digit_is_refused_before_any_prompt() {
+  let fixture = Fixture::new().await;
+  fixture.environment().await;
+  failure(
+    &fixture
+      .run(&["secret", "set", "fixture/local", "1API_KEY"])
+      .await,
+    "1API_KEY isn't a secret key.",
+  );
+}

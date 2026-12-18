@@ -985,14 +985,17 @@ fn a_refused_project_token_says_whether_it_is_unknown_or_not_allowed() {
 }
 
 #[test]
-fn a_refused_saved_login_says_to_sign_in_again() {
-  let message = app::cli::client::refused_credential(
-    CredentialSource::EncryptedSession,
-    StatusCode::UNAUTHORIZED,
+fn a_refused_saved_login_says_whether_it_expired_or_is_not_allowed() {
+  use app::cli::client::refused_credential;
+  let expired = refused_credential(CredentialSource::EncryptedSession, StatusCode::UNAUTHORIZED);
+  let not_allowed = refused_credential(CredentialSource::EncryptedSession, StatusCode::FORBIDDEN);
+  assert!(
+    expired.starts_with("your saved login has expired. Run `dopbase login`"),
+    "{expired}"
   );
   assert!(
-    message.starts_with("your saved login has expired. Run `dopbase login`"),
-    "{message}"
+    not_allowed.starts_with("your saved login can't run this command"),
+    "{not_allowed}"
   );
 }
 

@@ -183,6 +183,11 @@ pub fn refused_credential(
     CredentialSource::FolderToken => {
       "this project's saved token is invalid, expired or revoked. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN"
     }
+    // The saved login can hold a runner token, which the session route
+    // refuses with 403, so it gets the same split as the other sources.
+    CredentialSource::EncryptedSession if unusable => {
+      "your saved login can't run this command. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN to a personal token"
+    }
     CredentialSource::EncryptedSession | CredentialSource::None => {
       "your saved login has expired. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN for automation"
     }

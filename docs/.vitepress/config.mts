@@ -313,6 +313,10 @@ const config = defineConfig({
               link: "/guide/projects-environments-secrets",
             },
             {
+              text: "Secret folders and Infisical",
+              link: "/guide/secret-folders",
+            },
+            {
               text: "Server and client",
               link: "/guide/server-client",
             },

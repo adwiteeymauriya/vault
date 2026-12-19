@@ -3,12 +3,12 @@ use std::path::PathBuf;
 use clap::Args;
 
 use crate::cli::secret_format::SecretFormat;
-use crate::constants::help::ENVIRONMENT_ARG_HELP;
+use crate::constants::help::SECRET_TARGET_HELP;
 
 #[derive(Args, Debug)]
 #[command(allow_missing_positional = true)]
 pub struct ImportArgs {
-  #[arg(value_name = "ENVIRONMENT_REF", help = ENVIRONMENT_ARG_HELP)]
+  #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
   pub environment: Option<String>,
   /// Secret file to import, or - to read from stdin.
   pub path: PathBuf,

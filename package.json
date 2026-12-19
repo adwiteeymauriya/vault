@@ -60,9 +60,7 @@
     "format:app:check": "cargo fmt --manifest-path app/Cargo.toml -- --check",
     "format:fix": "prettier --write .",
     "preview:ui": "bun run --cwd ui preview",
-    "preview:docs": "bun run --cwd docs preview",
-    "publish:docs": "bun run --cwd docs deploy",
-    "publish:docker": "bun ./scripts/docker-publish.ts"
+    "preview:docs": "bun run --cwd docs preview"
   },
   "devDependencies": {
     "@types/bun": "1.4.3",

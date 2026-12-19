@@ -2,7 +2,7 @@
 
 Tested with Dopbase **0.1.8 on macOS ARM64**, using separate local demo instances on ports 18840 and 19000. Linux uses the same CLI commands but was not replayed for this guide. Generated IDs, timestamps, and file paths will differ. Paths and setup tokens are redacted below.
 
-Start with [the installation guide](https://github.com/dopbase/dopbase/discussions/61). Keep its server running and use the same client terminal. In any new terminal, restore `DOPBASE_DATA_DIR` to `$HOME/.dopbase-discussion-client` before running these commands.
+Start with [the installation guide](https://github.com/adwiteeymauriya/vault/discussions/61). Keep its server running and use the same client terminal. In any new terminal, restore `DOPBASE_DATA_DIR` to `$HOME/.dopbase-discussion-client` before running these commands.
 
 This example imports two dummy values, runs a command with them, previews an update, and proves that merge preserves an existing key.
 
@@ -206,4 +206,4 @@ Use `dopbase import` to update an existing environment. To repeat project creati
 
 The example input files contain only dummy values. In each demo directory, remove the `.env` file; also remove `update.env` from the first directory. Removing those files does not delete the server's records. Stop the server with Ctrl+C when finished.
 
-Continue with [connection settings and environment defaults](https://github.com/dopbase/dopbase/discussions/63). What application command are you trying to run with Dopbase?
+Continue with [connection settings and environment defaults](https://github.com/adwiteeymauriya/vault/discussions/63). What application command are you trying to run with Dopbase?

@@ -174,7 +174,7 @@ pub async fn layout<'e>(
   environment_id: &str,
 ) -> Result<Option<String>, sqlx::Error> {
   let row: Option<Option<String>> =
-    sqlx::query_scalar("SELECT env_layout FROM environments WHERE id = $1")
+    sqlx::query_scalar("SELECT env_layout FROM environments WHERE id = $1 UNION ALL SELECT env_layout FROM secret_folders WHERE id=$1 AND path<>'/'")
       .bind(environment_id)
       .fetch_optional(executor)
       .await?;
@@ -185,11 +185,15 @@ pub async fn upsert_layout(
   environment_id: &str,
   layout: &str,
 ) -> Result<(), sqlx::Error> {
-  sqlx::query("UPDATE environments SET env_layout = $1 WHERE id = $2")
-    .bind(layout)
-    .bind(environment_id)
-    .execute(tx)
-    .await?;
+  sqlx::query(if environment_id.starts_with("fld_") {
+    "UPDATE secret_folders SET env_layout=$1 WHERE id=$2"
+  } else {
+    "UPDATE environments SET env_layout = $1 WHERE id = $2"
+  })
+  .bind(layout)
+  .bind(environment_id)
+  .execute(tx)
+  .await?;
   Ok(())
 }
 

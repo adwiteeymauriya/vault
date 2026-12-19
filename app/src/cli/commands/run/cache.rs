@@ -88,6 +88,21 @@ async fn load_aliased(
   aliases: Vec<String>,
 ) -> Result<RuntimeLoad> {
   let live = tokio::time::timeout(LIVE_TIMEOUT, fetch_live(api, reference)).await;
+  // The cache aliases include the environment ID. Never let a folder
+  // overwrite its root, or fall back to a cached root on a failed lookup.
+  if let (_, Some(path)) = super::super::environment::split_target(reference) {
+    let runtime = live.context("Folder runs require a live server")??;
+    return Ok(RuntimeLoad {
+      project: runtime.project,
+      environment: format!("{}{path}", runtime.environment),
+      environment_id: runtime.environment_id,
+      entries: runtime.entries,
+      files: runtime.files,
+      source: RuntimeSource::Live {
+        cache_warning: None,
+      },
+    });
+  }
   match live {
     Ok(Ok(runtime)) => {
       // Moved, not copied: the cache borrows the values to write them and
@@ -141,8 +156,9 @@ async fn fetch_live(
   api: &ApiClient,
   reference: &str,
 ) -> Result<RuntimeResponse> {
+  let (base, path) = super::super::environment::split_target(reference);
   let environment = api
-    .request_runtime(Method::GET, &api::environments::resolve(reference), None)
+    .request_runtime(Method::GET, &api::environments::resolve(base), None)
     .await?;
   let id = environment
     .get("id")
@@ -151,8 +167,9 @@ async fn fetch_live(
   if id.is_empty() {
     bail!("environment response contained an empty id");
   }
+  let collection = super::super::environment::resolve_folder(api, id, path).await?;
   let value = api
-    .request_runtime(Method::GET, &api::secrets::runtime(id), None)
+    .request_runtime(Method::GET, &api::secrets::runtime(&collection), None)
     .await?;
   let runtime: RuntimeResponse =
     serde_json::from_value(value).context("runtime response was invalid")?;
@@ -186,7 +203,16 @@ pub async fn load_runner(
   api: &ApiClient,
   expected: Option<&str>,
 ) -> Result<RuntimeLoad> {
-  let loaded = load_runner_live(server, api, expected).await;
+  let loaded = match expected {
+    Some(reference)
+      if super::super::environment::split_target(reference)
+        .1
+        .is_some() =>
+    {
+      load(server, api, reference).await
+    }
+    _ => load_runner_live(server, api, expected).await,
+  };
   // The server refuses a reference to another environment before it reads
   // any value, on the new route and the older `resolve` alike.
   match (loaded, expected) {

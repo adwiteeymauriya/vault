@@ -3,11 +3,11 @@ use std::path::PathBuf;
 use clap::Args;
 
 use crate::cli::{commands::parse_key, secret_format::ExportFormat};
-use crate::constants::help::ENVIRONMENT_ARG_HELP;
+use crate::constants::help::SECRET_TARGET_HELP;
 
 #[derive(Args, Debug)]
 pub struct ExportArgs {
-  #[arg(value_name = "ENVIRONMENT_REF", help = ENVIRONMENT_ARG_HELP)]
+  #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
   pub environment: Option<String>,
   /// File to write. The format is inferred from its filename by default.
   #[arg(

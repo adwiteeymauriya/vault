@@ -8,8 +8,13 @@ pub mod error;
 pub mod model;
 pub mod service;
 pub fn routes() -> Router<AppState> {
-  Router::new().route(
-    crate::constants::api::runtime::SECRETS,
-    get(controller::secrets),
-  )
+  Router::new()
+    .route(
+      crate::constants::api::runtime::FOLDER,
+      get(controller::folder),
+    )
+    .route(
+      crate::constants::api::runtime::SECRETS,
+      get(controller::secrets),
+    )
 }

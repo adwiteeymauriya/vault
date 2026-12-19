@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { useProjectController } from "./Project.controller";
 import ContextBar from "./components/ContextBar.vue";
 import ProjectTabs from "./components/ProjectTabs.vue";
+import SecretFolders from "./components/SecretFolders.vue";
 import SecretsPanel from "./components/SecretsPanel.vue";
 import ComparePanel from "./components/ComparePanel.vue";
 import TokensPanel from "./components/TokensPanel.vue";
@@ -180,13 +181,19 @@ useSingleKeyShortcut("e", () => contextBar.value?.openEnvironmentMenu());
         </DbEmptyState>
 
         <div v-else-if="environment && activeTab === 'secrets'">
-          <SecretsPanel
-            :environment-id="environment.id"
-            :environment-name="environment.name"
-            :environment-names="environmentNames"
-            :project-name="projectName"
-            :level="environment.level"
-            :can-open-access="tabs.some((tab) => tab.key === 'access')" />
+          <SecretFolders
+            :key="environment.id"
+            v-slot="{ folder }"
+            :environment="environment">
+            <SecretsPanel
+              :key="folder.id"
+              :environment-id="folder.id"
+              :environment-name="environment.name"
+              :environment-names="environmentNames"
+              :project-name="projectName"
+              :level="folder.level"
+              :can-open-access="tabs.some((tab) => tab.key === 'access')" />
+          </SecretFolders>
         </div>
 
         <ComparePanel

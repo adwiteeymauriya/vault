@@ -6,7 +6,7 @@ use sqlx::SqliteConnection;
 /// Every table with instance data, parents before children. Insert in this
 /// order and delete in reverse. `instance_metadata` is left out: it holds
 /// the instance's own key check, not data.
-pub const INSTANCE_TABLES: [&str; 22] = [
+pub const INSTANCE_TABLES: [&str; 24] = [
   "roles",
   "role_capabilities",
   "accounts",
@@ -20,6 +20,8 @@ pub const INSTANCE_TABLES: [&str; 22] = [
   "passcodes",
   "projects",
   "environments",
+  "secret_folders",
+  "folder_access",
   "secrets",
   "secret_versions",
   "runner_tokens",

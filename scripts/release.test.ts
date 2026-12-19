@@ -280,3 +280,51 @@ test("API, upload, and verification failures never publish a draft", () => {
       assert.doesNotMatch(commands, /release (create|upload|edit)/);
   }
 });
+
+test("installer checks downloads and preserves the existing command on failure", () => {
+  const root = fixture();
+  bundle(root);
+  const destination = join(root, "local bin");
+  const overrides = { DOPBASE_BIN_DIR: destination };
+  const assets = join(root, "assets");
+  const executablePath = join(destination, "dopbase");
+  const first = run(root, "install.sh", [assets], overrides);
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(
+    readFileSync(executablePath, "utf8"),
+    readFileSync(join(root, "dopbase"), "utf8"),
+  );
+  executable(
+    join(root, "bin/gh"),
+    `#!/bin/sh
+set -eu
+case "$2" in
+  view) echo 1.2.3 ;;
+  download)
+    while [ "$1" != --dir ]; do shift; done
+    cp assets/* "$2/"
+    ;;
+  *) exit 1 ;;
+esac
+`,
+  );
+  cpSync(join(scripts, "install.sh"), join(assets, "install.sh"));
+  const offline = spawnSync("bash", [join(assets, "install.sh")], {
+    cwd: root,
+    env: { ...process.env, ...overrides },
+    encoding: "utf8",
+  });
+  assert.equal(offline.status, 0, offline.stderr);
+  const remote = run(root, "install.sh", ["example/dopbase"], overrides);
+  assert.equal(remote.status, 0, remote.stderr);
+  writeFileSync(executablePath, "preserved");
+  const manifest = join(assets, "checksums.txt");
+  writeFileSync(
+    manifest,
+    readFileSync(manifest, "utf8").replace(/^[a-f0-9]{64}/gm, "0".repeat(64)),
+  );
+  const result = run(root, "install.sh", [assets, "1.2.3"], overrides);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Checksum mismatch/);
+  assert.equal(readFileSync(executablePath, "utf8"), "preserved");
+});

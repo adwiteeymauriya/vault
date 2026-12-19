@@ -93,7 +93,7 @@ The server listens on loopback. Open `http://localhost:18840` or the setup link 
 
 The first visit opens the setup screen. Enter your one-time setup token, email address, and a password of 12 to 128 characters. After setup, the Admin UI opens the projects screen.
 
-Use your own token and account details. The placeholders above cannot authenticate. The browser steps follow the [0.1.8 setup guide](https://github.com/dopbase/dopbase/blob/0.1.8/docs/ui/setup-and-sign-in.md); the verification lab checked the embedded UI's HTTP response and initialized the account through the released API.
+Use your own token and account details. The placeholders above cannot authenticate. The browser steps follow the [0.1.8 setup guide](https://github.com/adwiteeymauriya/vault/blob/0.1.8/docs/ui/setup-and-sign-in.md); the verification lab checked the embedded UI's HTTP response and initialized the account through the released API.
 
 ## Connect the CLI
 
@@ -184,6 +184,6 @@ Environment:     none (set with `dopbase env default <ENVIRONMENT_REF>`)
 
 ## Stop or continue
 
-Keep the first terminal running to follow [the import tutorial](https://github.com/dopbase/dopbase/discussions/62). To stop the demo, press Ctrl+C in the server terminal. This leaves your demo data available for another run. In the client terminal, `unset DOPBASE_DATA_DIR` returns later commands to their usual data directory and prints no output.
+Keep the first terminal running to follow [the import tutorial](https://github.com/adwiteeymauriya/vault/discussions/62). To stop the demo, press Ctrl+C in the server terminal. This leaves your demo data available for another run. In the client terminal, `unset DOPBASE_DATA_DIR` returns later commands to their usual data directory and prints no output.
 
 Which setup step needed a clearer explanation?

@@ -43,8 +43,8 @@ pub(crate) async fn execute(
     .map(|path| private_file::Pending::create(path, force))
     .transpose()?;
   let api = client::export_client(server).await?;
-  let env = environment::resolve_environment(&api, &environment).await?;
-  let id = environment::env_id(&env)?;
+  let collection = environment::collection_id(&api, &environment).await?;
+  let id = collection.as_str();
   // Final values, as `dopbase run` gets them, unless asked for the stored text.
   let path = api::secrets::export_for(id, raw, &only);
   let data = api.request(Method::POST, &path, None).await?;

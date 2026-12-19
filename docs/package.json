@@ -7,7 +7,6 @@
     "dev:v0.1": "vitepress dev versions/v0.1",
     "build": "rm -rf ./.vitepress/dist/ && vitepress build && bun ./scripts/postbuild.ts",
     "build:all": "bun ./scripts/build-versions.ts",
-    "deploy": "bun ./scripts/publish.ts",
     "preview": "vitepress preview",
     "test": "bun ./scripts/tests.ts"
   },

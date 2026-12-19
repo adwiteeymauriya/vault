@@ -72,6 +72,37 @@ pub(crate) async fn execute(
   json_output: bool,
 ) -> Result<i32> {
   match command {
+    EnvCommand::Infisical {
+      file,
+      apply,
+      collision,
+      ..
+    } => {
+      let api = client::human_client(server).await?;
+      let result = super::infisical::migrate(&api, &file, collision, apply).await?;
+      output::print_json(&result)?;
+    }
+    EnvCommand::Folders {
+      environment,
+      change,
+    } => {
+      let api = client::human_client(server).await?;
+      let env = resolve_environment(&api, &server.qualify(&environment)).await?;
+      let path = api_paths::secrets::folders(env_id(&env)?);
+      let body = change.as_deref().map(serde_json::from_str).transpose()?;
+      let data = api
+        .request(
+          if body.is_some() {
+            Method::POST
+          } else {
+            Method::GET
+          },
+          &path,
+          body,
+        )
+        .await?;
+      output::print_json(&data)?;
+    }
     EnvCommand::Edit {
       environment,
       editor,

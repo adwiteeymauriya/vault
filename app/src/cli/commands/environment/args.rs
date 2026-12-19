@@ -5,10 +5,36 @@ use crate::constants::help::ENVIRONMENT_ARG_HELP;
 
 #[derive(Subcommand, Debug)]
 pub enum EnvCommand {
+  /// Preview or apply a path-preserving Infisical JSON migration.
+  #[command(
+    after_help = "Examples:\n  dopbase env infisical export.json\n  dopbase env infisical export.json --apply --collision skip"
+  )]
+  Infisical {
+    /// Local JSON export containing the project and environment for each row.
+    file: std::path::PathBuf,
+    /// Write changes after a successful preview. Omit for a dry run.
+    #[arg(long, conflicts_with = "dry_run")]
+    apply: bool,
+    /// Preview without writing projects, folders or secrets (the default).
+    #[arg(long)]
+    dry_run: bool,
+    /// Handle duplicate source keys and existing destination keys.
+    #[arg(long, value_enum, default_value = "fail")]
+    collision: super::infisical::Collision,
+  },
+  /// List folders, or supply a JSON operation to create, move, delete or grant access.
+  #[command(after_help = "Examples:\n  dopbase env folders billing/local")]
+  Folders {
+    #[arg(help=ENVIRONMENT_ARG_HELP)]
+    environment: String,
+    /// JSON object with op and path, plus to for a move or subject and level for access.
+    #[arg(long)]
+    change: Option<String>,
+  },
   /// Edit all secrets as .env text in a terminal editor.
   #[command(after_help = EDIT_HELP)]
   Edit {
-    #[arg(value_name = "ENVIRONMENT_REF", help = ENVIRONMENT_ARG_HELP)]
+    #[arg(value_name = "ENVIRONMENT_REF", help = crate::constants::help::SECRET_TARGET_HELP)]
     environment: Option<String>,
     /// Editor command. Defaults to VISUAL, EDITOR, or an installed editor.
     #[arg(long, value_name = "COMMAND")]

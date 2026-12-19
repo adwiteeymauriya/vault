@@ -55,7 +55,7 @@ async fn environment(
   id: &str,
   needed: Level,
 ) -> Result<crate::modules::environments::model::EnvironmentResponse, HttpError> {
-  crate::modules::environments::service::authorize(state, identity, id, needed).await
+  environment_in(&mut *state.db.pool().acquire().await?, identity, id, needed).await
 }
 
 /// Like [`environment`], on the caller's write transaction, so a grant
@@ -66,9 +66,7 @@ async fn environment_in(
   id: &str,
   needed: Level,
 ) -> Result<crate::modules::environments::model::EnvironmentResponse, HttpError> {
-  crate::modules::environments::service::authorize_in(conn, identity, id, needed)
-    .await
-    .map(|(environment, _)| environment)
+  super::folders::authorize(conn, identity, id, needed).await
 }
 pub async fn list(
   state: &AppState,
@@ -1370,7 +1368,7 @@ pub async fn export(
     AuthIdentity::Runner {
       token_id,
       environment_id,
-    } if environment_id == id => ("runner", token_id.as_str(), None),
+    } if environment_id == id || id.starts_with("fld_") => ("runner", token_id.as_str(), None),
     AuthIdentity::Runner { .. } => {
       return Err(HttpError::forbidden(
         TOKEN_SCOPE_INVALID,
@@ -1477,7 +1475,7 @@ pub async fn runtime(
     AuthIdentity::Runner {
       token_id,
       environment_id,
-    } if environment_id == id => ("runner", token_id.as_str(), None),
+    } if environment_id == id || id.starts_with("fld_") => ("runner", token_id.as_str(), None),
     AuthIdentity::Runner { .. } => {
       return Err(HttpError::forbidden(
         TOKEN_SCOPE_INVALID,
@@ -1503,7 +1501,7 @@ pub async fn runtime(
   Ok(RuntimeSecretsResponse {
     project: env.project_name,
     environment: env.name,
-    environment_id: env.id,
+    environment_id: super::folders::owner(state, &env.id).await?,
     entries,
     files: file_map(&snapshot.rows),
   })

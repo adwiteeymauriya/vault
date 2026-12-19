@@ -6,6 +6,7 @@ use axum::{
 pub mod controller;
 pub mod doc;
 pub mod error;
+pub mod folders;
 pub mod model;
 pub mod references;
 pub(crate) mod repository;
@@ -13,6 +14,10 @@ pub mod service;
 pub mod store;
 pub fn routes() -> Router<AppState> {
   Router::new()
+    .route(
+      crate::constants::api::secrets::FOLDERS,
+      get(folders::list).post(folders::change),
+    )
     .route(
       crate::constants::api::secrets::COLLECTION,
       get(controller::list),

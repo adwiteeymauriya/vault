@@ -148,11 +148,11 @@ pub(crate) async fn execute(
   };
   match command {
     SecretCommand::List { .. } => {
-      let env = environment::resolve_environment(&api, &environment).await?;
+      let collection = environment::collection_id(&api, &environment).await?;
       let data = api
         .request(
           Method::GET,
-          &api_paths::secrets::collection(environment::env_id(&env)?),
+          &api_paths::secrets::collection(collection.as_str()),
           None,
         )
         .await?;
@@ -226,11 +226,11 @@ pub(crate) async fn execute(
         (None, Some(typed)) => Some(typed),
         (None, None) => None,
       };
-      let env = environment::resolve_environment(&api, &environment).await?;
+      let collection = environment::collection_id(&api, &environment).await?;
       let data = api
         .request_json(
           Method::PUT,
-          &api_paths::secrets::item(environment::env_id(&env)?, &key),
+          &api_paths::secrets::item(collection.as_str(), &key),
           &SetSecret {
             value,
             generate,
@@ -278,8 +278,8 @@ pub(crate) async fn execute(
       force: _,
       version: Some(version),
     } => {
-      let env = environment::resolve_environment(&api, &environment).await?;
-      let env_id = environment::env_id(&env)?;
+      let collection = environment::collection_id(&api, &environment).await?;
+      let env_id = collection.as_str();
       if reveal {
         let data = api
           .request(
@@ -319,11 +319,11 @@ pub(crate) async fn execute(
       force: _,
       version: None,
     } => {
-      let env = environment::resolve_environment(&api, &environment).await?;
+      let collection = environment::collection_id(&api, &environment).await?;
       let action = if reveal {
-        api_paths::secrets::reveal(environment::env_id(&env)?, &key)
+        api_paths::secrets::reveal(collection.as_str(), &key)
       } else {
-        api_paths::secrets::item(environment::env_id(&env)?, &key)
+        api_paths::secrets::item(collection.as_str(), &key)
       };
       let data = api
         .request(
@@ -362,11 +362,11 @@ pub(crate) async fn execute(
       limit,
       before,
     } => {
-      let env = environment::resolve_environment(&api, &environment).await?;
+      let collection = environment::collection_id(&api, &environment).await?;
       let page = api
         .request(
           Method::GET,
-          &versions_path(environment::env_id(&env)?, &key, limit, before),
+          &versions_path(collection.as_str(), &key, limit, before),
           None,
         )
         .await?;
@@ -424,8 +424,8 @@ pub(crate) async fn execute(
           "pass VERSION when running non-interactively. Run `dopbase secret history` to find one"
         );
       }
-      let env = environment::resolve_environment(&api, &environment).await?;
-      let env_id = environment::env_id(&env)?;
+      let collection = environment::collection_id(&api, &environment).await?;
+      let env_id = collection.as_str();
       let page = api
         .request(Method::GET, &versions_path(env_id, &key, 200, None), None)
         .await?;
@@ -536,11 +536,11 @@ pub(crate) async fn execute(
       yes,
     } => {
       prompt::confirm(&format!("Delete secret {key} from {environment}?"), yes)?;
-      let env = environment::resolve_environment(&api, &environment).await?;
+      let collection = environment::collection_id(&api, &environment).await?;
       let data = api
         .request(
           Method::DELETE,
-          &api_paths::secrets::item(environment::env_id(&env)?, &key),
+          &api_paths::secrets::item(collection.as_str(), &key),
           None,
         )
         .await?;

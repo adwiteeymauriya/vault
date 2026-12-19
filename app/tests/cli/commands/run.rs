@@ -2656,3 +2656,89 @@ async fn a_runner_token_names_dopbase_env_when_that_picked_the_environment() {
   let stderr = String::from_utf8_lossy(&result.stderr);
   assert!(!stderr.contains("came from"), "{stderr}");
 }
+
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread")]
+async fn folder_cli_import_export_and_runner() {
+  use super::support::{Fixture, output};
+  let fixture = Fixture::new().await;
+  let id = fixture.environment().await;
+  let target = "fixture/local/services/web";
+  for path in ["/services", "/services/web"] {
+    fixture
+      .json(&[
+        "env",
+        "folders",
+        &id,
+        "--change",
+        &json!({"op":"create","path":path}).to_string(),
+      ])
+      .await;
+  }
+  let file = fixture.directory.path().join("nested.json");
+  std::fs::write(&file, r#"{"KEY":"synthetic-web"}"#).unwrap();
+  let mut command = fixture.command();
+  command.args(["import", target, file.to_str().unwrap()]);
+  let result = output(command, None).await;
+  assert!(result.status.success(), "{result:?}");
+  assert_eq!(fixture.json(&["secret", "list", &id]).await, json!([]));
+  assert_eq!(
+    fixture.json(&["secret", "list", target]).await[0]["key"],
+    "KEY"
+  );
+  for invalid in [
+    "fixture/local/services/missing",
+    "fixture/local/services//web",
+    "fixture/local/",
+  ] {
+    let mut cmd = fixture.command();
+    cmd.args(["run", invalid, "--", "true"]);
+    assert!(!output(cmd, None).await.status.success());
+  }
+  let mut cmd = fixture.command();
+  cmd.args([
+    "run",
+    target,
+    "--",
+    "sh",
+    "-c",
+    r#"test "$KEY" = synthetic-web"#,
+  ]);
+  let result = output(cmd, None).await;
+  assert!(result.status.success(), "{result:?}");
+  let created = fixture
+    .json(&["token", "create", &id, "--name", "deploy"])
+    .await;
+  let subject = format!("runner:{}", created["token"]["id"].as_str().unwrap());
+  fixture
+    .json(&[
+      "env",
+      "folders",
+      &id,
+      "--change",
+      &json!({"op":"access","subject":subject,"path":"/services/web","level":"read"}).to_string(),
+    ])
+    .await;
+  let mut command = fixture.command();
+  command
+    .env("DOPBASE_TOKEN", created["plaintextToken"].as_str().unwrap())
+    .args(["export", target, "--stdout"]);
+  let result = output(command, None).await;
+  assert!(
+    result.status.success() && String::from_utf8_lossy(&result.stdout).contains("synthetic-web"),
+    "{result:?}"
+  );
+  let mut command = fixture.command();
+  command
+    .env("DOPBASE_TOKEN", created["plaintextToken"].as_str().unwrap())
+    .args([
+      "run",
+      target,
+      "--",
+      "sh",
+      "-c",
+      r#"test "$KEY" = synthetic-web"#,
+    ]);
+  let result = output(command, None).await;
+  assert!(result.status.success(), "{result:?}");
+}

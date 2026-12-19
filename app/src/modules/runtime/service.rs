@@ -30,6 +30,7 @@ pub async fn secrets(
   identity: &AuthIdentity,
   reference: Option<&str>,
   if_none_match: Option<&str>,
+  folder: Option<&str>,
 ) -> Result<RuntimeSecrets, HttpError> {
   let AuthIdentity::Runner {
     token_id,
@@ -52,6 +53,14 @@ pub async fn secrets(
     // the refusal often ends up in CI logs.
     return Err(environments::service::scope_refused(reference));
   }
+  let environment_id = folder.unwrap_or(environment_id);
+  secrets::folders::authorize(
+    &mut *state.db.pool().acquire().await?,
+    identity,
+    environment_id,
+    Level::Read,
+  )
+  .await?;
   if let Some(value) = if_none_match {
     let tag = tag(
       &secrets::service::revision(state, environment_id).await?,

@@ -99,8 +99,8 @@ pub(super) async fn execute(
   }
   let authentication = client::acquire_human_client(server).await?;
   let api = authentication.client();
-  let env = environment::resolve_environment(api, reference).await?;
-  let id = environment::env_id(&env)?;
+  let collection = environment::collection_id(api, reference).await?;
+  let id = collection.as_str();
   let metadata = api
     .request(Method::GET, &api::secrets::collection(id), None)
     .await?;
@@ -128,7 +128,7 @@ pub(super) async fn execute(
   output::print_fields(&[
     ("Server:", server.url.clone()),
     ("Environment:", reference.into()),
-    ("Environment ID:", id.into()),
+    ("Environment ID:", id.split('~').next().unwrap_or(id).into()),
   ]);
   output::print_warning(
     "Comments are unencrypted metadata. Keep credentials in values, never in comments.",

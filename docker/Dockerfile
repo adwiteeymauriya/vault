@@ -1,16 +1,17 @@
 # syntax=docker/dockerfile:1
-# The dopbase image. `bun run publish:docker` builds it for linux/amd64 and
+# The Vault image. The release workflow builds it for linux/amd64 and
 # linux/arm64 with the repository root as the context. DOPBASE_SOURCE picks
 # where the binary comes from:
 #
 #   release  the GitHub release archive, checked against checksums.txt
+#   bundle   verified-release artifact directory from this workflow run
 #   source   this checkout, compiled for the target platform
 #
-# Both run on the build machine's own platform, so nothing compiles under
+# All run on the build machine's own platform, so nothing compiles under
 # emulation. Only the small final stage runs once per target platform, and it
 # keeps nothing from them except the static binary.
 
-ARG DOPBASE_SOURCE=release
+ARG DOPBASE_SOURCE=source
 ARG ALPINE_VERSION=3.24
 ARG RUST_VERSION=1.98.0
 ARG BUN_VERSION=1.4.0
@@ -27,7 +28,7 @@ WORKDIR /release
 RUN <<EOF
 set -eu
 test -n "$DOPBASE_VERSION"
-base="https://github.com/dopbase/dopbase/releases/download/${DOPBASE_VERSION}"
+base="https://github.com/adwiteeymauriya/vault/releases/download/${DOPBASE_VERSION}"
 archive="dopbase_${DOPBASE_VERSION}_linux_${TARGETARCH}.tar.gz"
 curl -fsSL --retry 3 --connect-timeout 10 -o checksums.txt "$base/checksums.txt"
 curl -fsSL --retry 3 --connect-timeout 10 -o "$archive" "$base/$archive"
@@ -38,6 +39,24 @@ if [ -z "$line" ]; then
 fi
 echo "$line" | sha256sum -c -
 tar -xzf "$archive" dopbase
+mv dopbase /dopbase
+EOF
+
+# The Actions bundle includes both architectures. Use only the matching
+# archive and require its exact checksum before extracting the executable.
+FROM --platform=$BUILDPLATFORM alpine:${ALPINE_VERSION} AS binary-bundle
+ARG DOPBASE_VERSION
+ARG TARGETARCH
+WORKDIR /bundle
+COPY checksums.txt dopbase_${DOPBASE_VERSION}_linux_${TARGETARCH}.tar.gz ./
+RUN <<EOF
+set -eu
+archive="dopbase_${DOPBASE_VERSION}_linux_${TARGETARCH}.tar.gz"
+expected=$(awk -v name="$archive" '$2==name {print $1}' checksums.txt)
+actual=$(sha256sum "$archive")
+test "$expected" = "${actual%% *}"
+tar -xzf "$archive" dopbase
+test -f dopbase && test ! -L dopbase || exit 1
 mv dopbase /dopbase
 EOF
 
@@ -95,12 +114,12 @@ adduser -D -u 10001 dopbase
 install -d -o dopbase -g dopbase /data
 EOF
 
-LABEL org.opencontainers.image.title="Dopbase" \
+LABEL org.opencontainers.image.title="Vault" \
       org.opencontainers.image.description="Self-hosted, open-source secrets manager for developers and AI coding agents." \
-      org.opencontainers.image.url="https://dopbase.com" \
-      org.opencontainers.image.documentation="https://docs.dopbase.com" \
-      org.opencontainers.image.source="https://github.com/dopbase/dopbase" \
-      org.opencontainers.image.vendor="Dopbase" \
+      org.opencontainers.image.url="https://github.com/adwiteeymauriya/vault" \
+      org.opencontainers.image.documentation="https://github.com/adwiteeymauriya/vault/tree/main/docs" \
+      org.opencontainers.image.source="https://github.com/adwiteeymauriya/vault" \
+      org.opencontainers.image.vendor="adwiteeymauriya" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${DOPBASE_VERSION}"
 

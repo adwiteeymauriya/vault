@@ -69,6 +69,8 @@ production and staging server workflow.
 
 ## Secrets
 
+Use [secret folders](/guide/secret-folders) for separate groups of keys in one environment, folder permissions, and Infisical imports.
+
 A secret is an individually managed key and encrypted value:
 
 ```text

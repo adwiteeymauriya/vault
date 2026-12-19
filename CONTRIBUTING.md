@@ -4,7 +4,7 @@ Thanks for taking the time to work on Dopbase. Check the code, tests, and curren
 
 ## Before you start
 
-Search existing issues and [discussions](https://github.com/dopbase/dopbase/discussions)
+Search existing issues and [discussions](https://github.com/adwiteeymauriya/vault/discussions)
 before opening a new thread. Ask setup questions in Help & questions and discuss
 new capabilities in Feature requests. Use Feedback for your experience with
 existing behavior, Tutorials for tested walkthroughs, and Showcase for working

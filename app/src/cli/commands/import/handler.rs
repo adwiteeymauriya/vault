@@ -36,8 +36,8 @@ pub(crate) async fn execute(
   let format = SecretFormat::for_input(&path, format)?;
   let environment = server.environment(environment)?.reference;
   let api = client::human_client(server).await?;
-  let env = environment::resolve_environment(&api, &environment).await?;
-  let id = environment::env_id(&env)?;
+  let collection = environment::collection_id(&api, &environment).await?;
+  let id = collection.as_str();
   let entries = secret_format::read(&path, Some(format))?;
   let mode = if replace { "replace" } else { "merge" };
   let endpoint = api::secrets::import(id);

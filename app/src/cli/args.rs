@@ -240,9 +240,10 @@ pub enum Command {
   /// Falls back to DOPBASE_ENV, then the active server's saved default, when
   /// no environment argument is given. A runner token needs neither: it
   /// always runs its own environment. Secret values are passed to the child
-  /// process only and are never printed. A successful fetch refreshes an
-  /// encrypted local cache. If the server is unavailable, the last cache for
-  /// the same server, environment, and credential is used. The command goes
+  /// process only and are never printed. Use PROJECT/ENVIRONMENT/FOLDER/PATH
+  /// for a folder. Folder runs require a live server. Root runs refresh an
+  /// encrypted local cache and can use it offline for the same server,
+  /// environment, and credential. The command goes
   /// after `--`, or in one string with `--command`.
   #[command(after_help = run::HELP)]
   Run(RunArgs),

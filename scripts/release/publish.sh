@@ -28,7 +28,7 @@ case "$status" in
   200) jq -e '.id and (.draft | type == "boolean")' "$runtime_dir/release.json" >/dev/null ;;
   404)
     gh release create "$version" --repo "$GH_REPO" --verify-tag --draft \
-      --title "Dopbase $version" --notes-file "$directory/release-notes.md"
+      --title "Vault $version" --notes-file "$directory/release-notes.md"
     printf '{"draft":true}\n' > "$runtime_dir/release.json"
     ;;
   *) release_error "Could not inspect release: GitHub HTTP $status" ;;
@@ -46,7 +46,7 @@ if [[ "$(jq -r '.draft' "$runtime_dir/release.json")" == false ]]; then
   printf 'Published release %s matches; no changes made.\n' "$version"
   exit 0
 fi
-gh release edit "$version" --repo "$GH_REPO" --title "Dopbase $version" --notes-file "$directory/release-notes.md"
+gh release edit "$version" --repo "$GH_REPO" --title "Vault $version" --notes-file "$directory/release-notes.md"
 for asset in "${assets[@]}"; do
   uploaded=false
   for attempt in 1 2 3; do

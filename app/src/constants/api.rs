@@ -155,6 +155,10 @@ pub mod environments {
 }
 
 pub mod secrets {
+  pub fn folders(environment_id: &str) -> String {
+    super::render(FOLDERS, &[("environment_id", environment_id)])
+  }
+  pub const FOLDERS: &str = api_path!("/environments/{environment_id}/folders");
   pub const COLLECTION: &str = api_path!("/environments/{environment_id}/secrets");
   pub const IMPORT: &str = api_path!("/environments/{environment_id}/secrets/import");
   pub const LAYOUT: &str = api_path!("/environments/{environment_id}/secrets/layout");
@@ -276,6 +280,7 @@ pub mod tokens {
 
 /// The runner-only gate. The token decides the environment.
 pub mod runtime {
+  pub const FOLDER: &str = api_path!("/runtime/folder-secrets");
   pub const SECRETS: &str = api_path!("/runtime/secrets");
 
   /// The gate, checking that the token's environment is `reference`.

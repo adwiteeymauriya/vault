@@ -2,7 +2,7 @@
 
 This directory contains the eight launch posts, a publication manifest, and sanitized
 CLI transcripts. The public discussion board is
-<https://github.com/dopbase/dopbase/discussions>.
+<https://github.com/adwiteeymauriya/vault/discussions>.
 
 ## Verification
 

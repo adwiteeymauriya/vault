@@ -24,7 +24,11 @@ PROJECT_REF/ENVIRONMENT_NAME. PROJECT_REF can be a project ID or name. For examp
 }
 
 pub(crate) const ENVIRONMENT_ARG_HELP: &str = environment_arg_help!();
+pub(crate) const SECRET_TARGET_HELP: &str = concat!(
+  environment_arg_help!(),
+  " Append /FOLDER/PATH to select a nested folder, for example payment-service/production/services/api."
+);
 pub(crate) const RUN_ENVIRONMENT_ARG_HELP: &str = concat!(
   environment_arg_help!(),
-  " With a runner token, leave it out: the token's own environment is used, and a reference only checks it."
+  " Append /FOLDER/PATH to select a nested folder. With a runner token, leave it out to use the root of the token's own environment."
 );

@@ -1348,6 +1348,8 @@ fn parses_each_public_command_and_detects_missing_cases() {
     &["dopbase", "env", "default", "billing/local"],
     &["dopbase", "env", "create", "billing/local"],
     &["dopbase", "env", "clone", "billing/local", "production"],
+    &["dopbase", "env", "folders", "billing/local"],
+    &["dopbase", "env", "infisical", "export.json"],
     &["dopbase", "env", "list"],
     &["dopbase", "env", "show", "billing/local"],
     &["dopbase", "env", "rename", "billing/local", "production"],

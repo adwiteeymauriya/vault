@@ -5,8 +5,8 @@ use anyhow::{Context, Result, bail};
 use serde::Serialize;
 use serde_json::Value;
 
-const RELEASE_API_URL: &str = "https://api.github.com/repos/dopbase/dopbase/releases/latest";
-const RELEASES_PAGE_URL: &str = "https://github.com/dopbase/dopbase/releases/latest";
+const RELEASE_API_URL: &str = "https://api.github.com/repos/adwiteeymauriya/vault/releases/latest";
+const RELEASES_PAGE_URL: &str = "https://github.com/adwiteeymauriya/vault/releases/latest";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 const HEADING: Style = Style::new()
   .fg_color(Some(Color::Ansi(AnsiColor::Yellow)))
@@ -45,7 +45,7 @@ pub fn update_message(status: &UpdateStatus) -> String {
   // install.sh doesn't run on Windows, so Windows gets the release archive.
   #[cfg(not(windows))]
   let install =
-    format!("Then run:\n\n  {COMMAND}curl -fsSL https://dopbase.com/install.sh | sh{COMMAND:#}");
+    format!("Then run:\n\n  {COMMAND}curl -fsSL https://github.com/adwiteeymauriya/vault/install.sh | sh{COMMAND:#}");
   #[cfg(windows)]
   let install = format!(
     "Then download {COMMAND}dopbase_{}_windows_amd64.zip{COMMAND:#} from the release page\n\

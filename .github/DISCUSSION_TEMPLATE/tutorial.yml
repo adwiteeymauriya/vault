@@ -3,7 +3,7 @@ body:
     attributes:
       value:
         Keep credentials, secret values, and private service details out of public posts.
-        Report vulnerabilities through [the private security process](https://github.com/dopbase/dopbase/security/policy).
+        Report vulnerabilities through [the private security process](https://github.com/adwiteeymauriya/vault/security/policy).
   - type: textarea
     id: goal
     attributes:

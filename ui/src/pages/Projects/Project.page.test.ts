@@ -107,6 +107,19 @@ vi.mock("vue-router", () => ({
   useRoute: () => route,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
+vi.mock("~/services/http.client", async (original) => ({
+  ...(await original<typeof import("~/services/http.client")>()),
+  apiRequest: vi.fn(async (path: string) => ({
+    message: "ok",
+    data: [
+      {
+        id: path.split("/").at(-2),
+        path: "/",
+        level: "manage",
+      },
+    ],
+  })),
+}));
 vi.mock("~/services/projects.api");
 vi.mock("~/services/environments.api");
 vi.mock("./components/ContextBar.vue", () => ({

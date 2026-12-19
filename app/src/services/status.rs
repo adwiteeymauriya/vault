@@ -27,7 +27,7 @@ pub const RELEASE_CHECK_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 /// How long to wait after a failed release lookup before trying again.
 pub const RELEASE_RETRY_INTERVAL: Duration = Duration::from_secs(60 * 60);
 
-const RELEASE_API_URL: &str = "https://api.github.com/repos/dopbase/dopbase/releases/latest";
+const RELEASE_API_URL: &str = "https://api.github.com/repos/adwiteeymauriya/vault/releases/latest";
 
 /// One audit chain verification.
 #[derive(Clone, Debug)]

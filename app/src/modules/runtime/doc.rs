@@ -5,7 +5,7 @@ use crate::{
 };
 use utoipa::OpenApi;
 #[derive(OpenApi)]
-#[openapi(paths(controller::secrets),components(schemas(RuntimeSnapshot,SecretInput,ErrorBody,HttpResponseFormat<RuntimeSnapshot>)),tags((name="runtime")))]
+#[openapi(paths(controller::secrets,controller::folder),components(schemas(RuntimeSnapshot,SecretInput,ErrorBody,HttpResponseFormat<RuntimeSnapshot>)),tags((name="runtime")))]
 struct RuntimeApi;
 pub fn build() -> utoipa::openapi::OpenApi {
   RuntimeApi::openapi()

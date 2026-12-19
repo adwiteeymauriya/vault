@@ -32,6 +32,7 @@ pub async fn list(
   identity: AuthIdentity,
   Path(id): Path<String>,
 ) -> Result<HttpResponse<Vec<SecretMetadata>>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   Ok(HttpResponse::ok(
     service::list(&state, &identity, &id).await?,
     "SECRETS_FETCHED",
@@ -59,6 +60,7 @@ pub async fn get(
   identity: AuthIdentity,
   Path((id, key)): Path<(String, String)>,
 ) -> Result<HttpResponse<SecretMetadata>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   Ok(HttpResponse::ok(
     service::get(&state, &identity, &id, &key).await?,
     "SECRET_FETCHED",
@@ -94,6 +96,7 @@ pub async fn set(
   Path((id, key)): Path<(String, String)>,
   axum::Json(request): axum::Json<SetSecretRequest>,
 ) -> Result<HttpResponse<SecretMetadata>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   require_mutation(&identity, &headers)?;
   Ok(HttpResponse::ok(
     service::set(&state, &identity, &id, key, request).await?,
@@ -124,6 +127,7 @@ pub async fn delete(
   identity: AuthIdentity,
   Path((id, key)): Path<(String, String)>,
 ) -> Result<HttpResponse<serde_json::Value>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   require_mutation(&identity, &headers)?;
   service::delete(&state, &identity, &id, &key).await?;
   Ok(HttpResponse::done("SECRET_DELETED"))
@@ -155,6 +159,7 @@ pub async fn reveal(
   Path((id, key)): Path<(String, String)>,
   Query(query): Query<RevealQuery>,
 ) -> Result<HttpResponse<RevealedSecret>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   require_mutation(&identity, &headers)?;
   Ok(HttpResponse::ok(
     service::reveal(&state, &identity, &id, &key, query.references).await?,
@@ -186,6 +191,7 @@ pub async fn versions(
   Path((id, key)): Path<(String, String)>,
   Query(query): Query<SecretVersionQuery>,
 ) -> Result<HttpResponse<SecretVersionPage>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   Ok(HttpResponse::ok(
     service::versions(&state, &identity, &id, &key, query).await?,
     "SECRET_VERSIONS_FETCHED",
@@ -217,6 +223,7 @@ pub async fn reveal_version(
   identity: AuthIdentity,
   Path((id, key, version)): Path<(String, String, i64)>,
 ) -> Result<HttpResponse<RevealedSecret>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   require_mutation(&identity, &headers)?;
   Ok(HttpResponse::ok(
     service::reveal_version(&state, &identity, &id, &key, version).await?,
@@ -254,6 +261,7 @@ pub async fn rollback(
   Path((id, key)): Path<(String, String)>,
   axum::Json(request): axum::Json<RollbackSecretRequest>,
 ) -> Result<HttpResponse<RollbackSecretResponse>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   require_mutation(&identity, &headers)?;
   Ok(HttpResponse::ok(
     service::rollback(&state, &identity, &id, &key, request).await?,
@@ -291,6 +299,7 @@ pub async fn import(
   Path(id): Path<String>,
   axum::Json(request): axum::Json<ImportSecretsRequest>,
 ) -> Result<HttpResponse<ImportSecretsResponse>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   require_mutation(&identity, &headers)?;
   Ok(HttpResponse::ok(
     service::import(&state, &identity, &id, request).await?,
@@ -321,6 +330,7 @@ pub async fn layout(
   identity: AuthIdentity,
   Path(id): Path<String>,
 ) -> Result<HttpResponse<EnvLayoutResponse>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   Ok(HttpResponse::ok(
     service::layout(&state, &identity, &id).await?,
     "SECRETS_LAYOUT_FETCHED",
@@ -357,6 +367,7 @@ pub async fn export(
   Path(id): Path<String>,
   Query(query): Query<ExportQuery>,
 ) -> Result<HttpResponse<ExportSecretsResponse>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   if !matches!(identity, AuthIdentity::Runner { .. }) {
     require_mutation(&identity, &headers)?;
   }
@@ -399,6 +410,7 @@ pub async fn runtime(
   identity: AuthIdentity,
   Path(id): Path<String>,
 ) -> Result<HttpResponse<RuntimeSecretsResponse>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   Ok(HttpResponse::ok(
     service::runtime(&state, &identity, &id).await?,
     "RUNTIME_SECRETS_FETCHED",
@@ -431,6 +443,7 @@ pub async fn compare(
   Path(id): Path<String>,
   Query(query): Query<CompareQuery>,
 ) -> Result<HttpResponse<CompareResponse>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   Ok(HttpResponse::ok(
     service::compare(&state, &identity, &id, query.with.as_deref()).await?,
     "ENVIRONMENTS_COMPARED",
@@ -466,6 +479,7 @@ pub async fn copy(
   Path((id, key)): Path<(String, String)>,
   axum::Json(request): axum::Json<CopySecretRequest>,
 ) -> Result<HttpResponse<SecretMetadata>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   require_mutation(&identity, &headers)?;
   Ok(HttpResponse::ok(
     service::copy(&state, &identity, &id, key, request).await?,
@@ -503,6 +517,7 @@ pub async fn copy_many(
   Path(id): Path<String>,
   axum::Json(request): axum::Json<CopySecretsRequest>,
 ) -> Result<HttpResponse<CopySecretsResponse>, SecretError> {
+  let id = super::folders::selected(&state, id).await?;
   require_mutation(&identity, &headers)?;
   Ok(HttpResponse::ok(
     service::copy_many(&state, &identity, &id, request).await?,

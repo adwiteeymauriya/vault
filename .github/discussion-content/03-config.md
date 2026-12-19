@@ -20,7 +20,7 @@ transcript records version 0.1.8, which performed web setup during startup.
 
 Tested with Dopbase **0.1.8 on macOS ARM64**, using separate local demo instances on ports 18840 and 19000. Linux uses the same CLI commands but was not replayed for this guide. Generated IDs, timestamps, and file paths will differ. Paths and setup tokens are redacted below.
 
-Complete [installation](https://github.com/dopbase/dopbase/discussions/61) and [the import exercise](https://github.com/dopbase/dopbase/discussions/62) first. This guide uses their `discussion-demo/development` environment. Keep the server on port 18840 running.
+Complete [installation](https://github.com/adwiteeymauriya/vault/discussions/61) and [the import exercise](https://github.com/adwiteeymauriya/vault/discussions/62) first. This guide uses their `discussion-demo/development` environment. Keep the server on port 18840 running.
 
 In a new client terminal:
 
@@ -311,4 +311,4 @@ Client endpoint selection follows `--server`, then `DOPBASE_URL`, then `config.t
 
 Stop both demo servers with Ctrl+C in their own terminals. The demo data stays in the separate directories. Run `unset DOPBASE_DATA_DIR` in the client terminal when returning to your usual setup; it prints no output.
 
-Read the [configuration reference](https://github.com/dopbase/dopbase/blob/0.1.8/docs/cli/configuration.md) for the schema. Which connection or environment setting would you like another example for?
+Read the [configuration reference](https://github.com/adwiteeymauriya/vault/blob/0.1.8/docs/cli/configuration.md) for the schema. Which connection or environment setting would you like another example for?

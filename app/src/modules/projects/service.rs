@@ -220,7 +220,7 @@ pub async fn delete(
       .bind(&project.id)
       .fetch_one(&mut *tx)
       .await?;
-  let secrets:i64=sqlx::query_scalar("SELECT COUNT(*) FROM secrets WHERE environment_id IN(SELECT id FROM environments WHERE project_id=$1)").bind(&project.id).fetch_one(&mut *tx).await?;
+  let secrets:i64=sqlx::query_scalar("SELECT COUNT(*) FROM secrets WHERE environment_id IN(SELECT f.id FROM secret_folders f JOIN environments e ON e.id=f.environment_id WHERE project_id=$1)").bind(&project.id).fetch_one(&mut *tx).await?;
   let tokens:i64=sqlx::query_scalar("SELECT COUNT(*) FROM runner_tokens WHERE environment_id IN(SELECT id FROM environments WHERE project_id=$1)").bind(&project.id).fetch_one(&mut *tx).await?;
   let deleted = sqlx::query("DELETE FROM projects WHERE id=$1")
     .bind(&project.id)

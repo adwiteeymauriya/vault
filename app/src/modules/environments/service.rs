@@ -330,7 +330,7 @@ pub async fn delete(
   let mut tx = crate::services::change::Change::begin(state.db.pool()).await?;
   // Checked under the write lock, so a grant revoked a moment ago is seen.
   let (environment, _) = authorize_in(&mut tx, identity, id, Level::Manage).await?;
-  let secrets: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM secrets WHERE environment_id=$1")
+  let secrets: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM secrets WHERE environment_id IN (SELECT id FROM secret_folders WHERE environment_id=$1)")
     .bind(id)
     .fetch_one(&mut *tx)
     .await?;

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use clap::{ArgMatches, Args, Command, FromArgMatches, Subcommand, error::ErrorKind};
 
-use crate::constants::help::ENVIRONMENT_ARG_HELP;
+use crate::constants::help::SECRET_TARGET_HELP;
 use crate::modules::secrets::model::GenerateSpec;
 use crate::utils::generator::{DEFAULT_GENERATE_BYTES, GENERATE_BYTES, GenerateFormat};
 
@@ -11,14 +11,14 @@ pub enum SecretCommand {
   /// List secret keys in an environment (values are never shown).
   #[command(after_help = LIST_HELP)]
   List {
-    #[arg(value_name = "ENVIRONMENT_REF", help = ENVIRONMENT_ARG_HELP)]
+    #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
     environment: Option<String>,
   },
   /// Set a secret through a masked prompt, from standard input, from a file,
   /// or to a random value the server makes.
   #[command(after_help = SET_HELP, allow_missing_positional = true)]
   Set {
-    #[arg(value_name = "ENVIRONMENT_REF", help = ENVIRONMENT_ARG_HELP)]
+    #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
     environment: Option<String>,
     /// Secret key name.
     key: String,
@@ -47,7 +47,7 @@ pub enum SecretCommand {
   /// Show secret metadata, or print its value with --reveal.
   #[command(after_help = GET_HELP, allow_missing_positional = true)]
   Get {
-    #[arg(value_name = "ENVIRONMENT_REF", help = ENVIRONMENT_ARG_HELP)]
+    #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
     environment: Option<String>,
     /// Secret key name.
     key: String,
@@ -70,7 +70,7 @@ pub enum SecretCommand {
   /// List the stored versions of a secret, newest first (values are never shown).
   #[command(after_help = HISTORY_HELP, allow_missing_positional = true)]
   History {
-    #[arg(value_name = "ENVIRONMENT_REF", help = ENVIRONMENT_ARG_HELP)]
+    #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
     environment: Option<String>,
     /// Secret key name.
     key: String,
@@ -101,7 +101,7 @@ pub enum SecretCommand {
   /// Asks for confirmation unless --yes is passed.
   #[command(after_help = DELETE_HELP, allow_missing_positional = true)]
   Delete {
-    #[arg(value_name = "ENVIRONMENT_REF", help = ENVIRONMENT_ARG_HELP)]
+    #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
     environment: Option<String>,
     /// Secret key name.
     key: String,
@@ -164,7 +164,7 @@ pub struct RollbackTarget {
 /// [`RollbackTarget`] sorts them. The names are the ones help shows.
 #[derive(Args)]
 struct RollbackArguments {
-  #[arg(value_name = "ENVIRONMENT_REF", help = ENVIRONMENT_ARG_HELP)]
+  #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
   first: Option<String>,
   /// Secret key name.
   #[arg(value_name = "KEY")]

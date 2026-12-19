@@ -493,6 +493,7 @@ fn policy(table: &str) -> TablePolicy {
     &'static [(&'static str, &'static str)],
   ) = match table {
     // Built-in roles come from the baseline and stay.
+    "secret_folders" => (Some("src.path <> '/'"), &[]),
     "roles" => (Some("src.builtin = 0"), &[]),
     "role_capabilities" => (
       Some("src.role_id IN (SELECT id FROM backup_db.roles WHERE builtin = 0)"),

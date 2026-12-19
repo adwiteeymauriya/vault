@@ -471,3 +471,202 @@ async fn rollback_and_version_reveal_need_a_confirmed_project_manager() {
   assert_eq!(versions(&page), [3, 2, 1]);
   state.db.close().await;
 }
+
+#[tokio::test]
+async fn nested_folder_isolation_and_runner_access() {
+  let (_dir, _state, router, token, id) = admin_environment().await;
+  let endpoint = format!("/api/v1/environments/{id}/folders");
+  let change = |op| call(&router, "POST", &endpoint, Some(&token), Some(op));
+  let mut folder = String::new();
+  for path in ["/a", "/a/b"] {
+    let (status, data, _) = change(json!({"op":"create","path":path})).await;
+    assert_eq!(status, 200, "{data}");
+    folder = data["data"]["id"].as_str().unwrap().to_owned();
+  }
+  put_secret(&router, &token, &id, "KEY", "root").await;
+  put_secret(&router, &token, &folder, "KEY", "first").await;
+  put_secret(&router, &token, &format!("{id}~{folder}"), "KEY", "nested").await;
+  assert_eq!(
+    change(json!({"op":"move","path":"/a","to":"/a/b/c"}))
+      .await
+      .0,
+    400
+  );
+  assert_eq!(
+    change(json!({"op":"move","path":"/a","to":"/new"})).await.0,
+    200
+  );
+  assert_eq!(change(json!({"op":"delete","path":"/new/b"})).await.0, 409);
+  assert_eq!(
+    versions(&history(&router, &token, &folder, "KEY", "").await),
+    [2, 1]
+  );
+  assert_eq!(
+    versions(&history(&router, &token, &id, "KEY", "").await),
+    [1]
+  );
+  assert_eq!(runtime_value(&router, &token, &id, "KEY").await, "root");
+  let (_, data, _) = call(
+    &router,
+    "POST",
+    &format!("/api/v1/environments/{id}/tokens"),
+    Some(&token),
+    Some(json!({"name":"deploy","role":"runner"})),
+  )
+  .await;
+  let runner = data["data"]["plaintextToken"].as_str().unwrap();
+  let subject = format!("runner:{}", data["data"]["token"]["id"].as_str().unwrap());
+  let export = format!("/api/v1/environments/{folder}/secrets/export");
+  assert_eq!(
+    call(&router, "POST", &export, Some(runner), None).await.0,
+    403
+  );
+  for (path, level) in [("/new/b", "read"), ("/", "none")] {
+    assert_eq!(
+      change(json!({"op":"access","subject":subject,"path":path,"level":level}))
+        .await
+        .0,
+      200
+    );
+  }
+  assert_eq!(
+    runtime_value(&router, runner, &folder, "KEY").await,
+    "nested"
+  );
+  assert_eq!(
+    call(
+      &router,
+      "GET",
+      "/api/v1/runtime/secrets",
+      Some(runner),
+      None
+    )
+    .await
+    .0,
+    403
+  );
+  assert_eq!(
+    call(
+      &router,
+      "POST",
+      &format!("/api/v1/environments/{folder}/secrets/import"),
+      Some(runner),
+      Some(json!({"mode":"replace","entries":[]}))
+    )
+    .await
+    .0,
+    403
+  );
+}
+
+#[tokio::test]
+async fn infisical_1900_secrets_round_trip() {
+  use app::cli::{
+    client::ApiClient,
+    commands::environment::infisical::{Collision, migrate},
+    local_config::{ResolvedServer, ServerSource},
+  };
+  let (dir, state, router, token, _) = admin_environment().await;
+  let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+  let server = ResolvedServer {
+    url: format!("http://{}", socket.local_addr().unwrap()),
+    source: ServerSource::Argument,
+    config_path: dir.path().join("config"),
+    config: Default::default(),
+    project_file: None,
+  };
+  let task = tokio::spawn(async move { axum::serve(socket, router).await.unwrap() });
+  let api = ApiClient::new(&server, Some(token)).unwrap();
+  let file = dir.path().join("synthetic.json");
+  let entries:Vec<_>=(0..1900).map(|i|json!({"project":"synthetic","environment":if i<1000{"dev"}else{"stage"},"secretPath":format!("/services/worker-{}",i/100),"secretKey":format!("KEY_{}",i%100),"secretValue":format!("synthetic-{i}")})).collect();
+  std::fs::write(&file, serde_json::to_vec(&entries).unwrap()).unwrap();
+  let pool = state.db.pool();
+  assert_eq!(
+    migrate(&api, &file, Collision::Fail, false).await.unwrap()["secrets"],
+    1900
+  );
+  assert_eq!(
+    sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM projects")
+      .fetch_one(pool)
+      .await
+      .unwrap(),
+    1
+  );
+  assert_eq!(
+    migrate(&api, &file, Collision::Fail, true).await.unwrap()["secrets"],
+    1900
+  );
+  assert!(migrate(&api, &file, Collision::Fail, true).await.is_err());
+  assert_eq!(
+    migrate(&api, &file, Collision::Skip, false).await.unwrap()["secrets"],
+    0
+  );
+  assert_eq!(
+    sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM secrets")
+      .fetch_one(pool)
+      .await
+      .unwrap(),
+    1900
+  );
+  let folder:String=sqlx::query_scalar("SELECT f.id FROM secret_folders f JOIN environments e ON f.environment_id=e.id JOIN projects p ON p.id=e.project_id WHERE p.name='synthetic' AND e.name='stage' AND f.path='/services/worker-18'").fetch_one(pool).await.unwrap();
+  let data = api
+    .request(
+      reqwest::Method::GET,
+      &format!("/api/v1/environments/{folder}/secrets/runtime"),
+      None,
+    )
+    .await
+    .unwrap();
+  assert!(
+    data["entries"]
+      .as_array()
+      .unwrap()
+      .iter()
+      .any(|e| e["key"] == "KEY_99" && e["value"] == "synthetic-1899")
+  );
+  task.abort();
+}
+
+#[tokio::test]
+async fn pre_folder_database_and_backup_keep_encrypted_history() {
+  use app::services::db::MIGRATOR;
+  let (_dir, state, router, token, id) = admin_environment().await;
+  for value in ["before", "after"] {
+    put_secret(&router, &token, &id, "OLD", value).await;
+  }
+  let pool = state.db.pool();
+  MIGRATOR.undo(pool, 20261127225333).await.unwrap();
+  let ciphertexts = || {
+    sqlx::query_scalar::<_, Vec<u8>>("SELECT ciphertext FROM secret_versions ORDER BY version")
+      .fetch_all(pool)
+  };
+  let original = ciphertexts().await.unwrap();
+  let (status, data, _) = call(
+    &router,
+    "POST",
+    "/api/v1/backups",
+    Some(&token),
+    Some(json!({"name":"pre-folders"})),
+  )
+  .await;
+  assert_eq!(status, 201, "{data}");
+  MIGRATOR.run(pool).await.unwrap();
+  assert_eq!(original, ciphertexts().await.unwrap());
+  assert_eq!(runtime_value(&router, &token, &id, "OLD").await, "after");
+  put_secret(&router, &token, &id, "OLD", "temporary").await;
+  let (status, data, _) = call(
+    &router,
+    "POST",
+    "/api/v1/backups/pre-folders.dop/restore",
+    Some(&token),
+    None,
+  )
+  .await;
+  assert_eq!(status, 200, "{data}");
+  assert_eq!(original, ciphertexts().await.unwrap());
+  assert_eq!(
+    versions(&history(&router, &token, &id, "OLD", "").await),
+    [2, 1]
+  );
+  assert_eq!(runtime_value(&router, &token, &id, "OLD").await, "after");
+}

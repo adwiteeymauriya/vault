@@ -9,6 +9,11 @@ You can name the environment on every command, link a repository to one
 with a project file, or save a default for your account. The first one that
 applies wins, in that order.
 
+For secret commands, import, export, `env edit` and `run`, append a
+[folder path](/guide/secret-folders) after the environment. For example,
+`dopbase run my-project/production/services/backend -- npm start` loads
+only the secrets in `/services/backend`. Omit the path to use root.
+
 New environment IDs use six random digits, such as `env_482731`. Existing IDs
 continue to work.
 

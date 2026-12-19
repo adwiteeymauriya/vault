@@ -41,6 +41,7 @@ pub enum Action {
   /// `environment.created`
   EnvironmentCreated,
   /// `environment.renamed`
+  FolderChanged,
   EnvironmentRenamed,
   /// `environment.deleted`
   EnvironmentDeleted,
@@ -146,7 +147,7 @@ pub enum Action {
 
 impl Action {
   /// Every action, in catalog order.
-  pub const ALL: [Self; 68] = [
+  pub const ALL: [Self; 69] = [
     Self::SecretCreated,
     Self::SecretUpdated,
     Self::SecretDeleted,
@@ -164,6 +165,7 @@ impl Action {
     Self::ProjectDeleted,
     Self::ProjectInitialized,
     Self::EnvironmentCreated,
+    Self::FolderChanged,
     Self::EnvironmentRenamed,
     Self::EnvironmentDeleted,
     Self::EnvironmentProtected,
@@ -237,6 +239,7 @@ impl Action {
       Self::ProjectDeleted => "project.deleted",
       Self::ProjectInitialized => "project.initialized",
       Self::EnvironmentCreated => "environment.created",
+      Self::FolderChanged => "folder.changed",
       Self::EnvironmentRenamed => "environment.renamed",
       Self::EnvironmentDeleted => "environment.deleted",
       Self::EnvironmentProtected => "environment.protected",

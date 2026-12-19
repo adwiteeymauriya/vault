@@ -191,6 +191,19 @@ pub async fn audit(
   resource_id: Option<&str>,
   metadata: Value,
 ) -> Result<(), sqlx::Error> {
+  // Secret services key their operations by collection. Keep the audit
+  // stream attached to the environment, with the stable folder ID as detail.
+  let parent: String;
+  let mut metadata = metadata;
+  let mut environment_id = environment_id;
+  if let Some(id) = environment_id.filter(|id| id.starts_with("fld_")) {
+    parent = sqlx::query_scalar("SELECT environment_id FROM secret_folders WHERE id=?")
+      .bind(id)
+      .fetch_one(&mut *connection)
+      .await?;
+    environment_id = Some(&parent);
+    metadata["folderId"] = Value::String(id.to_owned());
+  }
   crate::services::change::record_on(
     connection,
     crate::services::change::Event {

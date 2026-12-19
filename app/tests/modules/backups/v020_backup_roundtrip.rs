@@ -51,6 +51,33 @@ async fn seed(
   )
   .await;
   let environment_id = environment["data"]["id"].as_str().unwrap().to_owned();
+  let endpoint = format!("/api/v1/environments/{environment_id}/folders");
+  for path in ["/parent", "/parent/child"] {
+    let (status, data, _) = call(
+      router,
+      "POST",
+      &endpoint,
+      Some(token),
+      Some(json!({"op":"create","path":path})),
+    )
+    .await;
+    assert_eq!(status, 200, "{data}");
+    let folder = data["data"]["id"].as_str().unwrap();
+    for value in ["old", "new"] {
+      assert_eq!(
+        call(
+          router,
+          "PUT",
+          &format!("/api/v1/environments/{folder}/secrets/API_KEY"),
+          Some(token),
+          Some(json!({"value":value}))
+        )
+        .await
+        .0,
+        200
+      );
+    }
+  }
   for value in ["one", "two"] {
     let (status, _, _) = call(
       router,
@@ -95,6 +122,18 @@ async fn seed(
     .execute(state.db.pool())
     .await
     .unwrap();
+  assert_eq!(
+    call(
+      router,
+      "POST",
+      &endpoint,
+      Some(token),
+      Some(json!({"op":"access","path":"/parent","subject":"account:usr_member","level":"read"}))
+    )
+    .await
+    .0,
+    200
+  );
   (project_id, environment_id)
 }
 
@@ -120,6 +159,8 @@ async fn backup_then_restore_gives_back_every_table() {
     "environments",
     "secrets",
     "secret_versions",
+    "secret_folders",
+    "folder_access",
     "runner_tokens",
     "groups",
     "group_members",

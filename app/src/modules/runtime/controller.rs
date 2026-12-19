@@ -39,11 +39,46 @@ pub async fn secrets(
   Query(query): Query<RuntimeSecretsQuery>,
   headers: HeaderMap,
 ) -> Result<Response, RuntimeError> {
+  respond(state, identity, query, headers, None).await
+}
+/// Read one explicitly granted folder with a runner token.
+#[utoipa::path(get,path=crate::constants::api::runtime::FOLDER,tag="runtime",
+ security(("bearerAuth"=[])),params(RuntimeSecretsQuery,("X-Dopbase-Folder"=String,Header)),
+ responses((status=200,description="Folder runtime snapshot",body=inline(HttpResponseFormat<RuntimeSnapshot>)),(status=304,description="Unchanged")))]
+pub async fn folder(
+  State(state): State<AppState>,
+  identity: AuthIdentity,
+  Query(query): Query<RuntimeSecretsQuery>,
+  headers: HeaderMap,
+) -> Result<Response, RuntimeError> {
+  let folder = headers
+    .get("x-dopbase-folder")
+    .and_then(|v| v.to_str().ok())
+    .filter(|s| s.starts_with("fld_"))
+    .ok_or_else(|| HttpError::bad_request("FOLDER_INVALID", "Supply a folder ID."))?
+    .to_string();
+  respond(state, identity, query, headers, Some(folder)).await
+}
+async fn respond(
+  state: AppState,
+  identity: AuthIdentity,
+  query: RuntimeSecretsQuery,
+  headers: HeaderMap,
+  folder: Option<String>,
+) -> Result<Response, RuntimeError> {
   let if_none_match = headers
     .get(header::IF_NONE_MATCH)
     .and_then(|value| value.to_str().ok());
   Ok(
-    match service::secrets(&state, &identity, query.reference.as_deref(), if_none_match).await? {
+    match service::secrets(
+      &state,
+      &identity,
+      query.reference.as_deref(),
+      if_none_match,
+      folder.as_deref(),
+    )
+    .await?
+    {
       RuntimeSecrets::Unchanged { tag } => {
         (StatusCode::NOT_MODIFIED, [(header::ETAG, etag(&tag)?)]).into_response()
       }

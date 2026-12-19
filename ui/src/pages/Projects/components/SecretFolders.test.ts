@@ -38,15 +38,26 @@ it("targets the selected folder and keeps its ID through a rename", async () => 
         },
       ),
   });
+  document.body.append(host);
   app.mount(host);
   try {
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="folder-switcher"]',
+    )!;
+    trigger.click();
     await vi.waitFor(() =>
-      expect(host.querySelectorAll("option")).toHaveLength(2),
+      expect(document.querySelectorAll('[role="menuitemradio"]')).toHaveLength(
+        2,
+      ),
     );
-    const select = host.querySelector("select")!;
-    select.value = child.id;
-    select.dispatchEvent(new Event("change"));
+    const items = document.querySelectorAll<HTMLButtonElement>(
+      '[role="menuitemradio"]',
+    );
+    expect(items[0].getAttribute("aria-checked")).toBe("true");
+    items[1].click();
     await nextTick();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.textContent).toContain("/web/db");
     expect(host.querySelector("output")?.textContent).toBe(child.id);
     Array.from(host.querySelectorAll("button"))
       .find((b) => b.textContent?.includes("Rename"))!
@@ -59,7 +70,7 @@ it("targets the selected folder and keeps its ID through a rename", async () => 
       .querySelector("form")!
       .dispatchEvent(new Event("submit", { cancelable: true }));
     await vi.waitFor(() =>
-      expect(select.selectedOptions[0]?.textContent?.trim()).toBe("/web/sql"),
+      expect(trigger.textContent?.trim()).toBe("/web/sql"),
     );
     expect(mock).toHaveBeenCalledWith(
       "/api/v1/environments/env_123456/folders",
@@ -71,5 +82,7 @@ it("targets the selected folder and keeps its ID through a rename", async () => 
     );
   } finally {
     app.unmount();
+    host.remove();
+    sessionStorage.removeItem("dopbase.folder." + root.id);
   }
 });

@@ -2,6 +2,10 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.10 - 2026-12-19
+
+The Admin UI folder switcher now matches the environment switcher. Long paths truncate while the chevron stays visible. On phones, rename, access and delete are grouped in the folder actions menu.
+
 ## 0.2.9 - 2026-12-19
 
 Vault adds nested secret folders, folder permissions and path selection for Linux and macOS on AMD64 and ARM64. This release verifies folder isolation and runner grants through the CLI, API and Admin UI. Back up your database and master key before upgrading. See the [folder guide](https://github.com/adwiteeymauriya/vault/blob/0.2.9/docs/guide/secret-folders.md).

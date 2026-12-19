@@ -1,9 +1,25 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { NARROW_SCREEN, useMediaQuery } from "~/composable/media-query";
 import { apiRequest } from "~/services/http.client";
 import { reaches, type Level } from "~/services/access.api";
 import type { Environment } from "~/services";
-import { DbButton } from "~/components/ui";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  FolderIcon,
+  PlusIcon,
+  PencilIcon,
+  ShieldIcon,
+  TrashIcon,
+} from "~/assets/icons";
+import {
+  DbButton,
+  DbMenu,
+  DbMenuItem,
+  DbInput,
+  DbSelect,
+} from "~/components/ui";
 
 const props = defineProps<{ environment: Environment }>();
 type Folder = { id: string; path: string; level?: Level };
@@ -28,12 +44,29 @@ function remember() {
 const current = computed(() =>
   folders.value.find((f) => f.id === selected.value),
 );
+const narrow = useMediaQuery(NARROW_SCREEN);
+const actions = computed(() => {
+  const access = { op: "access", label: "Folder access", icon: ShieldIcon };
+  return current.value?.path === "/"
+    ? [access]
+    : [
+        { op: "move", label: "Rename or move", icon: PencilIcon },
+        access,
+        { op: "delete", label: "Delete", icon: TrashIcon },
+      ];
+});
 const action = ref("");
 const path = ref("");
 const subject = ref("");
 const level = ref("read");
 const busy = ref(false);
 const error = ref("");
+
+function selectFolder(id: string) {
+  selected.value = id;
+  remember();
+  open("");
+}
 
 function open(op: string) {
   action.value = op;
@@ -86,72 +119,125 @@ async function save() {
 <template>
   <section aria-label="Secret folders" class="mb-4 space-y-3">
     <div class="flex flex-wrap items-center gap-2">
-      <label
-        >Folder
-        <select
-          v-model="selected"
-          class="max-w-80 rounded border p-2"
-          :disabled="busy"
-          @change="
-            remember();
-            open('');
-          ">
-          <option v-for="folder in folders" :key="folder.id" :value="folder.id">
-            {{ folder.path }}
-          </option>
-        </select></label
-      >
+      <DbMenu align="start">
+        <template #trigger="{ toggle, attrs }">
+          <button
+            v-bind="attrs"
+            type="button"
+            data-testid="folder-switcher"
+            :aria-label="
+              current
+                ? `Folder ${current.path}. Switch folder`
+                : 'Select folder'
+            "
+            :title="current?.path"
+            :disabled="busy || !folders.length"
+            class="flex min-w-0 cursor-pointer items-center gap-1.5 rounded-control border border-line bg-panel py-1 pl-2 pr-1.5 transition-colors hover:bg-raised aria-expanded:bg-raised disabled:cursor-default disabled:opacity-50 pointer-coarse:min-h-11"
+            @click="toggle">
+            <FolderIcon
+              aria-hidden="true"
+              class="h-4 w-4 shrink-0 text-ink-muted" />
+            <span
+              class="truncate font-mono text-sm font-medium leading-[22px] text-ink-strong sm:max-w-64">
+              {{
+                current?.path === "/"
+                  ? "Root"
+                  : (current?.path ?? "Select folder")
+              }}
+            </span>
+            <ChevronDownIcon
+              aria-hidden="true"
+              class="h-4 w-4 shrink-0 text-ink-muted" />
+          </button>
+        </template>
+        <DbMenuItem
+          v-for="folder in folders"
+          :key="folder.id"
+          :selected="folder.id === selected"
+          :title="folder.path"
+          @select="selectFolder(folder.id)">
+          <template #icon><FolderIcon class="h-4 w-4" /></template>
+          <span class="font-mono">{{
+            folder.path === "/" ? "Root" : folder.path
+          }}</span>
+          <template #trailing>
+            <CheckIcon
+              v-if="folder.id === selected"
+              class="h-4 w-4 shrink-0 text-accent-strong" />
+          </template>
+        </DbMenuItem>
+      </DbMenu>
       <template v-if="reaches(environment.level, 'manage') && current">
-        <DbButton variant="secondary" @click="open('create')"
-          >New folder</DbButton
-        >
         <DbButton
-          v-if="current.path !== '/'"
-          variant="secondary"
-          @click="open('move')"
-          >Rename or move</DbButton
-        >
-        <DbButton
-          v-if="current.path !== '/'"
-          variant="secondary"
-          @click="open('delete')"
-          >Delete</DbButton
-        >
-        <DbButton variant="secondary" @click="open('access')"
-          >Folder access</DbButton
-        >
+          size="sm"
+          class="pointer-coarse:min-h-11"
+          :disabled="busy"
+          @click="open('create')">
+          <PlusIcon aria-hidden="true" class="h-4 w-4" /> New folder
+        </DbButton>
+        <DbMenu v-if="narrow" label="Folder actions">
+          <DbMenuItem
+            v-for="item in actions"
+            :key="item.op"
+            :disabled="busy"
+            :tone="item.op === 'delete' ? 'danger' : 'default'"
+            @select="open(item.op)">
+            <template #icon
+              ><component :is="item.icon" class="h-4 w-4"
+            /></template>
+            {{ item.label }}
+          </DbMenuItem>
+        </DbMenu>
+        <template v-else>
+          <DbButton
+            v-for="item in actions"
+            :key="item.op"
+            size="sm"
+            variant="ghost"
+            class="pointer-coarse:min-h-11"
+            :disabled="busy"
+            @click="open(item.op)">
+            <component :is="item.icon" aria-hidden="true" class="h-4 w-4" />
+            {{ item.label }}
+          </DbButton>
+        </template>
       </template>
     </div>
     <form
       v-if="action && current"
       class="flex flex-wrap items-center gap-2"
       @submit.prevent="save">
-      <label v-if="action === 'create' || action === 'move'"
-        >Full destination path
-        <input v-model="path" class="rounded border p-2" required
-      /></label>
+      <DbInput
+        v-if="action === 'create' || action === 'move'"
+        v-model="path"
+        class="w-full sm:w-80"
+        label="Full destination path"
+        mono
+        required />
       <template v-else-if="action === 'access'">
-        <label
-          >Subject
-          <input
-            v-model="subject"
-            required
-            placeholder="account:ID, runner:ID or token:ID"
-            class="w-72 rounded border p-2"
-        /></label>
-        <select
+        <DbInput
+          v-model="subject"
+          class="w-full sm:w-80"
+          label="Subject"
+          required
+          placeholder="account:ID, runner:ID or token:ID" />
+        <DbSelect
           v-model="level"
-          aria-label="Maximum access"
-          class="rounded border p-2">
-          <option
-            v-for="cap in ['none', 'metadata', 'read', 'write']"
-            :key="cap">
-            {{ cap }}
-          </option>
-        </select>
+          label="Maximum access"
+          :options="
+            ['none', 'metadata', 'read', 'write'].map((value) => ({
+              label: value,
+              value,
+            }))
+          " />
       </template>
       <span v-else>Delete empty folder {{ current.path }}?</span>
-      <DbButton type="submit" :disabled="busy">Confirm</DbButton>
+      <DbButton
+        type="submit"
+        :variant="action === 'delete' ? 'danger' : 'primary'"
+        :disabled="busy"
+        >Confirm</DbButton
+      >
       <DbButton
         type="button"
         variant="secondary"
@@ -161,7 +247,9 @@ async function save() {
       >
     </form>
     <p v-if="error" role="alert">{{ error }}</p>
-    <code v-if="current?.id.startsWith('fld_')"
+    <code
+      v-if="current?.id.startsWith('fld_')"
+      class="block break-all text-xs text-ink-muted"
       >{{ environment.projectName }}/{{ environment.name
       }}{{ current.path }}</code
     >

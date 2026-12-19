@@ -849,3 +849,91 @@ test(
     });
   },
 );
+
+test(
+  "folder switcher matches the environment control at desktop and phone widths",
+  {
+    tag: "@secrets",
+    annotation: about(
+      "Switch folders by keyboard and check the chevron inset and toolbar width, including a long path on a phone.",
+    ),
+  },
+  async ({ page }) => {
+    const env = await app.make.environment({ name: "prod", protected: true });
+    const longPath =
+      "/prod-stacks/very-long-folder-name-for-a-narrow-phone-screen";
+    for (const path of ["/prod-stacks", longPath]) {
+      const folderData = await app.api.must(
+        "POST",
+        `/environments/${env.id}/folders`,
+        {
+          op: "create",
+          path,
+        },
+      );
+      if (path === "/prod-stacks")
+        await app.make.secret({ ...env, id: folderData.id }, "TEST_KEY");
+    }
+    await app.signIn(page);
+    await confirmPasswordWhenAsked(page);
+    await page.goto(secretsUrl(env));
+    const folder = page.getByTestId("folder-switcher");
+    const environment = page.getByTestId("environment-switcher");
+    const region = page.getByRole("region", { name: "Secret folders" });
+    const metrics = (button: typeof folder) =>
+      button.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        const chevron = el
+          .querySelector("svg:last-child")!
+          .getBoundingClientRect();
+        return {
+          height: rect.height,
+          inset: rect.right - chevron.right,
+          width: chevron.width,
+        };
+      });
+    for (const width of [1440, 375]) {
+      await step(
+        `Select /prod-stacks and compare the two switchers at ${width}px`,
+        async () => {
+          await page.setViewportSize({ width, height: 900 });
+          await folder.click();
+          await page
+            .getByRole("menuitemradio", { name: "/prod-stacks", exact: true })
+            .press("Enter");
+          await expect(folder).toContainText("/prod-stacks");
+          expect(await metrics(folder)).toEqual(await metrics(environment));
+          expect((await metrics(folder)).inset).toBeGreaterThanOrEqual(6);
+          await expect(
+            page.getByText("TEST_KEY", { exact: true }),
+          ).toBeVisible();
+          if (width < 640) {
+            await region
+              .getByRole("button", { name: "Folder actions" })
+              .click();
+            await expect(
+              page.getByRole("menuitem", { name: "Rename or move" }),
+            ).toBeVisible();
+            await page.keyboard.press("Escape");
+          } else {
+            await expect(
+              region.getByRole("button", { name: "Rename or move" }),
+            ).toBeVisible();
+          }
+          await folder.click();
+          await expect(
+            page.getByRole("menuitemradio", {
+              name: "/prod-stacks",
+              exact: true,
+            }),
+          ).toHaveAttribute("aria-checked", "true");
+          await page.getByRole("menuitemradio", { name: longPath }).click();
+          await expect(folder).toContainText(longPath);
+          expect(
+            await region.evaluate((el) => el.scrollWidth <= el.clientWidth),
+          ).toBe(true);
+        },
+      );
+    }
+  },
+);

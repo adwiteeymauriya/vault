@@ -2,6 +2,12 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.6 - 2026-12-19
+
+Vault adds nested secret folders with separate values, version histories and access rules. Use `dopbase run my-project/production/services/api -- ./worker` to select one folder. Existing environment paths keep selecting the root.
+
+Back up the database and master key before upgrading. The server migrates existing secrets to the root folder on first startup. See the [folder guide](https://github.com/adwiteeymauriya/vault/blob/0.2.6/docs/guide/secret-folders.md).
+
 ## 0.2.5 - 2026-12-18
 
 [Dopbase](https://dopbase.com) 0.2.5 is a small release.

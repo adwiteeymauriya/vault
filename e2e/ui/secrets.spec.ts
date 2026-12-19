@@ -937,3 +937,200 @@ test(
     }
   },
 );
+
+test(
+  "recursive key search navigates to the right duplicate through an empty parent",
+  {
+    tag: "@secrets",
+    annotation: about(
+      "Filter at root and within an empty folder, then open only the matching folder without mixing keys across levels.",
+    ),
+  },
+  async ({ page }) => {
+    const env = await app.make.environment({ name: "prod", protected: true });
+    await app.make.secret(env, "API_KEY");
+    for (const path of [
+      "/cloudflare",
+      "/cloudflare/r2",
+      "/companybot",
+      "/companybot/ci",
+      "/discord",
+      "/discord/bot",
+      "/discord/bot/tradebot",
+    ]) {
+      const { id } = await app.api.must(
+        "POST",
+        `/environments/${env.id}/folders`,
+        { op: "create", path },
+      );
+      if (
+        path === "/cloudflare/r2" ||
+        path === "/companybot/ci" ||
+        path === "/discord/bot/tradebot"
+      )
+        await app.make.secret({ ...env, id }, "API_KEY");
+    }
+    await app.signIn(page);
+    await confirmPasswordWhenAsked(page);
+    await page.goto(secretsUrl(env));
+    const search = page.getByPlaceholder("Filter keys");
+    const results = page.getByRole("region", { name: "Subfolder results" });
+    const folders = page.getByRole("region", {
+      name: "Subfolders",
+      exact: true,
+    });
+    await step(
+      "Root lists child folders and finds all four copies by partial key",
+      async () => {
+        await expect(folders.getByRole("button")).toHaveCount(3);
+        await expect(page.getByTestId("secret-row")).toHaveCount(1);
+        await search.fill("pi_Ke");
+        await expect(results.getByRole("button")).toHaveCount(3);
+        await expect(results).toContainText("1 in this folder");
+        await expect(page.getByTestId("secret-row")).toHaveCount(1);
+        await page.setViewportSize({ width: 375, height: 812 });
+        await expect(results).toContainText("/discord/bot/tradebot");
+        expect(
+          await results.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        ).toBe(true);
+        await search.press("Escape");
+      },
+    );
+    await step(
+      "An empty parent can search through multiple levels without sibling results",
+      async () => {
+        await folders.getByRole("button", { name: "discord" }).click();
+        await expect(page.getByTestId("folder-switcher")).toContainText(
+          "/discord",
+        );
+        await search.fill("api");
+        await expect(results.getByRole("button")).toHaveCount(1);
+        await expect(results).toContainText("/discord/bot/tradebot");
+        await expect(page.getByText(/No keys match/)).toHaveCount(0);
+        await search.fill("missing_key");
+        await expect(results).toContainText("No keys match");
+        await search.fill("api");
+        await results.getByRole("button", { name: /API_KEY/ }).click();
+        await expect(page.getByTestId("folder-switcher")).toContainText(
+          "/discord/bot/tradebot",
+        );
+        await expect(search).toHaveValue("API_KEY");
+        await expect(page.getByText("API_KEY", { exact: true })).toBeVisible();
+      },
+    );
+  },
+);
+
+test(
+  "folder links preserve multi-key search through reload, history and import",
+  {
+    tag: "@secrets",
+    annotation: about(
+      "Open a nested path directly, search by either term, return from import and reject a missing folder without falling back to root.",
+    ),
+  },
+  async ({ page }) => {
+    const env = await app.make.environment({ name: "prod" });
+    await app.make.secret(env, "ROOT_ONLY");
+    const endpoint = `/environments/${env.id}/folders`;
+    for (const path of [
+      "/discord",
+      "/discord/bot",
+      "/discord/bot/ci",
+      "/discord/a #1",
+    ]) {
+      const { id } = await app.api.must("POST", endpoint, {
+        op: "create",
+        path,
+      });
+      const keys =
+        path === "/discord/bot" ? ["VAR1", "VAR2", "OTHER"] : ["CI_VAR2"];
+      for (const key of keys) await app.make.secret({ ...env, id }, key);
+    }
+    const root = secretsUrl(env);
+    const base = `/projects/${env.projectName}/prod/discord`;
+    const nested = base + "/bot/secrets";
+    const filter = page.getByPlaceholder("Filter keys");
+    const rows = page.getByTestId("secret-row");
+    const switcher = page.getByTestId("folder-switcher");
+    await app.signIn(page);
+    await confirmPasswordWhenAsked(page);
+    await step(
+      "Direct link and refresh restore only matching keys",
+      async () => {
+        await page.goto(nested + "?q=var1,var2");
+        await expect(filter).toHaveValue("var1,var2");
+        await expect(rows).toHaveCount(2);
+        await expect(
+          page.getByRole("region", { name: "Subfolder results" }),
+        ).toContainText("CI_VAR2");
+        await filter.fill("var1");
+        await expect(page).toHaveURL(nested + "?q=var1");
+        await page.reload();
+        await expect(rows).toHaveCount(1);
+        await expect(rows).toContainText("VAR1");
+        await filter.press("Escape");
+        await expect(page).toHaveURL(nested);
+        await filter.pressSequentially("var1,var2");
+        await expect(page).toHaveURL(nested + "?q=var1,var2");
+      },
+    );
+    await step(
+      "History switches folders and preserves the parent query",
+      async () => {
+        await page
+          .getByRole("region", { name: "Subfolder results" })
+          .getByRole("button", { name: /CI_VAR2/ })
+          .click();
+        await expect(page).toHaveURL(base + "/bot/ci/secrets?q=CI_VAR2");
+        await page.goBack();
+        await expect(page).toHaveURL(nested + "?q=var1,var2");
+        await expect(rows).toHaveCount(2);
+        await page.goForward();
+        await expect(switcher).toContainText("/discord/bot/ci");
+        await page.goBack();
+        await expect(switcher).toContainText("/discord/bot");
+      },
+    );
+    await step(
+      "Import review and cancel preserve the destination",
+      async () => {
+        await page.getByTestId("secrets-import").click();
+        const chooser = page.waitForEvent("filechooser");
+        await dialog(page, "Import .env secrets")
+          .getByText("Choose a file")
+          .click();
+        await (
+          await chooser
+        ).setFiles({
+          name: ".env",
+          mimeType: "text/plain",
+          buffer: Buffer.from("SYNTHETIC=example"),
+        });
+        await expect(page).toHaveURL(base + "/bot/import?q=var1,var2");
+        await page.getByRole("button", { name: "Cancel" }).click();
+        await expect(page).toHaveURL(nested + "?q=var1,var2");
+        await expect(rows).toHaveCount(2);
+      },
+    );
+    await step(
+      "Folder menu encodes special characters and Root clears the path",
+      async () => {
+        await switcher.click();
+        await page
+          .getByRole("menuitemradio", { name: "/discord/a #1" })
+          .click();
+        await expect(page).toHaveURL(base + "/a%20%231/secrets");
+        await page.reload();
+        await expect(switcher).toContainText("/discord/a #1");
+        await switcher.click();
+        await page.getByRole("menuitemradio", { name: "Root" }).click();
+        await expect(page).toHaveURL(root);
+        await expect(rows).toContainText("ROOT_ONLY");
+        await page.goto(base + "/missing/secrets");
+        await expect(page.getByText(/Folder unavailable/)).toBeVisible();
+        await expect(rows).toHaveCount(0);
+      },
+    );
+  },
+);

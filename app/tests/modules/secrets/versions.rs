@@ -516,6 +516,54 @@ async fn nested_folder_isolation_and_runner_access() {
   .await;
   let runner = data["data"]["plaintextToken"].as_str().unwrap();
   let subject = format!("runner:{}", data["data"]["token"]["id"].as_str().unwrap());
+  let search = format!("{endpoint}?keysUnder={id}");
+  assert_eq!(
+    call(&router, "GET", &search, Some(runner), None).await.0,
+    403
+  );
+  let (_, listing, _) = call(&router, "GET", &endpoint, Some(&token), None).await;
+  let listing = listing["data"].as_array().unwrap();
+  assert!(listing.iter().all(|row| row.get("keys").is_none()));
+  let parent = listing.iter().find(|f| f["path"] == "/new").unwrap()["id"]
+    .as_str()
+    .unwrap();
+  let (_, sibling, _) = change(json!({"op":"create","path":"/newer"})).await;
+  put_secret(
+    &router,
+    &token,
+    sibling["data"]["id"].as_str().unwrap(),
+    "KEY",
+    "other",
+  )
+  .await;
+  let (status, result, _) = call(&router, "GET", &search, Some(&token), None).await;
+  assert_eq!(status, 200);
+  assert_eq!(result["data"].as_array().unwrap().len(), 3);
+  assert_eq!(result["data"][1]["keys"], json!(["KEY"]));
+  assert_eq!(result["data"][2]["keys"], json!(["KEY"]));
+  assert!(!result.to_string().contains("nested"));
+  let (_, subtree, _) = call(
+    &router,
+    "GET",
+    &format!("{endpoint}?keysUnder={parent}"),
+    Some(&token),
+    None,
+  )
+  .await;
+  assert_eq!(subtree["data"].as_array().unwrap().len(), 1);
+  assert_eq!(subtree["data"][0]["path"], "/new/b");
+  assert_eq!(
+    call(
+      &router,
+      "GET",
+      &format!("{endpoint}?keysUnder=missing"),
+      Some(&token),
+      None
+    )
+    .await
+    .0,
+    404
+  );
   let export = format!("/api/v1/environments/{folder}/secrets/export");
   assert_eq!(
     call(&router, "POST", &export, Some(runner), None).await.0,
@@ -608,6 +656,40 @@ async fn infisical_1900_secrets_round_trip() {
       .unwrap(),
     1900
   );
+  // The same 100 names occur in every leaf. Count every occurrence, but
+  // keep the two environments independent and values out of the index.
+  for (name, expected) in [("dev", 1000), ("stage", 900)] {
+    let env: String = sqlx::query_scalar(
+      "SELECT e.id FROM environments e JOIN projects p ON p.id=e.project_id WHERE p.name='synthetic' AND e.name=?",
+    )
+    .bind(name)
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    let index = api
+      .request(
+        reqwest::Method::GET,
+        &format!("/api/v1/environments/{env}/folders?keysUnder={env}"),
+        None,
+      )
+      .await
+      .unwrap();
+    let hits = index
+      .as_array()
+      .unwrap()
+      .iter()
+      .flat_map(|f| f["keys"].as_array().unwrap())
+      .collect::<Vec<_>>();
+    assert_eq!(hits.len(), expected);
+    assert_eq!(
+      hits
+        .iter()
+        .filter(|key| key.as_str() == Some("KEY_99"))
+        .count(),
+      expected / 100
+    );
+    assert!(!index.to_string().contains("synthetic-"));
+  }
   let folder:String=sqlx::query_scalar("SELECT f.id FROM secret_folders f JOIN environments e ON f.environment_id=e.id JOIN projects p ON p.id=e.project_id WHERE p.name='synthetic' AND e.name='stage' AND f.path='/services/worker-18'").fetch_one(pool).await.unwrap();
   let data = api
     .request(

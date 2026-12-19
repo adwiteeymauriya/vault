@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { computed, onMounted, ref, watch, onUnmounted } from "vue";
 import { NARROW_SCREEN, useMediaQuery } from "~/composable/media-query";
 import { apiRequest } from "~/services/http.client";
 import { reaches, type Level } from "~/services/access.api";
@@ -30,20 +31,23 @@ const endpoint =
 const folders = ref<Folder[]>([
   { id: props.environment.id, path: "/", level: props.environment.level },
 ]);
-// Return to the last folder after the separate import screen. Store only
-// an ID and validate it against fresh permissions before mounting the panel.
-const selectionKey = "dopbase.folder." + props.environment.id;
-const selected = ref(
-  sessionStorage.getItem(selectionKey) || props.environment.id,
-);
-function remember() {
-  if (selected.value === props.environment.id)
-    sessionStorage.removeItem(selectionKey);
-  else sessionStorage.setItem(selectionKey, selected.value);
-}
+const route = useRoute();
+const router = useRouter();
+const folderPath = computed(() => {
+  const parts = route.params.folder;
+  if (!parts) return "/";
+  // A segment must not smuggle a second path through an encoded slash.
+  if (!Array.isArray(parts) || parts.some((p) => !p || p.includes("/")))
+    return null;
+  return "/" + parts.join("/");
+});
 const current = computed(() =>
-  folders.value.find((f) => f.id === selected.value),
+  folders.value.find((f) => f.path === folderPath.value),
 );
+const selected = computed(() => current.value?.id);
+const loaded = ref(false);
+const scope = new AbortController();
+onUnmounted(() => scope.abort());
 const narrow = useMediaQuery(NARROW_SCREEN);
 const actions = computed(() => {
   const access = { op: "access", label: "Folder access", icon: ShieldIcon };
@@ -62,28 +66,48 @@ const level = ref("read");
 const busy = ref(false);
 const error = ref("");
 
-function selectFolder(id: string) {
-  selected.value = id;
-  remember();
+const descendants = computed(() => {
+  const folder = current.value;
+  if (!folder) return [];
+  const prefix = folder.path === "/" ? "/" : folder.path + "/";
+  return folders.value.filter(
+    (f) => f.id !== folder.id && f.path.startsWith(prefix),
+  );
+});
+
+function locationFor(folder: Folder, key = "") {
+  return {
+    name: "environment",
+    params: {
+      projectRef: route.params.projectRef,
+      environmentName: props.environment.name,
+      folder: folder.path === "/" ? [] : folder.path.slice(1).split("/"),
+    },
+    query: key ? { q: key } : {},
+  };
+}
+function selectFolder(id: string, key = "") {
+  const target = folders.value.find((f) => f.id === id);
+  if (target) void router.push(locationFor(target, key));
   open("");
 }
-
+watch(folderPath, () => open(""));
 function open(op: string) {
   action.value = op;
   error.value = "";
   const base = current.value?.path ?? "/";
   path.value = op === "create" && base !== "/" ? base + "/" : base;
 }
-async function refresh(id: string) {
-  const { data } = await apiRequest<Folder[]>(endpoint);
+async function refresh() {
+  const { data } = await apiRequest<Folder[]>(endpoint, {
+    signal: scope.signal,
+  });
   folders.value = data;
-  selected.value = data.some((f) => f.id === id) ? id : "";
-  if (selected.value) remember();
-  else sessionStorage.removeItem(selectionKey);
+  loaded.value = true;
 }
 onMounted(async () => {
   try {
-    await refresh(selected.value);
+    await refresh();
   } catch {
     error.value = "Could not load folders. Reload to try again.";
   }
@@ -107,7 +131,21 @@ async function save() {
       body,
     });
     open("");
-    await refresh(op === "delete" ? props.environment.id : data.id);
+    await refresh();
+    if (scope.signal.aborted || folderPath.value !== from || op === "access")
+      return;
+    const target = folders.value.find(
+      (f) => f.id === (op === "delete" ? props.environment.id : data.id),
+    );
+    if (target) {
+      const next = locationFor(target);
+      if (op === "create") await router.push(next);
+      else
+        await router.replace({
+          ...next,
+          query: op === "move" ? route.query : {},
+        });
+    }
   } catch {
     error.value =
       "Check the path, permissions and folder contents, then reload to verify the change.";
@@ -254,6 +292,12 @@ async function save() {
       }}{{ current.path }}</code
     >
   </section>
-  <slot v-if="current" :folder="current" />
-  <p v-else>Select an accessible folder.</p>
+  <slot
+    v-if="current"
+    :folder="current"
+    :descendants="descendants"
+    :select-folder="selectFolder" />
+  <p v-else-if="loaded" role="alert">
+    Folder unavailable. Select an accessible folder.
+  </p>
 </template>

@@ -183,16 +183,22 @@ useSingleKeyShortcut("e", () => contextBar.value?.openEnvironmentMenu());
         <div v-else-if="environment && activeTab === 'secrets'">
           <SecretFolders
             :key="environment.id"
-            v-slot="{ folder }"
+            v-slot="{ folder, descendants, selectFolder }"
             :environment="environment">
             <SecretsPanel
               :key="folder.id"
               :environment-id="folder.id"
+              :folder-scope="{
+                environmentId: environment.id,
+                path: folder.path,
+                descendants,
+              }"
               :environment-name="environment.name"
               :environment-names="environmentNames"
               :project-name="projectName"
               :level="folder.level"
-              :can-open-access="tabs.some((tab) => tab.key === 'access')" />
+              :can-open-access="tabs.some((tab) => tab.key === 'access')"
+              @open-folder="selectFolder" />
           </SecretFolders>
         </div>
 

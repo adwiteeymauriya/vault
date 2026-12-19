@@ -664,3 +664,80 @@ test(
     );
   },
 );
+
+test(
+  "recursive key search scopes results by folder and keeps duplicate keys",
+  {
+    tag: "@secrets",
+    annotation: about(
+      "Search and recursive list return paths and key names only. Ordinary list stays local to the chosen folder.",
+    ),
+  },
+  async () => {
+    const env = await app.make.environment();
+    const root = await app.make.secret(env, "API_KEY");
+    for (const [path, key] of [
+      ["/app", "API_KEY"],
+      ["/app/sub", "DB_URL"],
+      ["/apple", "TOKEN"],
+    ] as const) {
+      const { id } = await app.api.must(
+        "POST",
+        `/environments/${env.id}/folders`,
+        { op: "create", path },
+      );
+      await app.make.secret({ ...env, id }, key);
+    }
+    const all = [
+      { path: env.ref, key: "API_KEY" },
+      { path: env.ref + "/app", key: "API_KEY" },
+      { path: env.ref + "/app/sub", key: "DB_URL" },
+      { path: env.ref + "/apple", key: "TOKEN" },
+    ];
+    await step(
+      "List includes the root and only returns paths and keys",
+      async () => {
+        expect(
+          await app
+            .cli(["--json", "secret", "list", env.ref, "--recursive"])
+            .json<any[]>(),
+        ).toEqual(all);
+        expect(
+          await app.cli(["--json", "secret", "list", env.ref]).json<any[]>(),
+        ).toHaveLength(1);
+      },
+    );
+    await step(
+      "Search matches any trimmed substring and respects path boundaries",
+      async () => {
+        expect(
+          await app
+            .cli(["--json", "secret", "search", env.ref, " api, ,uRl "])
+            .json<any[]>(),
+        ).toEqual(all.slice(0, 3));
+        expect(
+          await app
+            .cli([
+              "--json",
+              "secret",
+              "search",
+              env.ref + "/app",
+              "api,url,token",
+            ])
+            .json<any[]>(),
+        ).toEqual(all.slice(1, 3));
+        expect(
+          await app
+            .cli(["--json", "secret", "search", env.ref, "missing"])
+            .json<any[]>(),
+        ).toEqual([]);
+        await app.cli(["secret", "search", env.ref, ", ,"]).fails(1);
+        const table = await app
+          .cli(["secret", "search", env.ref, "api"])
+          .stdout();
+        expect(table).toContain(env.ref + "/app");
+        expect(table).not.toContain(root);
+      },
+    );
+  },
+);

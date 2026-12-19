@@ -12,7 +12,7 @@ import {
  *
  * Selection state lives in the URL: a project is addressed by its unique
  * name and an environment by its name within the project
- * (`/projects/:projectRef/:environmentName/secrets`). No global "active
+ * (`/projects/:projectRef/:environmentName/<folder-path>/secrets`). No global "active
  * environment" is stored anywhere else. Older `/projects/p/...` addresses
  * redirect.
  *
@@ -95,7 +95,7 @@ export const router = createRouter({
       redirect: (to) => ({ name: "environment", params: to.params }),
     },
     {
-      path: "/projects/:projectRef/:environmentName/secrets",
+      path: "/projects/:projectRef/:environmentName/:folder*/secrets",
       name: "environment",
       component: () => import("~/pages/Projects/Project.page.vue"),
     },
@@ -115,7 +115,7 @@ export const router = createRouter({
       component: () => import("~/pages/Projects/Project.page.vue"),
     },
     {
-      path: "/projects/:projectRef/:environmentName/import",
+      path: "/projects/:projectRef/:environmentName/:folder*/import",
       name: "environment-import",
       component: () => import("~/pages/Projects/ImportSecrets.page.vue"),
     },

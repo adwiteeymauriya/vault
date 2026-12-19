@@ -1,6 +1,6 @@
 //! Collection IDs are immutable encryption contexts. Only paths move.
 use crate::{
-  extractors::{require_mutation, require_person},
+  extractors::{require_metadata_access, require_mutation, require_person},
   http::{HttpError, HttpResponse},
   models::AuthIdentity,
   modules::{
@@ -12,7 +12,7 @@ use crate::{
 };
 use axum::{
   Json,
-  extract::{Path, State},
+  extract::{Path, Query, State},
   http::HeaderMap,
 };
 use serde::{Deserialize, Serialize};
@@ -37,6 +37,17 @@ pub struct Folder {
   path: String,
   #[sqlx(skip)]
   level: Level,
+  #[sqlx(skip)]
+  #[serde(skip_serializing_if = "Option::is_none")]
+  keys: Option<Vec<String>>,
+}
+
+#[derive(Deserialize)]
+pub struct FolderQuery {
+  #[serde(rename = "keysUnder")]
+  keys_under: Option<String>,
+  #[serde(default, rename = "includeSelf")]
+  include_self: bool,
 }
 
 pub async fn owner(
@@ -123,15 +134,20 @@ pub async fn authorize(
   Ok(env)
 }
 
-/// List accessible folders, including the root when visible.
+/// List visible folders. With keysUnder, return only accessible descendants
+/// of that folder, including key names but never values or versions.
 #[utoipa::path(get,path=crate::constants::api::secrets::FOLDERS,tag="secrets",
- security(("bearerAuth"=[]),("cookieAuth"=[])),params(("environment_id"=String,Path)),
+ security(("bearerAuth"=[]),("cookieAuth"=[])),params(("environment_id"=String,Path),("keysUnder"=Option<String>,Query,description="Parent folder ID for recursive key lookup"),("includeSelf"=Option<bool>,Query,description="Include the selected folder with keysUnder")),
  responses((status=200,description="Visible folders",body=inline(crate::http::HttpResponseFormat<Vec<Folder>>))))]
 pub async fn list(
   State(state): State<AppState>,
   identity: AuthIdentity,
   Path(env): Path<String>,
+  Query(query): Query<FolderQuery>,
 ) -> Result<HttpResponse<Vec<Folder>>, HttpError> {
+  if query.keys_under.is_some() {
+    require_metadata_access(&identity)?;
+  }
   let mut tx = state.db.pool().begin().await?;
   let (environment, _) = authorize_in(&mut tx, &identity, &env, Level::Metadata).await?;
   let rows = sqlx::query_as::<_, Folder>(
@@ -145,6 +161,43 @@ pub async fn list(
     folder.level = effective(&mut tx, &identity, &folder.id, environment.level).await?;
     if folder.level >= Level::Metadata {
       visible.push(folder)
+    }
+  }
+  if let Some(parent) = query.keys_under {
+    // Resolve the path and check every grant in the same snapshot as the keys.
+    // A trailing slash keeps /app separate from /apple, even with SQL wildcards.
+    let base = visible
+      .iter()
+      .find(|f| f.id == parent)
+      .ok_or_else(missing)?;
+    let prefix = format!("{}/", base.path.trim_end_matches('/'));
+    visible.retain(|f| {
+      if f.id == parent {
+        query.include_self
+      } else {
+        f.path.starts_with(&prefix)
+      }
+    });
+    for chunk in visible.chunks_mut(500) {
+      let mut sql = sqlx::QueryBuilder::<sqlx::Sqlite>::new(
+        "SELECT environment_id, key FROM secrets WHERE environment_id IN (",
+      );
+      let mut ids = sql.separated(",");
+      for folder in chunk.iter() {
+        ids.push_bind(&folder.id);
+      }
+      sql.push(") ORDER BY key");
+      let rows = sql
+        .build_query_as::<(String, String)>()
+        .fetch_all(&mut *tx)
+        .await?;
+      let mut grouped = std::collections::HashMap::<String, Vec<String>>::new();
+      for (id, key) in rows {
+        grouped.entry(id).or_default().push(key);
+      }
+      for folder in chunk {
+        folder.keys = Some(grouped.remove(&folder.id).unwrap_or_default());
+      }
     }
   }
   Ok(HttpResponse::ok(visible, "FOLDERS_FETCHED"))

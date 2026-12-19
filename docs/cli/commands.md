@@ -409,6 +409,8 @@ missing instead of looking for a secret with that name.
 | Command                                                                  | Purpose                                                   |
 | ------------------------------------------------------------------------ | --------------------------------------------------------- |
 | `dopbase secret list <ENVIRONMENT_REF>`                                  | List keys and safe metadata                               |
+| `dopbase secret list <ENVIRONMENT_REF> --recursive`                      | List paths and keys including accessible subfolders       |
+| `dopbase secret search <ENVIRONMENT_REF> <QUERY>`                        | Find keys recursively by comma-separated substrings       |
 | `dopbase secret set <ENVIRONMENT_REF> <KEY>`                             | Create or update a value                                  |
 | `dopbase secret set <ENVIRONMENT_REF> <KEY> --file <PATH>`               | Store a file as the value                                 |
 | `dopbase secret set <ENVIRONMENT_REF> <KEY> --generate[=FORMAT[:BYTES]]` | Have the server make a random value                       |

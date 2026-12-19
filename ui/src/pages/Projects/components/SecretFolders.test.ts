@@ -1,4 +1,5 @@
 import { createApp, h, nextTick } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
 import { it, expect, vi } from "vitest";
 import SecretFolders from "./SecretFolders.vue";
 import { apiRequest } from "~/services/http.client";
@@ -39,6 +40,18 @@ it("targets the selected folder and keeps its ID through a rename", async () => 
       ),
   });
   document.body.append(host);
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      {
+        name: "environment",
+        path: "/projects/:projectRef/:environmentName/:folder*/secrets",
+        component: SecretFolders,
+      },
+    ],
+  });
+  await router.push("/projects/billing/dev/secrets");
+  app.use(router);
   app.mount(host);
   try {
     const trigger = host.querySelector<HTMLButtonElement>(
@@ -57,7 +70,10 @@ it("targets the selected folder and keeps its ID through a rename", async () => 
     items[1].click();
     await nextTick();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(trigger.textContent).toContain("/web/db");
+    await vi.waitFor(() => expect(trigger.textContent).toContain("/web/db"));
+    expect(router.currentRoute.value.path).toBe(
+      "/projects/billing/dev/web/db/secrets",
+    );
     expect(host.querySelector("output")?.textContent).toBe(child.id);
     Array.from(host.querySelectorAll("button"))
       .find((b) => b.textContent?.includes("Rename"))!
@@ -72,6 +88,9 @@ it("targets the selected folder and keeps its ID through a rename", async () => 
     await vi.waitFor(() =>
       expect(trigger.textContent?.trim()).toBe("/web/sql"),
     );
+    expect(router.currentRoute.value.path).toBe(
+      "/projects/billing/dev/web/sql/secrets",
+    );
     expect(mock).toHaveBeenCalledWith(
       "/api/v1/environments/env_123456/folders",
       { method: "POST", body: { op: "move", path: "/web/db", to: "/web/sql" } },
@@ -83,6 +102,5 @@ it("targets the selected folder and keeps its ID through a rename", async () => 
   } finally {
     app.unmount();
     host.remove();
-    sessionStorage.removeItem("dopbase.folder." + root.id);
   }
 });

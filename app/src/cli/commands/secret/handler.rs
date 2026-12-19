@@ -95,7 +95,8 @@ fn check_key(command: &SecretCommand) -> Result<()> {
       SecretCommand::Get { .. } => "get",
       SecretCommand::History { .. } => "history",
       SecretCommand::Rollback { .. } => "rollback",
-      SecretCommand::Delete { .. } | SecretCommand::List { .. } => "delete",
+      SecretCommand::Delete { .. } => "delete",
+      SecretCommand::List { .. } | SecretCommand::Search { .. } => unreachable!("no key"),
     };
     bail!(
       "KEY is missing. {} is an environment, not a secret key. Run: dopbase secret {name} {} API_KEY",
@@ -139,6 +140,7 @@ pub(crate) async fn execute(
   } else if matches!(
     &command,
     SecretCommand::List { .. }
+      | SecretCommand::Search { .. }
       | SecretCommand::Get { reveal: false, .. }
       | SecretCommand::History { .. }
   ) {
@@ -147,6 +149,14 @@ pub(crate) async fn execute(
     client::human_client(server).await?
   };
   match command {
+    SecretCommand::Search { query, .. } => {
+      super::search::run(&api, &environment, Some(&query), json_output).await?;
+    }
+    SecretCommand::List {
+      recursive: true, ..
+    } => {
+      super::search::run(&api, &environment, None, json_output).await?;
+    }
     SecretCommand::List { .. } => {
       let collection = environment::collection_id(&api, &environment).await?;
       let data = api

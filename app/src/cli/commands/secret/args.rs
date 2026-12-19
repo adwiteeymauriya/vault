@@ -13,6 +13,20 @@ pub enum SecretCommand {
   List {
     #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
     environment: Option<String>,
+    /// Include accessible subfolders and print only paths and keys.
+    #[arg(long)]
+    recursive: bool,
+  },
+  /// Find key names in a folder and its accessible descendants.
+  #[command(
+    allow_missing_positional = true,
+    after_help = "Examples:\n  dopbase secret search billing/dev api\n  dopbase secret search billing/dev/services api,token"
+  )]
+  Search {
+    #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
+    environment: Option<String>,
+    /// Match any comma-separated substring, ignoring case.
+    query: String,
   },
   /// Set a secret through a masked prompt, from standard input, from a file,
   /// or to a random value the server makes.
@@ -115,7 +129,8 @@ impl SecretCommand {
   /// The environment argument, which every secret command has.
   pub(crate) fn environment_mut(&mut self) -> &mut Option<String> {
     match self {
-      Self::List { environment }
+      Self::List { environment, .. }
+      | Self::Search { environment, .. }
       | Self::Set { environment, .. }
       | Self::Get { environment, .. }
       | Self::History { environment, .. }
@@ -126,7 +141,8 @@ impl SecretCommand {
 
   pub(crate) fn has_environment(&self) -> bool {
     match self {
-      Self::List { environment }
+      Self::List { environment, .. }
+      | Self::Search { environment, .. }
       | Self::Set { environment, .. }
       | Self::Get { environment, .. }
       | Self::History { environment, .. }
@@ -138,7 +154,7 @@ impl SecretCommand {
   /// The secret key, for the commands that take one.
   pub(crate) fn key(&self) -> Option<&str> {
     match self {
-      Self::List { .. } => None,
+      Self::List { .. } | Self::Search { .. } => None,
       Self::Set { key, .. }
       | Self::Get { key, .. }
       | Self::History { key, .. }
@@ -246,6 +262,7 @@ impl Args for RollbackTarget {
 pub(crate) const HELP: &str = "\
 Examples:
   dopbase secret list payment-service/production
+  dopbase secret search payment-service/production api,token
   dopbase secret set payment-service/production API_KEY
   dopbase secret set payment-service/production TLS_CERT --file ./server.pem
   dopbase secret get payment-service/production API_KEY
@@ -261,6 +278,7 @@ project ID or name. Immutable environment IDs such as env_482731 also work.
 const LIST_HELP: &str = "\
 Examples:
   dopbase secret list payment-service/production
+  dopbase secret list payment-service/production --recursive
   dopbase secret list env_482731
 
 Run `dopbase env list` to find an environment.

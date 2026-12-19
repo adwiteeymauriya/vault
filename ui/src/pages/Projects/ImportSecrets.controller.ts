@@ -23,12 +23,25 @@ export function useImportSecretsController() {
       ? route.params.environmentName
       : null,
   );
-  // The URL names the environment; the parsed file carries its id.
-  const environmentId = computed(() =>
-    importStore.pending?.environmentName === environmentName.value
-      ? (importStore.pending?.environmentId ?? null)
-      : null,
+  // Bind review to the same route and immutable ID as the parsed file.
+  const folder = computed(() =>
+    Array.isArray(route.params.folder) ? route.params.folder : [],
   );
+  const search = () => (route.query?.q ? { query: { q: route.query.q } } : {});
+  const environmentId = computed(() => {
+    const pending = importStore.pending;
+    if (!pending || pending.environmentName !== environmentName.value)
+      return null;
+    if (pending.projectRef && pending.projectRef !== route.params.projectRef)
+      return null;
+    const expected = pending.folder ?? [];
+    if (
+      expected.length !== folder.value.length ||
+      expected.some((part, i) => part !== folder.value[i])
+    )
+      return null;
+    return pending.environmentId;
+  });
   const projectRef = computed(() =>
     typeof route.params.projectRef === "string"
       ? route.params.projectRef
@@ -41,7 +54,11 @@ export function useImportSecretsController() {
   );
 
   if (!valid.value)
-    void router.replace({ name: "environment", params: route.params });
+    void router.replace({
+      name: "environment",
+      params: route.params,
+      ...search(),
+    });
   onUnmounted(() => {
     operationScope.abort();
     importStore.clear();
@@ -90,7 +107,11 @@ export function useImportSecretsController() {
 
   function backToEnvironment(): void {
     invalidateOperation();
-    void router.push({ name: "environment", params: route.params });
+    void router.push({
+      name: "environment",
+      params: route.params,
+      ...search(),
+    });
   }
 
   function cancel(): void {
@@ -156,7 +177,7 @@ export function useImportSecretsController() {
       void router.push({
         name: "environment",
         params,
-        query: { imported: String(Date.now()) },
+        query: { ...search().query, imported: String(Date.now()) },
       });
     } catch (cause) {
       if (
@@ -182,6 +203,7 @@ export function useImportSecretsController() {
   return {
     environmentId,
     environmentName,
+    folder,
     projectRef,
     fileName,
     keys,

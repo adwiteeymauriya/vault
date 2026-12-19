@@ -1,3 +1,4 @@
+import { keyFilter } from "./keyFilter";
 import { computed, onUnmounted, ref, watch } from "vue";
 import type { Ref } from "vue";
 import { useQuery } from "@pinia/colada";
@@ -80,11 +81,9 @@ export function useSecretsPanelController(environmentId: Ref<string>) {
   /** Narrows the table by key. Kept while switching environments. */
   const filter = ref("");
   const visibleSecrets = computed(() => {
-    const query = filter.value.trim().toLowerCase();
-    if (!secrets.value || !query) return secrets.value;
-    return secrets.value.filter((secret) =>
-      secret.key.toLowerCase().includes(query),
-    );
+    if (!secrets.value || !filter.value.trim()) return secrets.value;
+    const matches = keyFilter(filter.value);
+    return secrets.value.filter((secret) => matches(secret.key));
   });
 
   /** The key whose value was just copied, for a short confirmation. */

@@ -39,7 +39,11 @@ export function useImportSecretsDialogController(
     parsing.value = true;
     // Read the target now: the environment can change while the file loads.
     const target = {
-      projectRef: route.params.projectRef,
+      projectRef: String(route.params.projectRef),
+      folder: Array.isArray(route.params.folder)
+        ? route.params.folder
+        : undefined,
+      q: route.query?.q,
       environmentId: environmentId.value,
       environmentName: environmentName.value,
     };
@@ -54,6 +58,8 @@ export function useImportSecretsDialogController(
         return false;
       }
       importStore.begin({
+        projectRef: target.projectRef,
+        folder: target.folder,
         environmentId: target.environmentId,
         environmentName: target.environmentName,
         fileName: file.name,
@@ -61,8 +67,10 @@ export function useImportSecretsDialogController(
         errors: parsed.errors,
       });
       const failure = await router.push({
+        ...(target.q ? { query: { q: target.q } } : {}),
         name: "environment-import",
         params: {
+          ...(target.folder ? { folder: target.folder } : {}),
           projectRef: target.projectRef,
           environmentName: target.environmentName,
         },

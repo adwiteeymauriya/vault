@@ -31,6 +31,30 @@ dopbase env folders billing/dev --change '{"op":"delete","path":"/services/api"}
 
 Folder runs require a live server and bypass the offline cache. Environment cloning, project initialization and the general Run dialog are environment-level workflows. Use the shell command above for a folder. The existing 1,000-key and 2 MiB collection limits apply separately to each folder. Individual values remain limited to 64 KiB.
 
+## Find a key from the CLI
+
+```sh
+dopbase secret search billing/dev api
+dopbase secret search billing/dev/services api,token
+dopbase --json secret list billing/dev --recursive
+```
+
+Search includes the selected folder and accessible descendants. A key matches if it contains any comma-separated term, ignoring case and surrounding spaces. Use at least one nonempty term. For every key, the CLI prints the full path and key name. With `--json`, each match is a separate `{ "path": "billing/dev/services/api", "key": "API_KEY" }` entry, so duplicate names stay distinct. No matches produce an empty array.
+
+Both commands require a server with recursive key lookup and metadata access to the selected folder. They never request secret values. Plain `secret list` remains limited to the selected folder.
+
+## Find a key in the Admin UI
+
+The Secrets tab lists subfolders above the current folder’s keys. Choose **Show all** to expand a long list. **Filter keys** matches partial names regardless of case. Start at Root to search the whole environment, or select a folder to limit results to its branch. This works even when the selected folder has no keys of its own.
+
+Matches in subfolders show their full paths. Select a match to open its folder with the key in the filter. Press Escape in the filter to clear it. Search reads authorized key names only. Reveal, edit, export and bulk actions still apply to the open folder.
+
+### Link to a folder and search
+
+Opening a folder adds its path before `/secrets`. For example, `/projects/billing/prod/services/api/secrets?q=token,region` opens `/services/api` and matches keys containing either `token` or `region` in that folder or its descendants. Use `/projects/billing/prod/secrets` for Root.
+
+Copy the URL to share the view. The recipient needs their own access. Only enter key names in the filter because URLs can appear in browser history and request logs. Clearing the field removes `q`. Browser Back and Forward restore the previous folder and its filter.
+
 ## Authorization
 
 Human sessions with Manage or Project Manager on the environment manage all its folders. Other users and tokens start with their existing access to root and no access to new folders. Each grant applies to one folder ID. Parent grants do not flow down. A grant caps existing environment access and cannot bypass role, protection, token or endpoint checks.
@@ -45,6 +69,7 @@ Use IDs from Dopbase, never a bearer credential. The first command removes onlin
 ## REST API
 
 - `GET /api/v1/environments/{environment_id}/folders` lists accessible IDs, paths and effective levels.
+- Add `?keysUnder=<folder_id>` to request visible descendants with a `keys` array per folder. Use the environment ID for Root. The parent’s own keys come from its normal metadata listing. Runner tokens cannot request this index.
 - `POST` to the same URL accepts any JSON operation shown above. Browser mutations require the usual CSRF header.
 - For secret APIs replace the environment ID with `{environment_id}~{folder_id}` or the stable folder ID alone. For example, `POST /api/v1/environments/{folder_id}/secrets/import` uses the existing import body. Use a folder ID as the copy source in `from` or as a comparison target in `with`. Source and target access are checked independently.
 - Runners can call `GET /api/v1/runtime/folder-secrets` with the `X-Dopbase-Folder` header containing the ID. The existing reference and conditional request options still apply.

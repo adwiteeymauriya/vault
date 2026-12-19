@@ -20,6 +20,7 @@ import { useImportSecretsController } from "./ImportSecrets.controller";
  */
 const {
   environmentId,
+  folder,
   projectRef,
   fileName,
   keys,
@@ -56,7 +57,7 @@ const {
             class="max-w-[16ch] cursor-pointer truncate font-mono transition-colors hover:text-ink-strong sm:max-w-none"
             :title="environmentId ?? undefined"
             @click="backToEnvironment">
-            {{ environmentId }}
+            {{ environmentId }}{{ folder.length ? "/" + folder.join("/") : "" }}
           </button>
           <span class="text-ink-faint">/</span>
           <span class="text-ink-strong">import</span>

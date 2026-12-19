@@ -158,6 +158,15 @@ pub mod secrets {
   pub fn folders(environment_id: &str) -> String {
     super::render(FOLDERS, &[("environment_id", environment_id)])
   }
+  pub fn recursive_keys(
+    environment_id: &str,
+    parent: &str,
+  ) -> String {
+    super::with_params(
+      &folders(environment_id),
+      &[("keysUnder", parent), ("includeSelf", "true")],
+    )
+  }
   pub const FOLDERS: &str = api_path!("/environments/{environment_id}/folders");
   pub const COLLECTION: &str = api_path!("/environments/{environment_id}/secrets");
   pub const IMPORT: &str = api_path!("/environments/{environment_id}/secrets/import");

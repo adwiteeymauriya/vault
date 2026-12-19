@@ -3,6 +3,8 @@ import { defineStore } from "pinia";
 import type { ParsedEnvEntry } from "~/utils/env-file";
 
 export interface PendingImport {
+  projectRef?: string;
+  folder?: string[];
   environmentId: string;
   /** The environment's name, as the review page's URL carries it. */
   environmentName: string;

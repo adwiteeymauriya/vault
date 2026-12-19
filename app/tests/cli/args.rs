@@ -1364,6 +1364,7 @@ fn parses_each_public_command_and_detects_missing_cases() {
       "--dry-run",
     ],
     &["dopbase", "secret", "list", "billing/local"],
+    &["dopbase", "secret", "search", "billing/local", "api,token"],
     &["dopbase", "secret", "set", "billing/local", "API_KEY"],
     &["dopbase", "secret", "get", "billing/local", "API_KEY"],
     &["dopbase", "secret", "delete", "billing/local", "API_KEY"],

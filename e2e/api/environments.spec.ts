@@ -222,3 +222,63 @@ test(
     );
   },
 );
+
+test(
+  "recursive key search respects individual folder grants",
+  {
+    tag: "@environments",
+    annotation: about(
+      "A reader can discover only granted keys, including a granted child whose parent is restricted.",
+    ),
+  },
+  async () => {
+    const env = await app.make.environment();
+    const member = await app.make.user();
+    await grant(app, member, "read", { environment: env.id });
+    const reader = await app.apiAs(member);
+    const endpoint = `/environments/${env.id}/folders`;
+    const search = endpoint + "?keysUnder=" + env.id;
+    const parent = await app.api.must("POST", endpoint, {
+      op: "create",
+      path: "/private",
+    });
+    const child = await app.api.must("POST", endpoint, {
+      op: "create",
+      path: "/private/shared",
+    });
+    await app.make.secret({ ...env, id: parent.id }, "HIDDEN");
+    await app.make.secret({ ...env, id: child.id }, "VISIBLE");
+    const grantChild = (level: string) =>
+      app.api.must("POST", endpoint, {
+        op: "access",
+        path: "/private/shared",
+        subject: "account:" + member.id,
+        level,
+      });
+    await step(
+      "A denied ancestor cannot be used as a search scope",
+      async () => {
+        expect(expectOk(await reader.get(search))).toEqual([]);
+        expect(
+          (await reader.get(endpoint + "?keysUnder=" + parent.id)).status,
+        ).toBe(404);
+      },
+    );
+    await step(
+      "Only the metadata grant exposes a key, and revoking it hides the key again",
+      async () => {
+        await grantChild("metadata");
+        expect(expectOk(await reader.get(search))).toEqual([
+          {
+            id: child.id,
+            path: "/private/shared",
+            level: "metadata",
+            keys: ["VISIBLE"],
+          },
+        ]);
+        await grantChild("none");
+        expect(expectOk(await reader.get(search))).toEqual([]);
+      },
+    );
+  },
+);

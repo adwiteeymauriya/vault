@@ -19,6 +19,7 @@ import SecretHistoryDialog from "./SecretHistoryDialog.vue";
 import SecretFormDialog, {
   type SecretFormTarget,
 } from "./SecretFormDialog.vue";
+import FolderBrowser, { type FolderScope } from "./FolderBrowser.vue";
 import SecretsTable from "./SecretsTable.vue";
 import {
   DbAlert,
@@ -56,6 +57,7 @@ import type { SecretMetadata } from "~/services";
  * and unmount.
  */
 const props = defineProps<{
+  folderScope?: FolderScope;
   environmentId: string;
   environmentName: string;
   projectName: string;
@@ -67,12 +69,18 @@ const props = defineProps<{
   canOpenAccess?: boolean;
 }>();
 
+const emit = defineEmits<{ "open-folder": [id: string, key?: string] }>();
+const hasDescendants = computed(() => !!props.folderScope?.descendants.length);
+
 // The server checks every action; this only hides what would be refused.
 const canRead = computed(() => !props.level || reaches(props.level, "read"));
 const canWrite = computed(() => !props.level || reaches(props.level, "write"));
 
 const environmentIdRef = computed(() => props.environmentId);
 const controller = useSecretsPanelController(environmentIdRef);
+const recursiveSearch = computed(
+  () => hasDescendants.value && !!controller.filter.value.trim(),
+);
 // Files dropped on the first-run checklist go through the same parsing and
 // review page as the Import dialog.
 const dropImport = useImportSecretsDialogController(
@@ -82,6 +90,27 @@ const dropImport = useImportSecretsDialogController(
 );
 const route = useRoute();
 const router = useRouter();
+// Back, Forward and pasted URLs must update the filter without writing back.
+watch(
+  () => route.query.q,
+  (q) => {
+    controller.filter.value = Array.isArray(q)
+      ? q.filter(Boolean).join(",")
+      : (q ?? "");
+  },
+  { immediate: true },
+);
+
+function filterKeys(text: string) {
+  controller.filter.value = text;
+  if (!props.folderScope) return;
+  // Replace while typing so Back returns to the previous folder.
+  void router.replace({
+    path: route.path,
+    query: { ...route.query, q: text || undefined },
+    hash: route.hash,
+  });
+}
 // Returning from the full-page import sets an `imported` timestamp in the
 // query. Refetch so the table reflects what was just applied.
 watch(
@@ -173,6 +202,7 @@ const showChecklist = computed(
   () =>
     view.value === "table" &&
     canWrite.value &&
+    !hasDescendants.value &&
     secrets.value !== null &&
     secrets.value.length === 0 &&
     !loading.value,
@@ -329,9 +359,10 @@ async function confirmDelete(): Promise<void> {
           :class="view === 'table' ? '@3xl:mr-auto @3xl:flex-none' : ''">
           <DbSearchField
             v-if="view === 'table'"
-            v-model="filter"
+            :model-value="filter"
             class="w-full @3xl:w-55"
-            placeholder="Filter keys" />
+            placeholder="Filter keys"
+            @update:model-value="filterKeys" />
           <template v-else>
             <DbBadge v-if="editorDirty" tone="warn">unsaved changes</DbBadge>
             <DbBadge v-else-if="editorContent !== null" tone="ok">
@@ -407,6 +438,13 @@ async function confirmDelete(): Promise<void> {
         </DbAlert>
       </DbExpand>
 
+      <FolderBrowser
+        v-if="folderScope && hasDescendants && !loadError"
+        :scope="folderScope"
+        :folder-id="environmentId"
+        :filter="filter"
+        :local-count="visibleSecrets?.length ?? 0"
+        @open="(id, key) => emit('open-folder', id, key)" />
       <div
         v-if="loading"
         class="overflow-hidden rounded-card border border-line bg-panel"
@@ -464,7 +502,7 @@ async function confirmDelete(): Promise<void> {
 
       <!-- Someone who can't write: say why, and where to ask. -->
       <div
-        v-else-if="secrets && secrets.length === 0"
+        v-else-if="secrets && secrets.length === 0 && !hasDescendants"
         class="mx-auto mt-6 flex w-full max-w-[600px] flex-col items-center gap-3 rounded-card border border-dashed border-line bg-panel/50 px-8 py-12 text-center"
         data-testid="secrets-read-only-empty">
         <div
@@ -496,7 +534,11 @@ async function confirmDelete(): Promise<void> {
       </div>
 
       <SecretsTable
-        v-else-if="secrets && visibleSecrets"
+        v-else-if="
+          secrets?.length &&
+          visibleSecrets &&
+          (!recursiveSearch || visibleSecrets.length)
+        "
         :secrets="visibleSecrets"
         :filter="filter"
         :environment-id="environmentId"

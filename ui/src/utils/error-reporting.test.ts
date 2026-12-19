@@ -20,7 +20,17 @@ describe("scrubText", () => {
         router,
         ORIGIN,
       ),
-    ).toBe("/projects/:projectRef/:environmentName/secrets");
+    ).toBe("/projects/:projectRef/:environmentName/:folder*/secrets");
+  });
+
+  it("removes folder names and key filters from reported URLs", () => {
+    expect(
+      scrubText(
+        ORIGIN + "/projects/billing/prod/tools/ci/secrets?q=token,region",
+        router,
+        ORIGIN,
+      ),
+    ).toBe("/projects/:projectRef/:environmentName/:folder*/secrets");
   });
 
   it("keeps only the resource of an API path", () => {
@@ -58,7 +68,7 @@ describe("scrubText", () => {
         router,
         ORIGIN,
       ),
-    ).toBe("blocked “/projects/:projectRef/:environmentName/secrets”");
+    ).toBe("blocked “/projects/:projectRef/:environmentName/:folder*/secrets”");
   });
 
   it("drops the attributes that can name a secret from an element selector", () => {
@@ -142,7 +152,7 @@ describe("startErrorReporting", () => {
     ) as Sentry.ErrorEvent;
 
     expect(event.request?.url).toBe(
-      "/projects/:projectRef/:environmentName/secrets",
+      "/projects/:projectRef/:environmentName/:folder*/secrets",
     );
     expect(event.exception?.values?.[0]?.value).toBe(
       "GET /api/v1/environments/* failed",

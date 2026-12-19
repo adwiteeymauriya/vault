@@ -2,7 +2,7 @@
 
 All notable changes to Dopbase are documented in this file.
 
-## 0.2.11 - 2026-12-20
+## 0.2.12 - 2026-12-20
 
 Browse subfolders in the Admin UI and share links that preserve the selected folder and filter. Search accessible folders by key name with `dopbase secret search PROJECT/ENVIRONMENT api,token` or list every accessible key with `dopbase secret list PROJECT/ENVIRONMENT --recursive`. Results include paths and key names only. Upgrade both the CLI and server for recursive search. Plain lists and runtime selection stay scoped to one folder.
 

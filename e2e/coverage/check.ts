@@ -130,6 +130,8 @@ function uiRegex(pattern: string): RegExp {
     .split("/")
     .filter(Boolean)
     .map((segment) => {
+      // Vue Router's :folder* consumes zero or more complete path segments.
+      if (/^:\w+\*$/.test(segment)) return "(?:/[^/]+)*";
       const param = segment.match(/^:\w+(?:\(([^)]+)\))?(\?)?$/);
       if (!param) return `/${segment.replace(/[.*+?^$()|[\]\\]/g, "\\$&")}`;
       const value = param[1] ? `(?:${param[1]})` : "[^/]+";

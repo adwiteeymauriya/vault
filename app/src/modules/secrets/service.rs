@@ -1078,7 +1078,7 @@ pub async fn import(
     existing
       .iter()
       .filter(|(key, row)| {
-        !incoming.contains_key(key.as_str()) && !(request.keep_files && row.file.is_file())
+        !(incoming.contains_key(key.as_str()) || request.keep_files && row.file.is_file())
       })
       .map(|(key, _)| key.clone())
       .collect()

@@ -2,6 +2,10 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.7 - 2026-12-19
+
+Vault ships nested secret folders and folder-specific permissions with native CLI downloads for Linux and macOS on AMD64 and ARM64. Use `dopbase run my-project/production/services/api -- ./worker` to select a folder. Back up your database and master key before upgrading. Version 0.2.6 was tagged but never released.
+
 ## 0.2.6 - 2026-12-19
 
 Vault adds nested secret folders with separate values, version histories and access rules. Use `dopbase run my-project/production/services/api -- ./worker` to select one folder. Existing environment paths keep selecting the root.

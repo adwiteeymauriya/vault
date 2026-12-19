@@ -11,7 +11,7 @@ destination=${DOPBASE_BIN_DIR:-"$HOME/.local/bin"}
 case "$(uname -s)" in
   Darwin) os=darwin ;;
   Linux) os=linux ;;
-  *) echo "Download the Windows zip from Releases." >&2; exit 1 ;;
+  *) echo "Only Linux and macOS are supported." >&2; exit 1 ;;
 esac
 case "$(uname -m)" in
   arm64|aarch64) arch=arm64 ;;

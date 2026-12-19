@@ -51,7 +51,6 @@ function run(
   });
 }
 function pack(root: string, os = "darwin", arch = "arm64"): string {
-  const extension = os === "windows" ? "zip" : "tar.gz";
   const result = run(root, "package-archive.sh", [
     join(root, "dopbase"),
     "1.2.3",
@@ -60,12 +59,11 @@ function pack(root: string, os = "darwin", arch = "arm64"): string {
     join(root, "assets"),
   ]);
   assert.equal(result.status, 0, result.stderr);
-  return join(root, "assets", `dopbase_1.2.3_${os}_${arch}.${extension}`);
+  return join(root, "assets", `dopbase_1.2.3_${os}_${arch}.tar.gz`);
 }
 function bundle(root: string): void {
   for (const os of ["darwin", "linux"])
     for (const arch of ["amd64", "arm64"]) pack(root, os, arch);
-  pack(root, "windows", "amd64");
   const result = run(root, "verify-assets.sh", ["1.2.3", join(root, "assets")]);
   assert.equal(result.status, 0, result.stderr);
   writeFileSync(join(root, "assets/release-notes.md"), "Release notes\n");
@@ -139,23 +137,13 @@ test("packaging preserves required files, executable mode, and reproducible meta
   assert.match(mismatch.stderr, /version does not match/);
 });
 
-test("Windows packaging puts dopbase.exe in a reproducible zip", () => {
+test("rejects Windows release targets", () => {
   const root = fixture();
-  const archive = pack(root, "windows", "amd64");
-  const first = readFileSync(archive);
-  assert.deepEqual(readFileSync(pack(root, "windows", "amd64")), first);
-  const listing = spawnSync("unzip", ["-Z1", archive], { encoding: "utf8" });
-  assert.deepEqual(listing.stdout.trim().split("\n").sort(), [
-    "CHANGELOG.md",
-    "LICENSE",
-    "NOTICE",
-    "dopbase.exe",
-  ]);
   const arm = run(root, "package-archive.sh", [
     join(root, "dopbase"),
     "1.2.3",
     "windows",
-    "arm64",
+    "amd64",
     join(root, "assets"),
   ]);
   assert.notEqual(arm.status, 0);
@@ -215,19 +203,6 @@ test("asset verification rejects missing, extra, damaged, and unexpected archive
     run(root, "verify-assets.sh", ["1.2.3", join(root, "assets")]).status,
     0,
   );
-  cpSync(saved, archive);
-  // A Windows zip that holds `dopbase` instead of `dopbase.exe`.
-  const zip = join(root, "assets/dopbase_1.2.3_windows_amd64.zip");
-  rmSync(zip);
-  const unix = spawnSync(
-    "zip",
-    ["-q", zip, "dopbase", "CHANGELOG.md", "LICENSE", "NOTICE"],
-    { cwd: root },
-  );
-  assert.equal(unix.status, 0);
-  const wrong = run(root, "verify-assets.sh", ["1.2.3", join(root, "assets")]);
-  assert.notEqual(wrong.status, 0);
-  assert.match(wrong.stderr, /Unexpected contents in .*windows_amd64\.zip/);
 });
 
 for (const status of ["404", "200"])
@@ -238,7 +213,7 @@ for (const status of ["404", "200"])
     assert.equal(result.status, 0, result.stderr);
     const commands = readFileSync(join(root, "commands"), "utf8");
     assert.equal(commands.includes("release create"), status === "404");
-    assert.equal((commands.match(/release upload/g) ?? []).length, 6);
+    assert.equal((commands.match(/release upload/g) ?? []).length, 5);
     assert.ok(
       commands.lastIndexOf("release download") <
         commands.indexOf("--draft=false"),

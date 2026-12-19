@@ -7,7 +7,7 @@ import {
   useServer,
 } from "../harness/index.ts";
 import { pty } from "../harness/terminal.ts";
-import { injected, script, signedInEnv } from "./support.ts";
+import { injected, script, signedInEnv, writeTemp } from "./support.ts";
 
 const app = useServer();
 
@@ -395,6 +395,57 @@ test(
       expect(file.version).toBe(1);
       expect(file.file.name).toBe("server.pem");
       expect(await injected(app, env.ref, "TLS_CERT")).toBe(certificate);
+    });
+  },
+);
+
+test(
+  "folder isolation during a CLI dry run",
+  {
+    tag: "@environments",
+    annotation: about(
+      "Preview a synthetic nested secret and check that only explicit folder creation changes the environment.",
+    ),
+  },
+  async () => {
+    const env = await app.make.environment();
+    const folders = () =>
+      app.cli(["--json", "env", "folders", env.ref]).json<any[]>();
+    const input = await writeTemp(
+      app,
+      "folders.json",
+      JSON.stringify([
+        {
+          project: env.projectName,
+          environment: env.name,
+          secretPath: "/web",
+          secretKey: "TEST_KEY",
+          secretValue: "synthetic",
+        },
+      ]),
+    );
+    await step("Preview one folder without creating it", async () => {
+      expect(
+        await app
+          .cli(["--json", "env", "infisical", input, "--dry-run"])
+          .json(),
+      ).toMatchObject({ dryRun: true, secrets: 1, collections: 1 });
+      expect((await folders()).map((f) => f.path)).toEqual(["/"]);
+    });
+    await step("Create and list the folder", async () => {
+      const result = await app
+        .cli([
+          "--json",
+          "env",
+          "folders",
+          env.ref,
+          "--change",
+          JSON.stringify({ op: "create", path: "/web" }),
+        ])
+        .json();
+      expect(await folders()).toContainEqual(
+        expect.objectContaining({ id: result.id, path: "/web" }),
+      );
     });
   },
 );

@@ -311,7 +311,9 @@ test(
       const value = add.getByRole("textbox", { name: "Value" });
       await value.click();
       await value.pressSequentially("${");
-      await expect(page.getByRole("option")).toHaveText(["DB_USER"]);
+      await expect(
+        page.getByTestId("reference-suggestions").getByRole("option"),
+      ).toHaveText(["DB_USER"]);
     });
     await step("Close it", async () => {
       await page.keyboard.press("Escape");

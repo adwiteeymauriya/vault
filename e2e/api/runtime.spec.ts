@@ -177,3 +177,61 @@ test(
     await api.dispose();
   },
 );
+
+test(
+  "folder isolation for runner tokens",
+  {
+    tag: "@run",
+    annotation: about(
+      "A runner cannot read a folder until granted access. Identical keys in the root and folder keep separate values.",
+    ),
+  },
+  async () => {
+    const env = await app.make.environment();
+    const root = await app.make.secret(env, "API_KEY");
+    const path = `/environments/${env.id}/folders`;
+    const id = await step(
+      "Create a folder and set a duplicate key",
+      async () => {
+        const created = expectOk(
+          await app.api.post(path, { op: "create", path: "/web" }),
+        );
+        expect(expectOk(await app.api.get(path))).toContainEqual(
+          expect.objectContaining({ id: created.id, path: "/web" }),
+        );
+        await app.api.must(
+          "PUT",
+          `/environments/${created.id}/secrets/API_KEY`,
+          { value: "synthetic-web" },
+        );
+        return created.id;
+      },
+    );
+    const runner = await runnerToken(app, env);
+    const api = await app.apiWithToken(runner.token);
+    const read = () =>
+      api.send("GET", "/runtime/folder-secrets", undefined, {
+        headers: { "x-dopbase-folder": id },
+      });
+    await step(
+      "Check denial before the grant and exact folder selection after it",
+      async () => {
+        expect((await read()).status).toBe(403);
+        expectOk(
+          await app.api.post(path, {
+            op: "access",
+            path: "/web",
+            subject: `runner:${runner.id}`,
+            level: "read",
+          }),
+        );
+        expect(expectOk(await read()).entries).toMatchObject([
+          { key: "API_KEY", value: "synthetic-web" },
+        ]);
+        expect(
+          expectOk(await api.get("/runtime/secrets")).entries,
+        ).toMatchObject([{ key: "API_KEY", value: root }]);
+      },
+    );
+  },
+);

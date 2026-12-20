@@ -11,7 +11,12 @@ use serde_json::{Value, json};
 use url::Url;
 use utoipa::OpenApi;
 
-use crate::{http::HttpError, models::AuthIdentity, modules::secrets::service, state::AppState};
+use crate::{
+  http::HttpError,
+  models::AuthIdentity,
+  modules::{secrets::service, sharing},
+  state::AppState,
+};
 
 const PROTOCOL: &str = "2025-11-25";
 const SUPPORTED_PROTOCOLS: &[&str] = &[PROTOCOL, "2025-06-18", "2025-03-26"];
@@ -124,7 +129,7 @@ async fn handle(
         "capabilities":{"tools":{}} })
     }
     "ping" => json!({}),
-    "tools/list" => tools(),
+    "tools/list" => tools(state.config.public_sharing),
     "tools/call" => call(&state, &identity, params).await,
     _ => return Ok(Json(rpc_error(id, -32601, "Method not found")).into_response()),
   };
@@ -139,16 +144,84 @@ fn rpc_error(
   json!({"jsonrpc":"2.0","id":id,"error":{"code":code,"message":message}})
 }
 
-fn tools() -> Value {
+fn tools(public_sharing: bool) -> Value {
   let collection = json!({"type":"string","description":"Vault environment ID or the environment ID followed by ~ and the folder ID"});
-  json!({"tools":[
-    {"name":"list_secret_keys","description":"List secret key metadata in one environment or folder.",
+  let mut tools = vec![
+    json!({"name":"list_secret_keys","description":"List secret key metadata in one environment or folder.",
      "inputSchema":{"type":"object","properties":{"collectionId":collection},"required":["collectionId"],"additionalProperties":false},
-     "annotations":{"readOnlyHint":true}},
-    {"name":"get_secret_metadata","description":"Read metadata for one key in an environment or folder.",
+     "annotations":{"readOnlyHint":true}}),
+    json!({"name":"get_secret_metadata","description":"Read metadata for one key in an environment or folder.",
      "inputSchema":{"type":"object","properties":{"collectionId":collection,"key":{"type":"string"}},"required":["collectionId","key"],"additionalProperties":false},
-     "annotations":{"readOnlyHint":true}}
-  ]})
+     "annotations":{"readOnlyHint":true}}),
+    json!({"name":"open_secret_link","description":"Get the Vault Admin UI link for a key. The recipient must sign in and have their own access.",
+     "inputSchema":{"type":"object","properties":{"collectionId":collection,"key":{"type":"string"}},"required":["collectionId","key"],"additionalProperties":false},
+     "annotations":{"readOnlyHint":true}}),
+  ];
+  if public_sharing {
+    tools.push(json!({"name":"create_secret_share","description":"Create a public link that reveals one text secret once. Use only when the user explicitly requests public sharing. Anyone holding the link can reveal it. Returns a sensitive URL. Requires Write access.",
+     "inputSchema":{"type":"object","properties":{"collectionId":collection,"key":{"type":"string"},
+       "minutes":{"type":"integer","minimum":1,"maximum":60,"default":15}},
+       "required":["collectionId","key"],"additionalProperties":false},
+     "annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":true}}));
+    tools.push(json!({"name":"revoke_secret_share","description":"Invalidate an unused public share created by this token.",
+     "inputSchema":{"type":"object","properties":{"shareId":{"type":"string"}},"required":["shareId"],"additionalProperties":false},
+     "annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false}}));
+  }
+  json!({"tools":tools})
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ShareArguments {
+  collection_id: String,
+  key: String,
+  minutes: Option<u32>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RevokeArguments {
+  share_id: String,
+}
+
+async fn dispatch(
+  state: &AppState,
+  identity: &AuthIdentity,
+  name: &str,
+  arguments: Value,
+) -> Result<Value, HttpError> {
+  let invalid = |_| HttpError::bad_request("MCP_INVALID_ARGUMENTS", "Invalid tool arguments.");
+  if name == "create_secret_share" {
+    let args = serde_json::from_value::<ShareArguments>(arguments).map_err(invalid)?;
+    return sharing::create(
+      state,
+      identity,
+      &args.collection_id,
+      &args.key,
+      args.minutes.unwrap_or(15),
+    )
+    .await;
+  }
+  if name == "revoke_secret_share" {
+    let args = serde_json::from_value::<RevokeArguments>(arguments).map_err(invalid)?;
+    return sharing::revoke(state, identity, &args.share_id).await;
+  }
+  let args = serde_json::from_value::<SecretArguments>(arguments).map_err(invalid)?;
+  match (name, args.key) {
+    ("list_secret_keys", None) => service::list(state, identity, &args.collection_id)
+      .await
+      .map(|rows| json!(rows)),
+    ("get_secret_metadata", Some(key)) => service::get(state, identity, &args.collection_id, &key)
+      .await
+      .map(|metadata| json!(metadata)),
+    ("open_secret_link", Some(key)) => {
+      sharing::open_link(state, identity, &args.collection_id, &key).await
+    }
+    _ => Err(HttpError::bad_request(
+      "MCP_UNKNOWN_TOOL",
+      "Unknown tool or invalid tool arguments.",
+    )),
+  }
 }
 
 async fn call(
@@ -156,22 +229,18 @@ async fn call(
   identity: &AuthIdentity,
   params: &Value,
 ) -> Value {
-  let Ok(args) = serde_json::from_value::<SecretArguments>(params["arguments"].clone()) else {
-    return tool_error("Invalid tool arguments.");
-  };
-  let result = match (params["name"].as_str(), args.key) {
-    (Some("list_secret_keys"), None) => service::list(state, identity, &args.collection_id)
-      .await
-      .map(|rows| json!(rows)),
-    (Some("get_secret_metadata"), Some(key)) => {
-      service::get(state, identity, &args.collection_id, &key)
-        .await
-        .map(|metadata| json!(metadata))
-    }
-    _ => return tool_error("Unknown tool or invalid tool arguments."),
-  };
+  let name = params["name"].as_str().unwrap_or_default();
+  let result = dispatch(state, identity, name, params["arguments"].clone()).await;
   match result {
     Ok(data) => json!({"content":[{"type":"text","text":data.to_string()}]}),
+    Err(error) if error.status == StatusCode::BAD_REQUEST => tool_error(
+      error
+        .errors
+        .values()
+        .next()
+        .map(String::as_str)
+        .unwrap_or("Invalid tool arguments."),
+    ),
     Err(error) if error.status.is_client_error() => {
       tool_error("The requested data is unavailable to this token.")
     }

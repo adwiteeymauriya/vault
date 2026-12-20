@@ -85,7 +85,11 @@ test(
         const tools = await rpc("tools/list", {}, personal.token);
         expect(
           tools.body.result.tools.map((tool: { name: string }) => tool.name),
-        ).toEqual(["list_secret_keys", "get_secret_metadata"]);
+        ).toEqual([
+          "list_secret_keys",
+          "get_secret_metadata",
+          "open_secret_link",
+        ]);
         const call = (collectionId: string) =>
           rpc(
             "tools/call",

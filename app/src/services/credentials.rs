@@ -229,78 +229,11 @@ pub async fn resolve(
     });
   }
 
-  let personal: Option<PersonalTokenRow> = sqlx::query_as(
-      "SELECT t.id AS token_id, t.name AS token_name, t.scope, t.project_id, t.environment_id, t.level, a.id AS admin_id, a.label AS email, a.owner_id, t.created_at, t.last_used_at, r.token_scope, r.token_max_level, r.token_max_ttl_days FROM personal_tokens t JOIN account_profiles a ON a.id = t.account_id LEFT JOIN roles r ON r.id = a.role_id WHERE t.token_hash = $1 AND t.revoked_at IS NULL AND t.expires_at > $2",
-    )
-    .bind(&hash)
-    .bind(now.stamp())
-    .fetch_optional(state.db.pool())
-    .await
-    .map_err(HttpError::from)?;
-  if let Some(token) = personal {
-    let mut conn = state.db.pool().acquire().await.map_err(HttpError::from)?;
-    let disabled = || HttpError::unauthorized(AUTHENTICATION_INVALID, "The account is disabled.");
-    let access = authx::load_access(&mut conn, &token.admin_id, &state.config.features)
-      .await
-      .map_err(HttpError::from)?
-      .ok_or_else(disabled)?;
-    if let Some(reason) = token_refused(&token, &access, now) {
-      return Err(HttpError::unauthorized(AUTHENTICATION_INVALID, reason));
-    }
-    // An AI agent runs only while its owner is active and may still run
-    // agents.
-    if let Some(owner_id) = &token.owner_id {
-      let owner = authx::load_access(&mut conn, owner_id, &state.config.features)
-        .await
-        .map_err(HttpError::from)?
-        .ok_or_else(disabled)?;
-      if !owner.has(Capability::AgentsView) {
-        return Err(HttpError::unauthorized(
-          AUTHENTICATION_INVALID,
-          "This AI agent's owner can no longer run agents.",
-        ));
-      }
-    }
-    // A token may be used every second; recording the use once a minute
-    // spares the write lock in between.
-    if !recently(token.last_used_at.as_deref(), now) {
-      sqlx::query("UPDATE personal_tokens SET last_used_at = $1 WHERE id = $2")
-        .bind(now.stamp())
-        .bind(&token.token_id)
-        .execute(&mut *conn)
-        .await
-        .map_err(HttpError::from)?;
-    }
-    // Audit tokens reach no project data.
-    let audit = token.scope == "audit";
-    // The level is capped by what the role allows tokens today.
-    let ceiling = token
-      .token_max_level
-      .as_deref()
-      .and_then(authx::Level::parse)
-      .unwrap_or(authx::Level::Metadata);
-    let (scope, level) =
-      match authx::Scope::from_columns(&token.scope, token.project_id, token.environment_id) {
-        Some(scope) if !audit => (
-          scope,
-          authx::Level::parse(&token.level)
-            .unwrap_or_default()
-            .min(ceiling),
-        ),
-        _ => (authx::Scope::All, authx::Level::None),
-      };
-    return Ok(AuthIdentity::Token {
-      admin_id: token.admin_id,
-      email: token.email,
-      token_id: token.token_id,
-      token_name: token.token_name,
-      access,
-      scope,
-      level,
-      owner_id: token.owner_id,
-      audit,
-    });
+  let mut conn = state.db.pool().acquire().await?;
+  if let Some(identity) = personal_in(state, &mut conn, Some(&hash), None).await? {
+    return Ok(identity);
   }
+  drop(conn);
 
   // A runner token works only while the person who made it is active.
   // Deleting them deletes it; tokens from 0.1.x name no maker.
@@ -333,4 +266,89 @@ pub async fn resolve(
     AUTHENTICATION_INVALID,
     "The provided credential is invalid.",
   ))
+}
+
+/// An ID lookup rechecks the issuing token inside the consumer's transaction.
+/// It does not update usage or authenticate a request on its own.
+pub(crate) async fn personal_in(
+  state: &AppState,
+  conn: &mut sqlx::SqliteConnection,
+  hash: Option<&[u8]>,
+  id: Option<&str>,
+) -> Result<Option<AuthIdentity>, HttpError> {
+  let now = Utc::now();
+  let personal: Option<PersonalTokenRow> = sqlx::query_as(
+      "SELECT t.id AS token_id, t.name AS token_name, t.scope, t.project_id, t.environment_id, t.level, a.id AS admin_id, a.label AS email, a.owner_id, t.created_at, t.last_used_at, r.token_scope, r.token_max_level, r.token_max_ttl_days FROM personal_tokens t JOIN account_profiles a ON a.id = t.account_id LEFT JOIN roles r ON r.id = a.role_id WHERE (t.token_hash = $1 OR t.id = $2) AND t.revoked_at IS NULL AND t.expires_at > $3",
+    )
+    .bind(hash)
+    .bind(id)
+    .bind(now.stamp())
+    .fetch_optional(&mut *conn)
+    .await
+    .map_err(HttpError::from)?;
+  if let Some(token) = personal {
+    let disabled = || HttpError::unauthorized(AUTHENTICATION_INVALID, "The account is disabled.");
+    let access = authx::load_access(&mut *conn, &token.admin_id, &state.config.features)
+      .await
+      .map_err(HttpError::from)?
+      .ok_or_else(disabled)?;
+    if let Some(reason) = token_refused(&token, &access, now) {
+      return Err(HttpError::unauthorized(AUTHENTICATION_INVALID, reason));
+    }
+    // An AI agent runs only while its owner is active and may still run
+    // agents.
+    if let Some(owner_id) = &token.owner_id {
+      let owner = authx::load_access(&mut *conn, owner_id, &state.config.features)
+        .await
+        .map_err(HttpError::from)?
+        .ok_or_else(disabled)?;
+      if !owner.has(Capability::AgentsView) {
+        return Err(HttpError::unauthorized(
+          AUTHENTICATION_INVALID,
+          "This AI agent's owner can no longer run agents.",
+        ));
+      }
+    }
+    // A token may be used every second; recording the use once a minute
+    // spares the write lock in between.
+    if hash.is_some() && !recently(token.last_used_at.as_deref(), now) {
+      sqlx::query("UPDATE personal_tokens SET last_used_at = $1 WHERE id = $2")
+        .bind(now.stamp())
+        .bind(&token.token_id)
+        .execute(&mut *conn)
+        .await
+        .map_err(HttpError::from)?;
+    }
+    // Audit tokens reach no project data.
+    let audit = token.scope == "audit";
+    // The level is capped by what the role allows tokens today.
+    let ceiling = token
+      .token_max_level
+      .as_deref()
+      .and_then(authx::Level::parse)
+      .unwrap_or(authx::Level::Metadata);
+    let (scope, level) =
+      match authx::Scope::from_columns(&token.scope, token.project_id, token.environment_id) {
+        Some(scope) if !audit => (
+          scope,
+          authx::Level::parse(&token.level)
+            .unwrap_or_default()
+            .min(ceiling),
+        ),
+        _ => (authx::Scope::All, authx::Level::None),
+      };
+    return Ok(Some(AuthIdentity::Token {
+      admin_id: token.admin_id,
+      email: token.email,
+      token_id: token.token_id,
+      token_name: token.token_name,
+      access,
+      scope,
+      level,
+      owner_id: token.owner_id,
+      audit,
+    }));
+  }
+
+  Ok(None)
 }

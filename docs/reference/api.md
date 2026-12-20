@@ -61,7 +61,7 @@ The optional read-only [OpenBao KV v2 API](../guide/openbao.md) uses separate `/
 
 Configure an MCP client for Streamable HTTP at `https://vault.example.com/api/v1/mcp`. Set the request header `Authorization: Bearer <VAULT_PERSONAL_TOKEN>` using the client's secure configuration. A person who signs in using Pocket ID can create a Vault personal token where their role allows it. Use the smallest token scope and Metadata level. Pocket ID tokens, runner tokens and browser cookies are not MCP credentials.
 
-The stateless endpoint implements initialization, ping, tool discovery and tool calls using JSON responses. It provides `list_secret_keys` and `get_secret_metadata`. Both take `collectionId` (an environment ID or folder ID); the second also takes `key`. Neither tool returns secret values. Folder grants are checked by Vault for every tool call. Clients must support manually configured bearer headers.
+The stateless endpoint implements initialization, ping, tool discovery and tool calls using JSON responses. It provides `list_secret_keys` and `get_secret_metadata`. Both take `collectionId` (an environment ID or folder ID); the second also takes `key`. Neither tool returns secret values. Folder grants are checked by Vault for every tool call. Clients must support manually configured bearer headers. See [Secret sharing](../guide/secret-sharing.md) for signed-in links, opt-in one-time public links, and the separate public redemption endpoint.
 
 ### Secret rotation webhook
 

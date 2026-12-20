@@ -40,6 +40,10 @@ pub async fn wipe(connection: &mut SqliteConnection) -> Result<(), sqlx::Error> 
   sqlx::query("DELETE FROM rotation_webhook_outbox")
     .execute(&mut *connection)
     .await?;
+  // A restored secret must not revive a previously issued public link.
+  sqlx::query("DELETE FROM secret_shares")
+    .execute(&mut *connection)
+    .await?;
   for table in INSTANCE_TABLES.iter().rev() {
     let statement = match *table {
       "roles" => "DELETE FROM roles WHERE builtin = 0",

@@ -85,6 +85,8 @@ pub struct ServerConfig {
   #[serde(skip)]
   pub openbao_mount: Option<String>,
   #[serde(skip)]
+  pub public_sharing: bool,
+  #[serde(skip)]
   pub rotation_webhook_token_file: Option<PathBuf>,
   pub master_key: MasterKeyConfig,
   /// Records whether the public URL was configured or derived at startup.
@@ -166,6 +168,7 @@ pub struct EnvironmentOverrides {
   pub secret_editor: Option<String>,
   pub rotation_webhook_url: Option<String>,
   pub openbao_enabled: Option<String>,
+  pub public_sharing: Option<String>,
   pub openbao_mount: Option<String>,
   pub rotation_webhook_token_file: Option<PathBuf>,
   pub master_key_path: Option<PathBuf>,
@@ -178,6 +181,7 @@ impl EnvironmentOverrides {
       public_url: env::var(ENV_PUBLIC_URL).ok(),
       rotation_webhook_url: env::var("DOPBASE_ROTATION_WEBHOOK_URL").ok(),
       openbao_enabled: env::var("DOPBASE_OPENBAO").ok(),
+      public_sharing: env::var("DOPBASE_PUBLIC_SHARING").ok(),
       openbao_mount: env::var("DOPBASE_OPENBAO_MOUNT").ok(),
       rotation_webhook_token_file: env::var_os("DOPBASE_ROTATION_WEBHOOK_TOKEN_FILE")
         .map(PathBuf::from),
@@ -233,6 +237,7 @@ impl ServerConfig {
       public_url: DEFAULT_PUBLIC_URL.into(),
       rotation_webhook_url: None,
       openbao_mount: None,
+      public_sharing: false,
       rotation_webhook_token_file: None,
       shutdown_grace_seconds: 10,
       audit_retention_days: DEFAULT_AUDIT_RETENTION_DAYS,
@@ -395,6 +400,11 @@ impl ServerConfig {
     &mut self,
     environment: EnvironmentOverrides,
   ) -> Result<()> {
+    match environment.public_sharing.as_deref() {
+      None | Some("false") => {}
+      Some("true") => self.public_sharing = true,
+      _ => bail!("DOPBASE_PUBLIC_SHARING must be true or false"),
+    }
     let mount = environment.openbao_mount.unwrap_or_else(|| "secret".into());
     ensure!(
       crate::utils::slug::is_valid(&mount),

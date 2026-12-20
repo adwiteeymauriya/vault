@@ -793,3 +793,80 @@ async fn outbox(state: &app::state::AppState) -> Vec<(String, String, String, i6
   .await
   .unwrap()
 }
+
+#[tokio::test]
+async fn public_sharing_defaults_off_and_expired_links_do_not_redeem() {
+  let (_dir, mut state, default_router, admin, id) = admin_environment().await;
+  put_secret(
+    &default_router,
+    &admin,
+    &id,
+    "DEMO",
+    "synthetic-share-value",
+  )
+  .await;
+  let root = super::grants_access::sign_in(&default_router, "admin@dopbase.com").await;
+  let issuer =
+    super::grants_access::person(&default_router, &root, "share@dopbase.com", "member").await;
+  let (status, grant) = super::grants_access::grant(
+    &default_router,
+    &root,
+    ("user", &issuer.id),
+    ("environment", Some(&id)),
+    "write",
+  )
+  .await;
+  assert_eq!(status, 200, "{grant}");
+  let (status, created) = browser_call(
+    &default_router,
+    &format!("/api/v1/users/{}/tokens", issuer.id),
+    &issuer.cookie,
+    Some(&issuer.csrf),
+    json!({"name":"share", "level":"write", "scopeType":"environment", "scope":id, "expiresIn":"1h"}),
+  ).await;
+  assert_eq!(status, 201, "{created}");
+  let personal = created["data"]["plaintextToken"].as_str().unwrap();
+  let create = json!({
+    "jsonrpc":"2.0","id":1,"method":"tools/call",
+    "params":{"name":"create_secret_share","arguments":{"collectionId":id,"key":"DEMO","minutes":1}}
+  });
+  let (_, denied, _) = call(
+    &default_router,
+    "POST",
+    "/api/v1/mcp",
+    Some(personal),
+    Some(create.clone()),
+  )
+  .await;
+  assert_eq!(denied["result"]["isError"], true);
+  std::sync::Arc::make_mut(&mut state.config).public_sharing = true;
+  let router = app::server::router(state.clone());
+  let (_, reply, _) = call(&router, "POST", "/api/v1/mcp", Some(personal), Some(create)).await;
+  let share: Value =
+    serde_json::from_str(reply["result"]["content"][0]["text"].as_str().unwrap()).unwrap();
+  let raw = url::Url::parse(share["url"].as_str().unwrap())
+    .unwrap()
+    .fragment()
+    .unwrap()
+    .to_owned();
+  let stored: Vec<u8> = sqlx::query_scalar("SELECT token_hash FROM secret_shares WHERE id=?")
+    .bind(share["shareId"].as_str().unwrap())
+    .fetch_one(state.db.pool())
+    .await
+    .unwrap();
+  assert_ne!(stored.as_slice(), raw.as_bytes());
+  sqlx::query("UPDATE secret_shares SET expires_at=0 WHERE id=?")
+    .bind(share["shareId"].as_str().unwrap())
+    .execute(state.db.pool())
+    .await
+    .unwrap();
+  let (status, _, _) = call(
+    &router,
+    "POST",
+    "/api/v1/secret-shares/redeem",
+    None,
+    Some(json!({"token":raw})),
+  )
+  .await;
+  assert_eq!(status, 404);
+}

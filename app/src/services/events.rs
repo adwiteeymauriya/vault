@@ -24,6 +24,9 @@ pub enum Action {
   SecretVersionRevealed,
   /// `secret.runtime_accessed`
   SecretRuntimeAccessed,
+  SecretShareCreated,
+  SecretShareRedeemed,
+  SecretShareRevoked,
   /// `secret.rolled_back`
   SecretRolledBack,
   /// `secret.copied`
@@ -147,7 +150,7 @@ pub enum Action {
 
 impl Action {
   /// Every action, in catalog order.
-  pub const ALL: [Self; 69] = [
+  pub const ALL: [Self; 72] = [
     Self::SecretCreated,
     Self::SecretUpdated,
     Self::SecretDeleted,
@@ -157,6 +160,9 @@ impl Action {
     Self::SecretRevealed,
     Self::SecretVersionRevealed,
     Self::SecretRuntimeAccessed,
+    Self::SecretShareCreated,
+    Self::SecretShareRedeemed,
+    Self::SecretShareRevoked,
     Self::SecretRolledBack,
     Self::SecretCopied,
     Self::SecretBulkCopied,
@@ -231,6 +237,9 @@ impl Action {
       Self::SecretRevealed => "secret.revealed",
       Self::SecretVersionRevealed => "secret.version_revealed",
       Self::SecretRuntimeAccessed => "secret.runtime_accessed",
+      Self::SecretShareCreated => "secret.share_created",
+      Self::SecretShareRedeemed => "secret.share_redeemed",
+      Self::SecretShareRevoked => "secret.share_revoked",
       Self::SecretRolledBack => "secret.rolled_back",
       Self::SecretCopied => "secret.copied",
       Self::SecretBulkCopied => "secret.bulk_copied",
@@ -325,6 +334,7 @@ impl Action {
         | Self::SecretRevealed
         | Self::SecretVersionRevealed
         | Self::SecretRuntimeAccessed
+        | Self::SecretShareRedeemed
     )
   }
 

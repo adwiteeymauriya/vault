@@ -646,7 +646,7 @@ pub async fn delete(
   tx.commit().await?;
   Ok(())
 }
-fn decrypt_row(
+pub(crate) fn decrypt_row(
   state: &AppState,
   id: &str,
   row: &repository::SecretRow,

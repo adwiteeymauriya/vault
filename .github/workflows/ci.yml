@@ -357,6 +357,9 @@ jobs:
           GIT_COMMIT: ${{ github.sha }}
         run: bun run test:e2e --agent
 
+      - name: Deploy the OpenBao fixture with official Doco-CD
+        run: bun e2e/scripts/doco-openbao.ts
+
       # The HTML report plus traces, screenshots and videos of failed tests.
       - name: Upload e2e report
         if: failure()

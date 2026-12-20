@@ -5,7 +5,7 @@ use std::{
   str::FromStr,
 };
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use url::{Host, Url};
 
@@ -80,6 +80,8 @@ pub struct ServerConfig {
   /// many people RBAC allows. All off by default.
   #[serde(skip)]
   pub features: crate::services::features::Features,
+  #[serde(skip)]
+  pub openbao_mount: Option<String>,
   pub master_key: MasterKeyConfig,
   /// Records whether the public URL was configured or derived at startup.
   #[serde(skip)]
@@ -158,6 +160,8 @@ pub struct EnvironmentOverrides {
   pub rbac_max_users: Option<String>,
   pub secret_references: Option<String>,
   pub secret_editor: Option<String>,
+  pub openbao_enabled: Option<String>,
+  pub openbao_mount: Option<String>,
   pub master_key_path: Option<PathBuf>,
 }
 
@@ -166,6 +170,8 @@ impl EnvironmentOverrides {
     Self {
       data_dir: env::var_os(ENV_DATA_DIR).map(PathBuf::from),
       public_url: env::var(ENV_PUBLIC_URL).ok(),
+      openbao_enabled: env::var("DOPBASE_OPENBAO").ok(),
+      openbao_mount: env::var("DOPBASE_OPENBAO_MOUNT").ok(),
       port: env::var(ENV_PORT).ok(),
       host: env::var(ENV_HOST).ok(),
       shutdown_grace_seconds: env::var(ENV_SHUTDOWN_GRACE_SECONDS).ok(),
@@ -216,6 +222,7 @@ impl ServerConfig {
       version: 1,
       bind_address: DEFAULT_BIND_ADDRESS.into(),
       public_url: DEFAULT_PUBLIC_URL.into(),
+      openbao_mount: None,
       shutdown_grace_seconds: 10,
       audit_retention_days: DEFAULT_AUDIT_RETENTION_DAYS,
       secret_history_versions: DEFAULT_SECRET_HISTORY_VERSIONS,
@@ -374,6 +381,16 @@ impl ServerConfig {
     &mut self,
     environment: EnvironmentOverrides,
   ) -> Result<()> {
+    let mount = environment.openbao_mount.unwrap_or_else(|| "secret".into());
+    ensure!(
+      crate::utils::slug::is_valid(&mount),
+      "DOPBASE_OPENBAO_MOUNT must be a lowercase slug"
+    );
+    match environment.openbao_enabled.as_deref() {
+      None | Some("false") => {}
+      Some("true") => self.openbao_mount = Some(mount),
+      _ => bail!("DOPBASE_OPENBAO must be true or false"),
+    }
     if let Some(value) = environment.public_url {
       self.public_url = value;
       self.public_url_source = PublicUrlSource::Explicit;

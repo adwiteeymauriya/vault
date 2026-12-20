@@ -15,6 +15,7 @@ pub mod grants;
 pub mod groups;
 pub mod health;
 pub mod instance;
+pub(crate) mod openbao;
 pub mod projects;
 pub mod roles;
 pub mod runtime;
@@ -26,6 +27,7 @@ pub mod users;
 pub fn routes(state: &AppState) -> Router<AppState> {
   Router::new()
     .merge(health::routes())
+    .merge(openbao::routes(state))
     .merge(bootstrap::routes())
     .merge(auth::routes())
     .merge(projects::routes())

@@ -223,7 +223,8 @@ async fn maintenance_gate(
   next: Next,
 ) -> Response {
   if state.maintenance.load(std::sync::atomic::Ordering::SeqCst)
-    && request.uri().path().starts_with(api::PREFIX)
+    && (request.uri().path().starts_with(api::PREFIX)
+      || request.uri().path().starts_with(modules::openbao::PREFIX))
     && !request
       .uri()
       .path()
@@ -757,6 +758,9 @@ async fn static_fallback(
   axum::extract::State(state): axum::extract::State<AppState>,
   uri: Uri,
 ) -> Response {
+  if uri.path().starts_with(modules::openbao::PREFIX) {
+    return modules::openbao::error(StatusCode::NOT_FOUND, "unsupported path");
+  }
   if uri.path().starts_with(api::PREFIX) {
     return HttpError::not_found(REQUEST_INVALID, "The requested API route was not found.")
       .into_response();

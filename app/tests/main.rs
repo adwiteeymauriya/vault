@@ -1838,6 +1838,8 @@ mod instance_status;
 mod middlewares_cli_version;
 #[path = "middlewares/error_reporting.rs"]
 mod middlewares_error_reporting;
+#[path = "modules/openbao.rs"]
+mod openbao_compatibility;
 #[path = "support/permissions.rs"]
 mod permissions;
 #[path = "modules/roles/custom.rs"]

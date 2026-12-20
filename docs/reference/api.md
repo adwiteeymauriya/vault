@@ -47,6 +47,10 @@ in your installed version.
 Consult Swagger for request bodies, parameters, authentication schemes, and
 the responses supported by each operation.
 
+## OpenBao compatibility
+
+The optional read-only [OpenBao KV v2 API](../guide/openbao.md) uses separate `/v1/{mount}` routes and accepts scoped Vault credentials through `X-Vault-Token`.
+
 ## Response format
 
 A successful request uses a typed envelope:

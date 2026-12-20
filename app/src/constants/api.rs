@@ -68,6 +68,8 @@ fn with_params(
   }
 }
 
+pub const MCP: &str = api_path!("/mcp");
+
 pub mod docs {
   pub const UI: &str = "/api/docs";
   pub const OPENAPI: &str = api_path!("/openapi.json");

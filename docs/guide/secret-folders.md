@@ -69,7 +69,7 @@ Use IDs from Dopbase, never a bearer credential. The first command removes onlin
 ## REST API
 
 - `GET /api/v1/environments/{environment_id}/folders` lists accessible IDs, paths and effective levels.
-- Add `?keysUnder=<folder_id>` to request visible descendants with a `keys` array per folder. Use the environment ID for Root. The parent’s own keys come from its normal metadata listing. Runner tokens cannot request this index.
+- Add `?keysUnder=<folder_id>` to request visible descendants with a `keys` array per folder. Use the environment ID for Root. Add `includeSelf=true` to include the selected folder’s keys in the same response. Runner tokens cannot request this index.
 - `POST` to the same URL accepts any JSON operation shown above. Browser mutations require the usual CSRF header.
 - For secret APIs replace the environment ID with `{environment_id}~{folder_id}` or the stable folder ID alone. For example, `POST /api/v1/environments/{folder_id}/secrets/import` uses the existing import body. Use a folder ID as the copy source in `from` or as a comparison target in `with`. Source and target access are checked independently.
 - Runners can call `GET /api/v1/runtime/folder-secrets` with the `X-Dopbase-Folder` header containing the ID. The existing reference and conditional request options still apply.

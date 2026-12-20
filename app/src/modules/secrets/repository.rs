@@ -236,6 +236,7 @@ pub struct NewVersion<'a> {
   pub actor: VersionActor<'a>,
   /// How many of the newest versions keep their ciphertext.
   pub keep: u32,
+  pub rotation_destination: Option<&'a url::Url>,
 }
 /// Makes `version` the current value of the secret and records it in the
 /// history, then expires ciphertext beyond the retention count. This is the
@@ -251,6 +252,11 @@ pub async fn write_version(
   new: NewVersion<'_>,
 ) -> Result<(), sqlx::Error> {
   let mut tx = sqlx::Connection::begin(&mut *conn).await?;
+  if new.version > 1
+    && let Some(destination) = new.rotation_destination
+  {
+    crate::services::rotation_webhook::enqueue(&mut tx, destination, &new).await?;
+  }
   let EncryptedValue {
     ciphertext,
     value_nonce,

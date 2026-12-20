@@ -81,7 +81,11 @@ pub struct ServerConfig {
   #[serde(skip)]
   pub features: crate::services::features::Features,
   #[serde(skip)]
+  pub rotation_webhook_url: Option<Url>,
+  #[serde(skip)]
   pub openbao_mount: Option<String>,
+  #[serde(skip)]
+  pub rotation_webhook_token_file: Option<PathBuf>,
   pub master_key: MasterKeyConfig,
   /// Records whether the public URL was configured or derived at startup.
   #[serde(skip)]
@@ -160,8 +164,10 @@ pub struct EnvironmentOverrides {
   pub rbac_max_users: Option<String>,
   pub secret_references: Option<String>,
   pub secret_editor: Option<String>,
+  pub rotation_webhook_url: Option<String>,
   pub openbao_enabled: Option<String>,
   pub openbao_mount: Option<String>,
+  pub rotation_webhook_token_file: Option<PathBuf>,
   pub master_key_path: Option<PathBuf>,
 }
 
@@ -170,8 +176,11 @@ impl EnvironmentOverrides {
     Self {
       data_dir: env::var_os(ENV_DATA_DIR).map(PathBuf::from),
       public_url: env::var(ENV_PUBLIC_URL).ok(),
+      rotation_webhook_url: env::var("DOPBASE_ROTATION_WEBHOOK_URL").ok(),
       openbao_enabled: env::var("DOPBASE_OPENBAO").ok(),
       openbao_mount: env::var("DOPBASE_OPENBAO_MOUNT").ok(),
+      rotation_webhook_token_file: env::var_os("DOPBASE_ROTATION_WEBHOOK_TOKEN_FILE")
+        .map(PathBuf::from),
       port: env::var(ENV_PORT).ok(),
       host: env::var(ENV_HOST).ok(),
       shutdown_grace_seconds: env::var(ENV_SHUTDOWN_GRACE_SECONDS).ok(),
@@ -222,7 +231,9 @@ impl ServerConfig {
       version: 1,
       bind_address: DEFAULT_BIND_ADDRESS.into(),
       public_url: DEFAULT_PUBLIC_URL.into(),
+      rotation_webhook_url: None,
       openbao_mount: None,
+      rotation_webhook_token_file: None,
       shutdown_grace_seconds: 10,
       audit_retention_days: DEFAULT_AUDIT_RETENTION_DAYS,
       secret_history_versions: DEFAULT_SECRET_HISTORY_VERSIONS,
@@ -305,6 +316,9 @@ impl ServerConfig {
     )?;
     config.derive_public_url()?;
     config.master_key.path = resolve_path_from(&config.master_key.path, working_directory)?;
+    if let Some(path) = config.rotation_webhook_token_file.take() {
+      config.rotation_webhook_token_file = Some(resolve_path_from(&path, working_directory)?);
+    }
     config.validate()?;
     Ok(config)
   }
@@ -390,6 +404,25 @@ impl ServerConfig {
       None | Some("false") => {}
       Some("true") => self.openbao_mount = Some(mount),
       _ => bail!("DOPBASE_OPENBAO must be true or false"),
+    }
+    if let Some(value) = environment.rotation_webhook_url {
+      let url = Url::parse(&value).context("invalid rotation webhook URL")?;
+      if url.scheme() != "https"
+        || url.host().is_none()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.fragment().is_some()
+        || url.query().is_some()
+      {
+        bail!(
+          "DOPBASE_ROTATION_WEBHOOK_URL must be an HTTPS URL without credentials, a query or a fragment"
+        );
+      }
+      self.rotation_webhook_url = Some(url);
+    }
+    self.rotation_webhook_token_file = environment.rotation_webhook_token_file;
+    if self.rotation_webhook_url.is_none() && self.rotation_webhook_token_file.is_some() {
+      bail!("DOPBASE_ROTATION_WEBHOOK_TOKEN_FILE requires DOPBASE_ROTATION_WEBHOOK_URL");
     }
     if let Some(value) = environment.public_url {
       self.public_url = value;

@@ -95,6 +95,13 @@ issuer = "https://<host>/realms/<realm>"
 hint = "Create a confidential OpenID Connect client with standard flow turned on."
 
 [[preset]]
+id = "pocket-id"
+label = "Pocket ID"
+button_label = "Pocket ID"
+issuer = "https://id.example.com"
+hint = "Create a confidential client in Pocket ID. Register the callback URL shown here and use the Issuer from the client connection details."
+
+[[preset]]
 id = "generic"
 label = "Other OpenID Connect provider (Authentik, Zitadel, Rauthy, …)"
 button_label = "SSO"

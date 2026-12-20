@@ -36,6 +36,10 @@ pub const INSTANCE_TABLES: [&str; 24] = [
 /// Deletes every row of instance data, children first. Built-in roles and
 /// their capabilities come from the baseline migration and stay.
 pub async fn wipe(connection: &mut SqliteConnection) -> Result<(), sqlx::Error> {
+  // Pending notifications belong to this runtime and must never be replayed after restore.
+  sqlx::query("DELETE FROM rotation_webhook_outbox")
+    .execute(&mut *connection)
+    .await?;
   for table in INSTANCE_TABLES.iter().rev() {
     let statement = match *table {
       "roles" => "DELETE FROM roles WHERE builtin = 0",

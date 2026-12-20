@@ -912,6 +912,7 @@ pub async fn rollback(
         actor_label: Some(email),
       },
       keep: state.config.secret_history_versions,
+      rotation_destination: state.config.rotation_webhook_url.as_ref(),
     },
   )
   .await?;
@@ -1187,6 +1188,7 @@ pub async fn import(
           actor_label: Some(email),
         },
         keep: state.config.secret_history_versions,
+        rotation_destination: state.config.rotation_webhook_url.as_ref(),
       },
     )
     .await?;

@@ -270,6 +270,7 @@ pub async fn put(
         actor_label: Some(writer.label),
       },
       keep: state.config.secret_history_versions,
+      rotation_destination: state.config.rotation_webhook_url.as_ref(),
     },
   )
   .await?;

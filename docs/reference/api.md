@@ -51,6 +51,24 @@ the responses supported by each operation.
 
 The optional read-only [OpenBao KV v2 API](../guide/openbao.md) uses separate `/v1/{mount}` routes and accepts scoped Vault credentials through `X-Vault-Token`.
 
+## OIDC sessions, MCP, and rotation notifications
+
+- OIDC sign-in exchanges the Vault handoff at `POST /api/v1/auth/sso/exchange` for a normal Vault browser session. Send its `dopbase_session` cookie to REST routes and its `X-Dopbase-CSRF` header on authenticated mutations. The same grants and sensitive-action confirmation rules apply. For unattended requests, use a Vault personal or runner bearer token as appropriate for the route.
+- Folder discovery, management and recursive key lookup are available at `/api/v1/environments/{id}/folders`. See [Secret folders](../guide/secret-folders.md) for collection IDs and request bodies.
+- The [MCP endpoint](#mcp) exposes folder-scoped secret metadata to Vault personal bearer tokens. Rotation delivery is an outbound webhook configured by the server operator.
+
+### MCP
+
+Configure an MCP client for Streamable HTTP at `https://vault.example.com/api/v1/mcp`. Set the request header `Authorization: Bearer <VAULT_PERSONAL_TOKEN>` using the client's secure configuration. A person who signs in using Pocket ID can create a Vault personal token where their role allows it. Use the smallest token scope and Metadata level. Pocket ID tokens, runner tokens and browser cookies are not MCP credentials.
+
+The stateless endpoint implements initialization, ping, tool discovery and tool calls using JSON responses. It provides `list_secret_keys` and `get_secret_metadata`. Both take `collectionId` (an environment ID or folder ID); the second also takes `key`. Neither tool returns secret values. Folder grants are checked by Vault for every tool call. Clients must support manually configured bearer headers.
+
+### Secret rotation webhook
+
+Set `DOPBASE_ROTATION_WEBHOOK_URL` on the server to a trusted HTTPS listener. Set `DOPBASE_ROTATION_WEBHOOK_TOKEN_FILE` to a readable file containing a bearer token if the receiver requires authentication. The destination is controlled by the server operator and applies instance-wide. The URL cannot contain embedded credentials, a query or a fragment. Restrict access to the receiver since key names and folder paths may be sensitive.
+
+Vault queues a `secret.rotated` event when a commit creates a replacement version, including updates, imports, copies and rollbacks. Initial writes and deletions do not generate rotation events. The JSON contains `id`, `type`, `environmentId`, `folderPath`, `key`, `version`, `changeType` and `occurredAt`. Secret values are excluded. Treat any 2xx response as acknowledgment. Vault retries failed deliveries with backoff for up to 24 hours. Receivers should deduplicate using the `Idempotency-Key` header, which is also the event ID. The outbox persists on restart and is discarded on instance restore or factory reset.
+
 ## Response format
 
 A successful request uses a typed envelope:

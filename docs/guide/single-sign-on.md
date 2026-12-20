@@ -42,6 +42,10 @@ DOPBASE_PUBLIC_URL=https://example.dopbase.dev dopbase server start
 or `public_url = "https://example.dopbase.dev"` in `server.toml`. Behind a
 reverse proxy that terminates TLS, use the URL people open in their browser.
 
+## Set up Pocket ID
+
+Use a patched Pocket ID release (at least 2.12.0 for the email-verification fix). Create a confidential client and register Vault's exact redirect URI. The callback path is `/api/v1/auth/sso/callback` on Vault's public origin. In Vault select **Pocket ID**, paste the issuer shown in Pocket ID's connection details along with the client ID and secret, then test sign-in before turning it on. Link only accounts whose Pocket ID email has been verified, and retain access to the Vault root recovery credentials. See the [Pocket ID client setup guide](https://pocket-id.org/docs/setup/connect-an-app) and the [email-verification advisory](https://github.com/pocket-id/pocket-id/security/advisories/GHSA-rm8c-2cv8-jwf6).
+
 ## Set it up
 
 1. Open **Single sign-on** in the Admin UI.

@@ -752,3 +752,44 @@ async fn pre_folder_database_and_backup_keep_encrypted_history() {
   );
   assert_eq!(runtime_value(&router, &token, &id, "OLD").await, "after");
 }
+
+#[tokio::test]
+async fn rotation_outbox_only_contains_committed_replacements() {
+  let (_dir, mut state, _, token, id) = admin_environment().await;
+  std::sync::Arc::make_mut(&mut state.config).rotation_webhook_url =
+    Some("https://webhook.example.test/rotation".parse().unwrap());
+  let router = app::server::router(state.clone());
+  put_secret(&router, &token, &id, "API_KEY", "synthetic-first").await;
+  assert_eq!(outbox(&state).await, vec![]);
+  put_secret(&router, &token, &id, "API_KEY", "synthetic-second").await;
+  let (status, _) = rollback(&router, &token, &id, "API_KEY", json!({"version":1})).await;
+  assert_eq!(status, 200);
+  assert_eq!(
+    outbox(&state).await,
+    vec![
+      (
+        id.clone(),
+        "/".to_owned(),
+        "API_KEY".to_owned(),
+        2,
+        "updated".to_owned()
+      ),
+      (
+        id,
+        "/".to_owned(),
+        "API_KEY".to_owned(),
+        3,
+        "rolled_back".to_owned()
+      ),
+    ]
+  );
+}
+
+async fn outbox(state: &app::state::AppState) -> Vec<(String, String, String, i64, String)> {
+  sqlx::query_as(
+    "SELECT environment_id, folder_path, key, version, change_type FROM rotation_webhook_outbox ORDER BY rowid",
+  )
+  .fetch_all(state.db.pool())
+  .await
+  .unwrap()
+}

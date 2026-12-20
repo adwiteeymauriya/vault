@@ -106,7 +106,7 @@ class Browser {
 /** The provider settings body for the stub. */
 function providerBody() {
   return {
-    preset: "generic",
+    preset: "pocket-id",
     displayName: PROVIDER_NAME,
     issuer: app.oidc!.issuer,
     clientId: app.oidc!.clientId,
@@ -310,6 +310,43 @@ test(
         user.email,
       );
     });
+    await step(
+      "The OIDC session works for folder and secret REST calls",
+      async () => {
+        const env = await app.make.environment();
+        await app.api.must(
+          "PUT",
+          "/grants",
+          {
+            principalType: "user",
+            principalId: user.id,
+            scopeType: "environment",
+            scope: env.id,
+            level: "write",
+          },
+          QUIET,
+        );
+        const path = `/environments/${env.id}/secrets/OIDC_TEST`;
+        const mutation = (headers: Record<string, string>) =>
+          browser.api.send(
+            "PUT",
+            path,
+            { value: "synthetic-value" },
+            { headers },
+          );
+        expectError(await mutation({}), 403);
+        const session = expectOk(await browser.api.get("/auth/session"));
+        expect(
+          expectOk(await mutation({ "x-dopbase-csrf": session.csrfToken })).key,
+        ).toBe("OIDC_TEST");
+        expect(expectOk(await browser.api.get(path)).key).toBe("OIDC_TEST");
+        expect(
+          expectOk(await browser.api.get(`/environments/${env.id}/folders`)),
+        ).toEqual(
+          expect.arrayContaining([expect.objectContaining({ path: "/" })]),
+        );
+      },
+    );
     await step("The same handoff again is 401", async () => {
       expectError(await browser.exchange(handoff), 401, "SSO_HANDOFF_INVALID");
     });

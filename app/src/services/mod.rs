@@ -15,5 +15,6 @@ pub mod instance_tables;
 pub mod legacy_schema;
 pub mod oidc;
 pub mod passcodes;
+pub(crate) mod rotation_webhook;
 pub mod status;
 pub mod token;

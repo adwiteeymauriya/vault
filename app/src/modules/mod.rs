@@ -15,6 +15,7 @@ pub mod grants;
 pub mod groups;
 pub mod health;
 pub mod instance;
+pub mod mcp;
 pub(crate) mod openbao;
 pub mod projects;
 pub mod roles;
@@ -27,6 +28,7 @@ pub mod users;
 pub fn routes(state: &AppState) -> Router<AppState> {
   Router::new()
     .merge(health::routes())
+    .merge(mcp::routes())
     .merge(openbao::routes(state))
     .merge(bootstrap::routes())
     .merge(auth::routes())
@@ -49,6 +51,7 @@ pub fn routes(state: &AppState) -> Router<AppState> {
 
 pub fn openapi() -> OpenApi {
   let mut doc = health::doc::build();
+  doc.merge(mcp::openapi());
   doc.merge(bootstrap::doc::build());
   doc.merge(auth::doc::build());
   doc.merge(projects::doc::build());

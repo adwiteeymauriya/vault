@@ -516,6 +516,7 @@ async fn serve_instance(
   crate::services::audit_chain::log_checkpoint(state.db.pool()).await;
   // Startup already applied retention in prepare_instance; this keeps it
   // applied while the server runs.
+  let rotation_task = crate::services::rotation_webhook::start(&state)?;
   let retention_task = state.config.audit_retention().map(|retention| {
     crate::services::audit_chain::spawn_retention(
       state.db.pool().clone(),
@@ -560,6 +561,10 @@ async fn serve_instance(
   };
   if let Some(task) = retention_task {
     task.abort();
+  }
+  if let Some(task) = rotation_task {
+    task.abort();
+    let _ = task.await;
   }
   serve_result?;
   let database_gone = state.db.is_gone();

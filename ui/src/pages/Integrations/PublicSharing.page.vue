@@ -273,8 +273,8 @@ async function revoke(id: string) {
             <label class="grid gap-1.5 text-sm"
               ><span id="share-environmentId-label">Environment</span>
               <select
-                aria-labelledby="share-environmentId-label"
                 v-model="environmentId"
+                aria-labelledby="share-environmentId-label"
                 :class="field"
                 required
                 :disabled="loadingOptions">
@@ -292,8 +292,8 @@ async function revoke(id: string) {
             <label class="grid gap-1.5 text-sm"
               ><span id="share-folderId-label">Folder</span>
               <select
-                aria-labelledby="share-folderId-label"
                 v-model="folderId"
+                aria-labelledby="share-folderId-label"
                 :class="field"
                 required
                 :disabled="!environmentId">
@@ -309,8 +309,8 @@ async function revoke(id: string) {
             <label class="grid gap-1.5 text-sm"
               ><span id="share-key-label">Secret key</span>
               <select
-                aria-labelledby="share-key-label"
                 v-model="key"
+                aria-labelledby="share-key-label"
                 :class="field"
                 required
                 :disabled="!folderId">

@@ -57,13 +57,15 @@ reveal.addEventListener("click", async () => {
     reveal.hidden = true;
     result.hidden = false;
     const remaining = data.remainingViews ?? 0;
-    status.textContent = remaining > 0
-      ? `Secret revealed. ${remaining} ${remaining === 1 ? "view remains" : "views remain"} on this link.`
-      : "Secret revealed. This link has no views left.";
+    status.textContent =
+      remaining > 0
+        ? `Secret revealed. ${remaining} ${remaining === 1 ? "view remains" : "views remain"} on this link.`
+        : "Secret revealed. This link has no views left.";
     value.focus();
   } catch {
     if (generation !== requestGeneration) return;
-    status.textContent = "Could not open the secret. If it was already opened, ask the sender for a new link.";
+    status.textContent =
+      "Could not open the secret. If it was already opened, ask the sender for a new link.";
     reveal.disabled = false;
   }
 });
@@ -73,7 +75,8 @@ copy.addEventListener("click", async () => {
     await navigator.clipboard.writeText(value.textContent);
     status.textContent = "Copied to clipboard.";
   } catch {
-    status.textContent = "Could not copy automatically. Select and copy the value above.";
+    status.textContent =
+      "Could not copy automatically. Select and copy the value above.";
   }
 });
 

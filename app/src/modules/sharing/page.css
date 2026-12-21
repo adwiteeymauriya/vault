@@ -1,6 +1,8 @@
 :root {
   color-scheme: light dark;
-  font: 16px/1.55 system-ui, sans-serif;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
   color: #231b2d;
   background: #f4f0f9;
 }
@@ -26,8 +28,13 @@ main {
   font-weight: 700;
   margin: 0;
 }
-h1 { margin: 0.35rem 0; }
-h2 { font-size: 1rem; overflow-wrap: anywhere; }
+h1 {
+  margin: 0.35rem 0;
+}
+h2 {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
 button {
   border: 0;
   border-radius: 0.55rem;
@@ -38,8 +45,14 @@ button {
   font-weight: 600;
   cursor: pointer;
 }
-button:disabled { opacity: 0.65; cursor: wait; }
-:focus-visible { outline: 3px solid #a768ef; outline-offset: 4px; }
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+:focus-visible {
+  outline: 3px solid #a768ef;
+  outline-offset: 4px;
+}
 pre {
   margin: 0 0 1rem;
   padding: 1rem;
@@ -51,8 +64,18 @@ pre {
   overflow-wrap: anywhere;
 }
 @media (prefers-color-scheme: dark) {
-  :root { color: #eeebf2; background: #17131d; }
-  main { background: #25202e; border-color: #483b59; }
-  .brand { color: #d4aeff; }
-  pre { background: #18141e; }
+  :root {
+    color: #eeebf2;
+    background: #17131d;
+  }
+  main {
+    background: #25202e;
+    border-color: #483b59;
+  }
+  .brand {
+    color: #d4aeff;
+  }
+  pre {
+    background: #18141e;
+  }
 }

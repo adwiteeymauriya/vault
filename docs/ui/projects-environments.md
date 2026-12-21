@@ -21,7 +21,7 @@ environment is protected, your level there, and when it last changed. Click a
 row to open its secrets. On wide screens (1280px and up) each row also shows
 the environment's ID, such as `env_918204`. Click the ID to copy it; the row
 stays where it is. The CLI takes the ID anywhere it takes
-`payments/prod`, so `dopbase run env_918204 -- npm start` works without
+`payments/prod`, so `vault run env_918204 -- npm start` works without
 typing names. A project with more than six environments lists six
 and a **Show all** link. Type in the filter box to find a project or an
 environment by name; a match inside a project opens it.
@@ -30,7 +30,7 @@ environment by name; a match inside a project opens it.
   projects. Names are unique on the server, so pick the application's name:
   `payment-service`, not `backend`. You become the new project's project
   manager. The empty screen also shows the matching
-  `dopbase project create` command.
+  `vault project create` command.
 - The **⋯** menu on a project you manage has **New environment**,
   **Access** (the project's [Access](./project-access) page), **Rename** and
   **Delete project**.
@@ -106,9 +106,9 @@ only time the token is shown.
 
 **Run** gives the exact command to run an app with this environment's values,
 for the **CLI**, **Docker**, or **GitHub Actions**. People sign in with
-`dopbase login` and run by name (`dopbase run payments/prod -- npm start`).
-Run `dopbase env default payments/prod` once and a plain
-`dopbase run -- npm start` picks that environment. Docker and GitHub Actions
+`vault login` and run by name (`vault run payments/prod -- npm start`).
+Run `vault env default payments/prod` once and a plain
+`vault run -- npm start` picks that environment. Docker and GitHub Actions
 use the environment's immutable ID with a runner token in `DOPBASE_TOKEN`, so
 renaming the environment never breaks a deploy. If you manage the environment,
 it also names the runner token deploys used last, and when it expires.
@@ -195,7 +195,7 @@ scripts or an AI agent, use a personal token from your account menu instead.
   7 days, 30 days, 90 days, a year, or a custom number of hours or days up to
   three years. The dialog says what the token can read and until when.
 - **Copy it** from the next dialog. Vault shows the plaintext once, with
-  the `export DOPBASE_TOKEN=...` and `dopbase run` lines to use it. Choose
+  the `export DOPBASE_TOKEN=...` and `vault run` lines to use it. Choose
   **I've stored it** only after saving it somewhere safe.
 - **Watch expiry** in the table. Tokens that expire within a week show it in
   amber; expired and revoked tokens are greyed out. After 30 days they leave
@@ -204,6 +204,6 @@ scripts or an AI agent, use a personal token from your account menu instead.
   token. Revocation is immediate.
 
 A runner token can read and export the values of its environment. Use
-`dopbase run` to inject them or `dopbase export` to write a file. It cannot
+`vault run` to inject them or `vault export` to write a file. It cannot
 change secrets or reach another environment. Give each deployed workload its
 own token. See [identity and access](/reference/identity) for the full rules.

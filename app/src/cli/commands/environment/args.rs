@@ -7,7 +7,7 @@ use crate::constants::help::ENVIRONMENT_ARG_HELP;
 pub enum EnvCommand {
   /// Preview or apply a path-preserving Infisical JSON migration.
   #[command(
-    after_help = "Examples:\n  dopbase env infisical export.json\n  dopbase env infisical export.json --apply --collision skip"
+    after_help = "Examples:\n  vault env infisical export.json\n  vault env infisical export.json --apply --collision skip"
   )]
   Infisical {
     /// Local JSON export containing the project and environment for each row.
@@ -23,7 +23,7 @@ pub enum EnvCommand {
     collision: super::infisical::Collision,
   },
   /// List folders, or supply a JSON operation to create, move, delete or grant access.
-  #[command(after_help = "Examples:\n  dopbase env folders billing/local")]
+  #[command(after_help = "Examples:\n  vault env folders billing/local")]
   Folders {
     #[arg(help=ENVIRONMENT_ARG_HELP)]
     environment: String,
@@ -44,7 +44,7 @@ pub enum EnvCommand {
     dry_run: bool,
   },
 
-  /// Set or clear the default environment used by `dopbase run`.
+  /// Set or clear the default environment used by `vault run`.
   #[command(after_help = DEFAULT_HELP)]
   Default {
     #[arg(value_name = "ENVIRONMENT_REF", required_unless_present = "clear", help = ENVIRONMENT_ARG_HELP)]
@@ -118,54 +118,54 @@ pub enum EnvCommand {
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase env edit payment-service/production
-  dopbase env create payment-service/production
-  dopbase env clone payment-service/local production
-  dopbase env list payment-service
-  dopbase env show payment-service/production
-  dopbase env default payment-service/development
-  dopbase env rename payment-service/production prod
-  dopbase env delete payment-service/staging
+  vault env edit payment-service/production
+  vault env create payment-service/production
+  vault env clone payment-service/local production
+  vault env list payment-service
+  vault env show payment-service/production
+  vault env default payment-service/development
+  vault env rename payment-service/production prod
+  vault env delete payment-service/staging
 ";
 const DEFAULT_HELP: &str = "\
 Examples:
-  dopbase env default payment-service/development
-  dopbase env default --clear
+  vault env default payment-service/development
+  vault env default --clear
 ";
 const CREATE_HELP: &str = "\
 Examples:
-  dopbase env create payment-service/production
+  vault env create payment-service/production
 ";
 const CLONE_HELP: &str = "\
 Examples:
-  dopbase env clone payment-service/local production
-  dopbase env clone storefront/staging preview-42 --yes
+  vault env clone payment-service/local production
+  vault env clone storefront/staging preview-42 --yes
 ";
 const LIST_HELP: &str = "\
 Examples:
-  dopbase env list
-  dopbase env list payment-service
+  vault env list
+  vault env list payment-service
 ";
 const SHOW_HELP: &str = "\
 Examples:
-  dopbase env show payment-service/production
-  dopbase env show env_482731
+  vault env show payment-service/production
+  vault env show env_482731
 ";
 const RENAME_HELP: &str = "\
 Examples:
-  dopbase env rename payment-service/production prod
+  vault env rename payment-service/production prod
 ";
 const DELETE_HELP: &str = "\
 Examples:
-  dopbase env delete payment-service/staging
-  dopbase env delete payment-service/staging --yes
+  vault env delete payment-service/staging
+  vault env delete payment-service/staging --yes
 ";
 
 const EDIT_HELP: &str = "\
 Examples:
-  dopbase env edit payment-service/production
-  dopbase env edit payment-service/production --editor hx
-  dopbase env edit env_482731 --dry-run
+  vault env edit payment-service/production
+  vault env edit payment-service/production --editor hx
+  vault env edit env_482731 --dry-run
 
 Checks the environment before password confirmation. Empty environments offer
 to add secrets. Requires a terminal. Vault validates the edited

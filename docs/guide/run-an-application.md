@@ -1,23 +1,23 @@
 ---
-title: "Inject secrets into an app with dopbase run"
-description: "Start a child process with secrets injected from one explicit Vault environment using the dopbase run command."
+title: "Inject secrets into an app with vault run"
+description: "Start a child process with secrets injected from one explicit Vault environment using the vault run command."
 ---
 
 # Run an application
 
-`dopbase run` starts a child process with secrets from one explicit environment.
+`vault run` starts a child process with secrets from one explicit environment.
 
 Use `--` to separate Vault arguments from the application command:
 
 ```bash
-dopbase run payment-service/development -- npm run dev
+vault run payment-service/development -- npm run dev
 ```
 
 The same pattern works with other commands:
 
 ```bash
-dopbase run payment-service/development -- cargo run
-dopbase run env_482731 -- python app.py
+vault run payment-service/development -- cargo run
+vault run env_482731 -- python app.py
 ```
 
 The environment may be an immutable `env_...` ID or a readable
@@ -35,8 +35,8 @@ Pass the whole command as one string with `--command`, or `-c`, instead.
 Vault loads the secrets and then runs the string in a shell that has them:
 
 ```bash
-dopbase run payment-service/development --command 'curl -H "Authorization: Bearer $API_TOKEN" https://api.internal/health'
-dopbase run payment-service/production -c 'npm run migrate && npm start'
+vault run payment-service/development --command 'curl -H "Authorization: Bearer $API_TOKEN" https://api.internal/health'
+vault run payment-service/production -c 'npm run migrate && npm start'
 ```
 
 Use single quotes. In double quotes your shell expands `$API_TOKEN` before
@@ -57,7 +57,7 @@ functions defined there don't exist in the string. zsh still reads `~/.zshenv`.
 Programs on your `PATH` work, including interactive ones such as `ssh` or
 `claude`: they get your terminal, its size and what you type.
 
-`--command` can't be combined with a command after `--`. `dopbase run` exits
+`--command` can't be combined with a command after `--`. `vault run` exits
 with the shell's exit code, which is the exit code of the last command it ran.
 
 A stop has to reach every step of a string such as
@@ -75,7 +75,7 @@ With `--mount`, read the file's path from the variable, as `"$SSH_PRIVATE"` or
 `{SSH_PRIVATE}` in a `--command` string stops the run before anything starts:
 
 ```bash
-dopbase run ops/production --mount SSH_PRIVATE -c 'ssh -i "$SSH_PRIVATE" root@203.0.113.10 uptime && echo done'
+vault run ops/production --mount SSH_PRIVATE -c 'ssh -i "$SSH_PRIVATE" root@203.0.113.10 uptime && echo done'
 ```
 
 `{KEY}` in an argument is a file path on your machine. `${KEY}` inside a
@@ -85,12 +85,12 @@ secret's value is something else: a
 ## Deployment configuration
 
 Application servers should use a runner token. A runner token belongs to one
-environment, so `dopbase run` uses that environment and needs no reference:
+environment, so `vault run` uses that environment and needs no reference:
 
 ```bash
 export DOPBASE_SERVER=https://example.dopbase.dev
-printf '%s' "$RUNNER_TOKEN" | dopbase login --token
-dopbase run -- ./payment-service
+printf '%s' "$RUNNER_TOKEN" | vault login --token
+vault run -- ./payment-service
 ```
 
 This stores one encrypted credential for the selected server. Saving another
@@ -99,14 +99,14 @@ instead:
 
 ```bash
 # The pipeline injects DOPBASE_TOKEN from its secret store.
-dopbase run -- ./payment-service
+vault run -- ./payment-service
 ```
 
 Credential priority is `DOPBASE_TOKEN`, then the saved credential. A saved
 runner token works for a persistent server; an injected token works for a CI
 job without writing local credentials.
 
-You can still name the environment, as in `dopbase run env_482731 -- ./payment-service`.
+You can still name the environment, as in `vault run env_482731 -- ./payment-service`.
 With a runner token the reference only checks the token. If it names another
 environment, `run` stops before the application starts and before the server
 reads any value:
@@ -116,15 +116,15 @@ Error: The runner token cannot access payment-service/staging. Drop the environm
 ```
 
 `DOPBASE_ENV` works the same way. A runner token ignores the saved default from
-`dopbase env default`, which is for people signed in with their own account.
+`vault env default`, which is for people signed in with their own account.
 
 If a deployment command needs a file, use the same runner credential with
-`dopbase export env_482731 --output .env`. Export requires a live server and
+`vault export env_482731 --output .env`. Export requires a live server and
 never uses cached values. See [AWS CodeBuild exports](/cli/commands#export-in-aws-codebuild)
 for a pipeline example.
 
-`dopbase run` never opens a login prompt. If no credential is available, it
-stops and asks you to run `dopbase login` or set `DOPBASE_TOKEN`. Invalid,
+`vault run` never opens a login prompt. If no credential is available, it
+stops and asks you to run `vault login` or set `DOPBASE_TOKEN`. Invalid,
 expired, and revoked credentials also stop the command before the application
 starts.
 
@@ -133,19 +133,19 @@ deployment-time configuration:
 
 ```bash
 export DOPBASE_ENV=env_482731
-dopbase run -- ./payment-service
+vault run -- ./payment-service
 ```
 
 An explicit positional environment takes precedence over `DOPBASE_ENV`. If
 neither is present, Vault uses the server-scoped default saved by:
 
 ```bash
-dopbase env default payment-service/development
-dopbase run -- ./payment-service
+vault env default payment-service/development
+vault run -- ./payment-service
 ```
 
 If no matching default exists, Vault stops with instructions for setting
-one. Use `dopbase env default --clear` to remove it. An empty `DOPBASE_ENV` is
+one. Use `vault env default --clear` to remove it. An empty `DOPBASE_ENV` is
 treated as a configuration error rather than falling back.
 
 Use different environment IDs and runner tokens for production and staging.
@@ -162,7 +162,7 @@ flowchart TB
     accTitle: How Vault injects runtime secrets
     accDescr: Vault resolves the requested environment and fetches its secrets from the configured server. A successful response refreshes an encrypted local cache. If the server is unavailable, Vault can use a matching cache. It then injects the values into the child process without creating a .env file.
 
-    START["dopbase run starts"] --> RESOLVE["Resolve the server, credential, and environment"]
+    START["vault run starts"] --> RESOLVE["Resolve the server, credential, and environment"]
     RESOLVE --> FETCH["Fetch the environment and runtime secrets"]
 
     subgraph SERVER["Vault server"]
@@ -223,9 +223,9 @@ prints the original fetch time and age so operators can judge staleness.
 Inspect and maintain the cache without contacting the server:
 
 ```bash
-dopbase cache list
-dopbase cache clean --dry-run
-dopbase cache clean --older-than 30d --yes
+vault cache list
+vault cache clean --dry-run
+vault cache clean --older-than 30d --yes
 ```
 
 Cleanup targets entries older than 14 days unless `--older-than` or `--all` is
@@ -242,8 +242,8 @@ variable of the same name inherited from your shell. Two flags change that.
 with commas:
 
 ```bash
-dopbase run payment-service/production --only API_KEY,DATABASE_URL -- npm start
-dopbase run payment-service/production --only API_KEY --only DATABASE_URL -- npm start
+vault run payment-service/production --only API_KEY,DATABASE_URL -- npm start
+vault run payment-service/production --only API_KEY --only DATABASE_URL -- npm start
 ```
 
 If a key named by `--only` is not stored in the environment, Vault stops
@@ -252,14 +252,14 @@ before the application starts and lists the missing names. Pass
 warning:
 
 ```bash
-dopbase run payment-service/development --only OPTIONAL_KEY --allow-missing -- npm run dev
+vault run payment-service/development --only OPTIONAL_KEY --allow-missing -- npm run dev
 ```
 
 `--preserve-env` keeps the value your shell already has for the named keys. A
 named key your shell does not define still gets the stored secret:
 
 ```bash
-PORT=3001 dopbase run payment-service/development --preserve-env PORT,LOG_LEVEL -- npm run dev
+PORT=3001 vault run payment-service/development --preserve-env PORT,LOG_LEVEL -- npm run dev
 ```
 
 There is no option to preserve every inherited variable. Name each key you want
@@ -268,7 +268,7 @@ to keep.
 To check which keys arrived without printing their values, list names only:
 
 ```bash
-dopbase run payment-service/development --only API_KEY -- sh -c 'env | cut -d= -f1'
+vault run payment-service/development --only API_KEY -- sh -c 'env | cut -d= -f1'
 ```
 
 ### Give a command a file
@@ -278,7 +278,7 @@ account file. `--mount` writes a secret to a file for as long as the command
 runs:
 
 ```bash
-dopbase run ops/production --mount SSH_PRIVATE -- ssh -i {SSH_PRIVATE} root@203.0.113.10
+vault run ops/production --mount SSH_PRIVATE -- ssh -i {SSH_PRIVATE} root@203.0.113.10
 ```
 
 For each mounted secret, Vault:
@@ -293,14 +293,14 @@ Because the variable holds the path, a tool that reads a path from a variable
 needs no placeholder:
 
 ```bash
-dopbase run payment-service/production --mount GOOGLE_APPLICATION_CREDENTIALS -- node server.js
+vault run payment-service/production --mount GOOGLE_APPLICATION_CREDENTIALS -- node server.js
 ```
 
 Mount several secrets by repeating the flag or separating keys with commas.
 Secrets you do not mount are still passed as variables:
 
 ```bash
-dopbase run payment-service/production --mount TLS_CERT,TLS_KEY -- \
+vault run payment-service/production --mount TLS_CERT,TLS_KEY -- \
   curl --cert {TLS_CERT} --key {TLS_KEY} https://api.internal
 ```
 
@@ -329,7 +329,7 @@ command runs. On Windows it is the temporary folder in your user profile, and
 only you, SYSTEM and Administrators can open it. Vault refuses a folder there
 that someone else made.
 
-A plain `dopbase run` replaces itself with your command. A mounted run can't,
+A plain `vault run` replaces itself with your command. A mounted run can't,
 because something has to delete the files afterwards, so Vault stays running
 as the parent, passes the terminal through, forwards a stop signal to the
 command, and exits with the command's exit code. With no terminal, the signal
@@ -338,7 +338,7 @@ Ctrl+C and Ctrl+Break reach the command straight from the console, and Vault
 waits for it to exit before deleting the files. When the console window closes,
 Vault ends the command first so it can still delete them. Signing out or
 shutting down may not leave Vault that chance. If it can't clean up, or is
-killed first, the next `dopbase run` removes what was left. On Windows the command and everything it started end
+killed first, the next `vault run` removes what was left. On Windows the command and everything it started end
 with Vault, so they can't keep reading the secrets after that.
 
 On Windows a key named after a device, such as `CON`, `NUL`, `AUX` or `COM1`,
@@ -354,11 +354,11 @@ name.
 Take an environment that stores `API_KEY`, `DATABASE_URL`, and `PORT=8080`,
 started from a shell that already has `PORT=3001`:
 
-| Command                                      | `API_KEY` | `DATABASE_URL` | `PORT`         |
-| -------------------------------------------- | --------- | -------------- | -------------- |
-| `dopbase run ENV -- app`                     | stored    | stored         | `8080`, stored |
-| `dopbase run ENV --only API_KEY -- app`      | stored    | not set        | `3001`, shell  |
-| `dopbase run ENV --preserve-env PORT -- app` | stored    | stored         | `3001`, shell  |
+| Command                                    | `API_KEY` | `DATABASE_URL` | `PORT`         |
+| ------------------------------------------ | --------- | -------------- | -------------- |
+| `vault run ENV -- app`                     | stored    | stored         | `8080`, stored |
+| `vault run ENV --only API_KEY -- app`      | stored    | not set        | `3001`, shell  |
+| `vault run ENV --preserve-env PORT -- app` | stored    | stored         | `3001`, shell  |
 
 With `--only API_KEY`, the shell's `PORT` survives because `PORT` was never
 selected, and `DATABASE_URL` does not reach the application at all. With
@@ -413,7 +413,7 @@ If your application needs one, for example `NODE_OPTIONS` to raise the Node.js
 memory limit, list it with the other keys the application uses:
 
 ```bash
-dopbase run payment-service/production --only API_KEY,NODE_OPTIONS -- npm start
+vault run payment-service/production --only API_KEY,NODE_OPTIONS -- npm start
 ```
 
 Vault then injects it and prints a warning that names it. Without `--only`,

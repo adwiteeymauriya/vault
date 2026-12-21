@@ -23,7 +23,7 @@ impl fmt::Display for SetupCommittedError {
   ) -> fmt::Result {
     write!(
       formatter,
-      "The instance is initialized, but setup could not finish: {}.\nData: {}\nIf you did not receive the password, run `dopbase admin reset-password {}` using the same instance options. Then run `dopbase server start`.",
+      "The instance is initialized, but setup could not finish: {}.\nData: {}\nIf you did not receive the password, run `vault admin reset-password {}` using the same instance options. Then run `vault server start`.",
       self.reason,
       self.data_dir.display(),
       self.email
@@ -73,7 +73,7 @@ impl GeneratedSetup {
 
   pub(crate) fn human_output(&self) -> Zeroizing<String> {
     Zeroizing::new(format!(
-      "Server setup complete.\nData:  {}\nEmail: {}\nPassword (shown once): {}\nSave this password before closing the terminal.\n\nRun `dopbase login` to sign in.\n",
+      "Server setup complete.\nData:  {}\nEmail: {}\nPassword (shown once): {}\nSave this password before closing the terminal.\n\nRun `vault login` to sign in.\n",
       self.data_dir.display(),
       self.email,
       self.password.as_str()
@@ -128,7 +128,7 @@ pub(crate) async fn startup_mode(config: &ServerConfig) -> Result<StartupMode> {
     .try_exists()?
   {
     bail!(
-      "A factory reset was interrupted. Run `dopbase server setup` using the same --data-dir and --config options to complete it before starting the server.\nData: {}",
+      "A factory reset was interrupted. Run `vault server setup` using the same --data-dir and --config options to complete it before starting the server.\nData: {}",
       config.data_dir.display()
     );
   }

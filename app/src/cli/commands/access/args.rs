@@ -18,8 +18,8 @@ Access is changed in the Admin UI, on a project's Access page. An AI agent's
 owner gives it access from the agent's page.
 
 Examples:
-  dopbase access
-  DOPBASE_TOKEN=dpp_... dopbase access
-  dopbase access --project payment-service
-  dopbase access --user usr_01ABCDEF
+  vault access
+  DOPBASE_TOKEN=dpp_... vault access
+  vault access --project payment-service
+  vault access --user usr_01ABCDEF
 ";

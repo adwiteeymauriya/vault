@@ -355,7 +355,7 @@ async fn a_stale_browser_session_reads_no_values_from_the_runtime_route() {
     );
   }
 
-  // `dopbase run` signs in with a CLI session or a runner token, and
+  // `vault run` signs in with a CLI session or a runner token, and
   // neither is asked to confirm.
   sqlx::query("UPDATE sessions SET recent_auth_at=? WHERE kind='cli'")
     .bind(
@@ -510,7 +510,7 @@ async fn references_are_filled_in_only_while_the_flag_is_on() {
   assert_eq!(on["TLS_CERT"], "cert for ${DB_USER}");
   let on_tag = headers[header::ETAG].to_str().unwrap().to_owned();
 
-  // A signed-in `dopbase run` reads the other runtime route: same values.
+  // A signed-in `vault run` reads the other runtime route: same values.
   let (status, signed_in) = send(
     &router,
     "GET",

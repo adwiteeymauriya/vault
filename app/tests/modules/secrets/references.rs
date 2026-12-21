@@ -266,7 +266,7 @@ fn values_that_double_at_each_level_are_capped_before_they_are_built() {
 
 #[test]
 fn an_environment_that_would_pass_the_collection_limit_goes_out_as_written() {
-  // Counted as `dopbase run` counts it: key bytes plus value bytes.
+  // Counted as `vault run` counts it: key bytes plus value bytes.
   let size = |entries: &[(String, String)]| -> usize {
     entries
       .iter()

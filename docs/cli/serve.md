@@ -5,13 +5,13 @@ description: "Start a self-hosted Vault server from the CLI, check whether it is
 
 # Server lifecycle
 
-The `dopbase server` commands manage the self-hosted HTTP server, REST API,
+The `vault server` commands manage the self-hosted HTTP server, REST API,
 SQLite storage, and Admin UI.
 
 ## Automatic first startup
 
 ```bash
-dopbase server start
+vault server start
 ```
 
 On fresh storage, startup creates the database, master key, and configuration
@@ -22,11 +22,11 @@ instance starts normally without changing its accounts or credentials.
 To create root without opening a browser, supply an email:
 
 ```bash
-DOPBASE_ROOT_EMAIL=admin@dopbase.com dopbase server start
+DOPBASE_ROOT_EMAIL=admin@dopbase.com vault server start
 ```
 
 Vault generates a password, displays it once, and continues serving. Save the
-password, then sign in through the Admin UI or `dopbase login`. Account creation
+password, then sign in through the Admin UI or `vault login`. Account creation
 does not sign you in. Existing instances ignore this input, including invalid
 values. Missing or blank values select web setup on fresh storage; invalid
 nonblank values fail before creating files.
@@ -45,10 +45,10 @@ redirected files, or CI logs may retain it.
 
 If credential delivery fails after account creation, Vault stops the new
 server and reports that initialization committed. Recover with
-`dopbase admin reset-password EMAIL` using the same instance options; another
+`vault admin reset-password EMAIL` using the same instance options; another
 start will not generate replacement credentials.
 
-`--json` cannot be used with `dopbase server start`.
+`--json` cannot be used with `vault server start`.
 
 See [server setup](./setup) for the unchanged explicit setup commands.
 
@@ -83,8 +83,8 @@ web_ui = false
 You can also disable it for a server run:
 
 ```bash
-DOPBASE_WEB_UI=false dopbase server start
-dopbase server start --no-web-ui
+DOPBASE_WEB_UI=false vault server start
+vault server start --no-web-ui
 ```
 
 Priority is `--no-web-ui`, then `DOPBASE_WEB_UI`, then `web_ui` in
@@ -102,7 +102,7 @@ start follows configuration.
 ## Start the server
 
 ```bash
-dopbase server start
+vault server start
 ```
 
 The server runs in the terminal until you press Ctrl+C or send it SIGTERM. Its
@@ -111,9 +111,9 @@ log goes to that terminal.
 The default listener is `127.0.0.1:8840`. Change the host or port separately:
 
 ```bash
-dopbase server start --port 9000
-dopbase server start --host 0.0.0.0
-dopbase server start \
+vault server start --port 9000
+vault server start --host 0.0.0.0
+vault server start \
   --host 0.0.0.0 \
   --public-url https://example.dopbase.dev
 ```
@@ -126,10 +126,10 @@ external service to discover the address.
 Set the public URL to make generated links ready to use:
 
 ```bash
-dopbase server start \
+vault server start \
   --host 0.0.0.0 \
   --public-url http://203.0.113.10:8840
-dopbase server start --public-url https://example.dopbase.dev
+vault server start --public-url https://example.dopbase.dev
 export DOPBASE_PUBLIC_URL=https://example.dopbase.dev
 ```
 
@@ -157,13 +157,13 @@ Only one server can use a data directory at a time.
 
 ## Keep the server running
 
-Let Docker or a service manager such as systemd run `dopbase server start` for
+Let Docker or a service manager such as systemd run `vault server start` for
 you. The server writes its log to stdout and stderr, so you read it with
 `docker logs` or `journalctl`.
 
 ### Docker
 
-The `ghcr.io/adwiteeymauriya/vault` image runs `dopbase server start` as its default command.
+The `ghcr.io/adwiteeymauriya/vault` image runs `vault server start` as its default command.
 Start the container with `--restart unless-stopped` and Docker brings the server
 back after a crash or a reboot. The
 [Vault package page](https://github.com/adwiteeymauriya/vault/pkgs/container/vault) has the
@@ -194,7 +194,7 @@ Wants=network-online.target
 [Service]
 User=dopbase
 Environment=DOPBASE_DATA_DIR=/srv/dopbase
-ExecStart=/usr/local/bin/dopbase server start
+ExecStart=/usr/local/bin/vault server start
 Restart=on-failure
 TimeoutStopSec=30
 
@@ -203,7 +203,7 @@ WantedBy=multi-user.target
 ```
 
 The unit expects a `dopbase` user that owns `/srv/dopbase`, and the binary at
-`/usr/local/bin/dopbase`. The install script uses `~/.local/bin` unless you set
+`/usr/local/bin/vault`. The install script uses `~/.local/bin` unless you set
 `DOPBASE_INSTALL_DIR`. Keep `TimeoutStopSec` longer than
 `shutdown_grace_seconds`, which defaults to 10, so systemd lets the server
 finish draining requests.
@@ -223,8 +223,8 @@ log.
 selected by `--data-dir`:
 
 ```bash
-dopbase server status
-dopbase --data-dir /srv/dopbase server status
+vault server status
+vault --data-dir /srv/dopbase server status
 ```
 
 ```text
@@ -247,22 +247,22 @@ With `--json`:
 
 When the server is stopped, `status` is `"stopped"` and `mode` is `null`.
 
-Use `dopbase status` to inspect the active server, login, and
-default environment. `dopbase status` is an alias for that client command.
+Use `vault status` to inspect the active server, login, and
+default environment. `vault status` is an alias for that client command.
 
 ## Removed commands
 
 Vault no longer runs the server in the background. These commands were
 removed with it:
 
-| Removed command                             | Use instead                                                                  |
-| ------------------------------------------- | ---------------------------------------------------------------------------- |
-| `dopbase server start --background` or `-b` | `dopbase server start` under Docker or systemd                               |
-| `dopbase server up`                         | `dopbase server start` under Docker or systemd                               |
-| `dopbase server stop`                       | Ctrl+C in the server's terminal, `docker stop`, or `systemctl stop`          |
-| `dopbase server down`                       | Ctrl+C in the server's terminal, `docker stop`, or `systemctl stop`          |
-| `dopbase server restart`                    | Stop the server and start it again, `docker restart`, or `systemctl restart` |
-| `dopbase server logs`                       | The server's terminal, `docker logs`, or `journalctl`                        |
+| Removed command                           | Use instead                                                                  |
+| ----------------------------------------- | ---------------------------------------------------------------------------- |
+| `vault server start --background` or `-b` | `vault server start` under Docker or systemd                                 |
+| `vault server up`                         | `vault server start` under Docker or systemd                                 |
+| `vault server stop`                       | Ctrl+C in the server's terminal, `docker stop`, or `systemctl stop`          |
+| `vault server down`                       | Ctrl+C in the server's terminal, `docker stop`, or `systemctl stop`          |
+| `vault server restart`                    | Stop the server and start it again, `docker restart`, or `systemctl restart` |
+| `vault server logs`                       | The server's terminal, `docker logs`, or `journalctl`                        |
 
 Each one still prints a notice that says what to do instead, then exits with
 status 1 without starting or stopping a server. With `--json`, the notice is a
@@ -275,11 +275,11 @@ If a background server started by 0.2.1 or earlier is still running, stop it
 with the old binary before you upgrade:
 
 ```bash
-dopbase server stop
+vault server stop
 ```
 
-If you already upgraded, `dopbase server status` shows that server with its PID,
-and `kill <pid>` stops it. `dopbase server start` also names the PID when it
+If you already upgraded, `vault server status` shows that server with its PID,
+and `kill <pid>` stops it. `vault server start` also names the PID when it
 refuses to start. You can delete the leftover `dopbase.pid` and `serve.log`
 files in the data directory afterwards.
 
@@ -315,7 +315,7 @@ Swagger UI and the OpenAPI document are disabled by default. Enable them for
 one run with:
 
 ```bash
-dopbase server start --docs
+vault server start --docs
 ```
 
 You can also set `docs = true` in `server.toml` or `DOPBASE_DOCS=true`.

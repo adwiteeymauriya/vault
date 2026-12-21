@@ -4,7 +4,7 @@ import { expectError, expectOk } from "./support.ts";
 const app = useServer();
 
 const UPGRADE =
-  "This server needs Vault CLI 0.2.0 or newer, and this one is 0.1.9. Run dopbase update to see how to update it.";
+  "This server needs Vault CLI 0.2.0 or newer, and this one is 0.1.9. Run vault update to see how to update it.";
 
 test(
   "every API response names the server version",

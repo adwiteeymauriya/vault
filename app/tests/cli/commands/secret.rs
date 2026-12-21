@@ -185,7 +185,7 @@ async fn secret_history_pages_versions_without_values() {
   assert!(rows[1].contains("updated") && rows[1].contains("admin@dopbase.com"));
   assert!(!stdout.contains("marker-"), "{stdout}");
   assert!(
-    stderr.contains("Next page: dopbase secret history fixture/local API_KEY --limit 2 --before 2"),
+    stderr.contains("Next page: vault secret history fixture/local API_KEY --limit 2 --before 2"),
     "{stderr}"
   );
 
@@ -1077,7 +1077,7 @@ async fn a_lone_environment_is_not_taken_for_a_key() {
   fixture.environment().await;
   failure(
     &fixture.run(&["secret", "set", "fixture/local"]).await,
-    "KEY is missing. fixture/local is an environment, not a secret key. Run: dopbase secret set fixture/local API_KEY",
+    "KEY is missing. fixture/local is an environment, not a secret key. Run: vault secret set fixture/local API_KEY",
   );
 }
 
@@ -1088,7 +1088,7 @@ async fn the_missing_key_hint_repeats_the_command_that_was_run() {
   for command in ["get", "history", "delete"] {
     failure(
       &fixture.run(&["secret", command, "fixture/local"]).await,
-      &format!("Run: dopbase secret {command} fixture/local API_KEY"),
+      &format!("Run: vault secret {command} fixture/local API_KEY"),
     );
   }
 }

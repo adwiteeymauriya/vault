@@ -46,7 +46,7 @@ export type CoverageData = {
   staleSkips: string[];
 };
 
-/** Every leaf command, found by walking `dopbase help`. */
+/** Every leaf command, found by walking `vault help`. */
 async function cliCommands(): Promise<string[]> {
   const leaves: string[] = [];
   const walk = async (path: string[]) => {

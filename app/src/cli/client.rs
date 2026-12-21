@@ -178,18 +178,18 @@ pub fn refused_credential(
       "the token in DOPBASE_TOKEN is invalid, expired or revoked. Set a valid token, or unset DOPBASE_TOKEN to use your login"
     }
     CredentialSource::FolderToken if unusable => {
-      "this project's saved token can't run this command. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN to a personal token"
+      "this project's saved token can't run this command. Run `vault login` in a terminal, or set DOPBASE_TOKEN to a personal token"
     }
     CredentialSource::FolderToken => {
-      "this project's saved token is invalid, expired or revoked. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN"
+      "this project's saved token is invalid, expired or revoked. Run `vault login` in a terminal, or set DOPBASE_TOKEN"
     }
     // The saved login can hold a runner token, which the session route
     // refuses with 403, so it gets the same split as the other sources.
     CredentialSource::EncryptedSession if unusable => {
-      "your saved login can't run this command. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN to a personal token"
+      "your saved login can't run this command. Run `vault login` in a terminal, or set DOPBASE_TOKEN to a personal token"
     }
     CredentialSource::EncryptedSession | CredentialSource::None => {
-      "your saved login has expired. Run `dopbase login` in a terminal, or set DOPBASE_TOKEN for automation"
+      "your saved login has expired. Run `vault login` in a terminal, or set DOPBASE_TOKEN for automation"
     }
   }
 }
@@ -436,7 +436,7 @@ impl ApiClient {
     let write = !matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS);
     if status == reqwest::StatusCode::UNAUTHORIZED {
       eprintln!(
-        "Vault warning: this project's token was refused, so your login is used instead. Run `dopbase login` to replace it."
+        "Vault warning: this project's token was refused, so your login is used instead. Run `vault login` to replace it."
       );
     } else if status == reqwest::StatusCode::FORBIDDEN && write {
       eprintln!("Vault: this project's token can't do that, so your login is used instead.");
@@ -786,7 +786,7 @@ fn transport_error(
   let message = if error.is_connect() {
     format!(
       "Could not connect to Vault at {base_url}.\n\
-Check that the server is running and verify the active server with `dopbase status`."
+Check that the server is running and verify the active server with `vault status`."
     )
   } else if error.is_timeout() {
     format!(
@@ -1194,7 +1194,7 @@ async fn poll_device_login(
   loop {
     tokio::time::sleep(Duration::from_secs(interval)).await;
     if tokio::time::Instant::now() > deadline {
-      bail!("the login request expired before it was approved. Run `dopbase login` again");
+      bail!("the login request expired before it was approved. Run `vault login` again");
     }
     let mut data = client
       .request(
@@ -1513,5 +1513,5 @@ pub fn authenticated_client(
   if credential.token.is_some() {
     return ApiClient::for_credential(server, credential);
   }
-  bail!("Vault authentication is required. Run `dopbase login` first or set DOPBASE_TOKEN.")
+  bail!("Vault authentication is required. Run `vault login` first or set DOPBASE_TOKEN.")
 }

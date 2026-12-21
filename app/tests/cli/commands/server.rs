@@ -66,42 +66,42 @@ fn removed_commands_print_a_notice_without_creating_state() {
     (
       &["up", "--port", "9000", "--docs"],
       BACKGROUND_GONE,
-      Some("dopbase server start"),
+      Some("vault server start"),
     ),
     (
       &["start", "--background"],
       BACKGROUND_GONE,
-      Some("dopbase server start"),
+      Some("vault server start"),
     ),
     (
       &["start", "-b", "--port", "9000"],
       BACKGROUND_GONE,
-      Some("dopbase server start"),
+      Some("vault server start"),
     ),
-    (&["stop"], "`dopbase server stop` was removed", None),
+    (&["stop"], "`vault server stop` was removed", None),
     (
       &["stop", "--timeout", "30"],
-      "`dopbase server stop` was removed",
+      "`vault server stop` was removed",
       None,
     ),
     (
       &["down", "--timeout", "30"],
-      "`dopbase server stop` was removed",
+      "`vault server stop` was removed",
       None,
     ),
     (
       &["restart", "--timeout", "30"],
-      "`dopbase server restart` was removed",
-      Some("dopbase server start"),
+      "`vault server restart` was removed",
+      Some("vault server start"),
     ),
     (
       &["logs", "--watch"],
-      "`dopbase server logs` was removed",
+      "`vault server logs` was removed",
       None,
     ),
     (
       &["logs", "--lines", "50", "--clean"],
-      "`dopbase server logs` was removed",
+      "`vault server logs` was removed",
       None,
     ),
   ];
@@ -395,7 +395,7 @@ async fn server_commands_reject_inapplicable_global_options() {
         "server",
         "status",
       ],
-      "--server cannot be used with local `dopbase server` commands",
+      "--server cannot be used with local `vault server` commands",
     ),
     (
       &[
@@ -406,7 +406,7 @@ async fn server_commands_reject_inapplicable_global_options() {
         "server",
         "start",
       ],
-      "--json cannot be used with `dopbase server start`",
+      "--json cannot be used with `vault server start`",
     ),
   ];
 

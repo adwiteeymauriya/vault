@@ -24,7 +24,7 @@ bun run test:e2e:help                # every test script, flag and tag
 bun run clean:test                   # delete test output and leftover servers
 ```
 
-`test:e2e` rebuilds `app/target/release/dopbase` first when `app/src`,
+`test:e2e` rebuilds `app/target/release/vault` first when `app/src`,
 `app/migrations` or `ui/src` changed. Set `DOPBASE_BIN` to test another build,
 or pass `--skip-build`.
 
@@ -93,7 +93,7 @@ test(
   },
   async () => {
     const env = await app.make.environment();
-    await step("dopbase secret set (twice)", async () => {
+    await step("vault secret set (twice)", async () => {
       await app
         .cli(["secret", "set", env.ref, "API_KEY", "--stdin"], {
           stdin: app.value(),
@@ -145,7 +145,7 @@ from `app.api`, pages the browser reaches. A hit counts only in its own suite,
 so journeys don't stand in for the direct tests. Factory calls and sign-in
 don't count.
 
-`coverage/check.ts` lists every command (from `dopbase help`), route (from
+`coverage/check.ts` lists every command (from `vault help`), route (from
 `/api/v1/openapi.json`) and page (from `ui/src/router.ts`) and compares. When
 something truly can't be tested end to end, add it to that suite's file in
 `coverage/skips/` with the reason.

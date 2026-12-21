@@ -23,11 +23,11 @@ On macOS or Linux, install the public Vault release with Git and the GitHub CLI:
 ```bash
 git clone https://github.com/adwiteeymauriya/vault.git vault-source
 bash vault-source/scripts/release/install.sh adwiteeymauriya/vault
-dopbase --version
+vault --version
 ```
 
 The installer verifies the SHA-256 checksum and binary version before installing
-`dopbase` to `~/.local/bin`. Add that directory to your `PATH` if needed. Set
+`vault` and its compatibility command `dopbase` under `~/.local/bin`. Add that directory to your `PATH` if needed. Set
 `DOPBASE_BIN_DIR` to use a different directory. An optional version argument
 selects a specific release. Vault publishes macOS and Linux builds for AMD64
 and ARM64. See [Vault releases](https://github.com/adwiteeymauriya/vault/releases).
@@ -35,7 +35,7 @@ and ARM64. See [Vault releases](https://github.com/adwiteeymauriya/vault/release
 ## 2. Start the server
 
 ```bash
-dopbase server start
+vault server start
 ```
 
 Fresh storage automatically enters the existing web setup flow and prints a
@@ -50,16 +50,16 @@ the server continues serving. Existing instances skip setup and show Sign in.
 For startup without browser setup:
 
 ```bash
-DOPBASE_ROOT_EMAIL=admin@dopbase.com dopbase server start
+DOPBASE_ROOT_EMAIL=admin@dopbase.com vault server start
 ```
 
 This creates root on fresh storage and displays a generated password once. Save
 it and sign in with it. Subsequent starts preserve the account and ignore the
 bootstrap email. Guided terminal setup remains available through
-`dopbase server setup`, followed by startup.
+`vault server setup`, followed by startup.
 
 To restore a backup, use the web setup link without supplying a bootstrap email,
-or run `dopbase server setup --web`. See [server setup](/cli/setup) for disabled
+or run `vault server setup --web`. See [server setup](/cli/setup) for disabled
 web UI settings and interrupted-reset recovery.
 
 The default local server exposes:
@@ -86,27 +86,27 @@ Open another terminal. With no configured server, Vault uses the local
 default automatically:
 
 ```bash
-dopbase status
+vault status
 ```
 
 ```text
 Server:          http://localhost:8840
 Server status:   connected (live)
 Server source:   default
-Authentication:  none (run dopbase login)
+Authentication:  none (run vault login)
 Role:            none
 Email:           none
-Environment:     none (set with `dopbase env default <ENVIRONMENT_REF>`)
+Environment:     none (set with `vault env default <ENVIRONMENT_REF>`)
 ```
 
 No repository or global config file is required for the implicit local server.
-Use [`dopbase connect <SERVER>`](/cli/connect) when targeting
+Use [`vault connect <SERVER>`](/cli/connect) when targeting
 another local or self-hosted instance.
 
 ## 5. Sign in
 
 ```bash
-dopbase login
+vault login
 ```
 
 `login` authenticates with the resolved server and saves the token in the
@@ -118,7 +118,7 @@ From an application directory with an existing `.env` file:
 
 ```bash
 cd my-project
-dopbase init
+vault init
 ```
 
 Vault shows the variable count and asks for a new target such as
@@ -134,7 +134,7 @@ exists, see [import and export secret files](/guide/import-env).
 Use the readable environment reference while developing:
 
 ```bash
-dopbase run my-project/development -- npm start
+vault run my-project/development -- npm start
 ```
 
 Vault retrieves that environment and adds its secrets to the child process.

@@ -164,9 +164,9 @@ async fn interactive(
   }
 
   let run = if linked.is_some() {
-    "dopbase run -- <your-command>".to_owned()
+    "vault run -- <your-command>".to_owned()
   } else {
-    format!("dopbase run {project}/{environment} -- <your-command>")
+    format!("vault run {project}/{environment} -- <your-command>")
   };
   output::print_text(&format!("\nRun your application with:\n\n  {run}"));
   Ok(0)

@@ -53,7 +53,7 @@ event holds file content.
 A value the server generated adds `generated` with its `format` and `bytes` to
 `secret.created` or `secret.updated`. The value itself is never recorded.
 
-An export limited to some keys, as `dopbase export --only` asks for, adds
+An export limited to some keys, as `vault export --only` asks for, adds
 `keys` to `secret.exported` next to `count`.
 
 Copying a value from another environment records `secret.copied` on the
@@ -77,11 +77,11 @@ the same as listing secrets.
 ## Browsing events
 
 Administrators browse events on the Audit page in the Admin UI or with
-`dopbase audit list`, newest first. Both filter by action, project,
+`vault audit list`, newest first. Both filter by action, project,
 environment, and actor, and both page with the opaque `nextCursor` that
 `GET /api/v1/audit-events` returns. Each event's `seq` is its position in the
 hash chain below, so an event found while browsing can be matched against
-`dopbase audit verify` output. See the
+`vault audit verify` output. See the
 [CLI reference](/cli/commands#audit-commands) for the command's options.
 
 ## Integrity and verification
@@ -90,7 +90,7 @@ Every audit record is part of a hash chain. It stores its position in the log,
 the hash of the record before it, and the hash of its own stored contents, so
 modifying, removing, or inserting a record leaves a trace at that point.
 
-- `dopbase audit verify` recomputes every hash in sequence order, stops at the
+- `vault audit verify` recomputes every hash in sequence order, stops at the
   first break, and exits with code `0` when the chain is intact and `2` when it
   is broken. `--json` prints the full report, including the head sequence and
   hash.
@@ -119,8 +119,8 @@ somewhere the database's owner cannot rewrite. Keep a copy of it outside the
 server and check against it:
 
 ```bash
-dopbase --json audit verify             # note headSeq and headHash
-dopbase audit verify --anchor 42:<HASH> # later: fails if record 42 changed or vanished
+vault --json audit verify             # note headSeq and headHash
+vault audit verify --anchor 42:<HASH> # later: fails if record 42 changed or vanished
 ```
 
 The anchor's status is `matched`, `mismatch` (the log was rewritten up to that
@@ -128,7 +128,7 @@ record), `missing` (that record and any after it were deleted), or `pruned`
 (retention removed it; compare it with the archive). The server also logs the head as an
 `audit checkpoint` at startup, at shutdown, and after every verification, so a
 log collector that ships the server's output elsewhere keeps anchors without
-any extra setup. `dopbase audit export` streams the records themselves, chain
+any extra setup. `vault audit export` streams the records themselves, chain
 fields included, for write-once storage.
 
 ### If verification reports a break
@@ -169,7 +169,7 @@ When records expire, Vault applies one clear rule:
    it to match the anchor, so moving the anchor by hand to hide records
    fails verification.
 4. Verification continues from that anchor, so a pruned log still verifies
-   as one unbroken chain, and `dopbase audit verify` reports
+   as one unbroken chain, and `vault audit verify` reports
    `Pruned through: sequence N` instead of a gap.
 
 Expired legacy records are archived the same way, to
@@ -195,13 +195,13 @@ snapshot is lost; if that file cannot be written, the restore stops. The
 holds (`archivedRecords`), and the position and hash the replaced chain ended
 at (`previousHead`).
 
-Archives are not part of `dopbase backup snapshot`, which stores the database
+Archives are not part of `vault backup snapshot`, which stores the database
 only: copy `audit-archive/` with the rest of your backups, or ship it
-elsewhere with `dopbase audit export`.
+elsewhere with `vault audit export`.
 
 ## Record contents
 
-What the Audit page and `dopbase audit` list depends on the reader's role:
+What the Audit page and `vault audit` list depends on the reader's role:
 every event with `audit.read_all` (Auditor and root), settings events and
 events on the projects they reach with `audit.read` (Admin), and otherwise
 only the reader's own actions. Accounts and AI agents appear as `admin.*`

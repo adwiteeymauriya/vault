@@ -45,7 +45,7 @@ If you are unsure, cancel before the final confirmation.
 Stop the Vault server, then run:
 
 ```bash
-dopbase admin factory-reset
+vault admin factory-reset
 ```
 
 The command reads the local server configuration and refuses to continue if
@@ -63,7 +63,7 @@ directory. Files configured outside the data directory are not included.
 To reset without creating the ZIP, run:
 
 ```bash
-dopbase admin factory-reset --no-backup
+vault admin factory-reset --no-backup
 ```
 
 This mode permanently removes the data after the same confirmation phrase and
@@ -81,8 +81,8 @@ you provide configuration elsewhere. Neither method removes files saved on
 client devices or securely erases the underlying disk.
 
 Stop any process still using the reset instance. After a completed reset,
-`dopbase server start` enters automatic setup using the same instance options.
+`vault server start` enters automatic setup using the same instance options.
 For backup restoration, omit `DOPBASE_ROOT_EMAIL` during startup or use
-`dopbase server setup --web`. If `.factory-reset.pending` remains after an
+`vault server setup --web`. If `.factory-reset.pending` remains after an
 interruption, startup stops without deleting more data. Run explicit setup
 using the same data directory and configuration options to complete recovery. See [setup and sign in](/ui/setup-and-sign-in).

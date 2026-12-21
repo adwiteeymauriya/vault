@@ -668,7 +668,7 @@ describe("agentTokenUsage", () => {
         created({ scopeType: "environment", scopeLabel: "payments/prod" }),
       ),
     ).toBe(
-      "export DOPBASE_TOKEN=dpp_example\ndopbase run payments/prod -- <command>",
+      "export DOPBASE_TOKEN=dpp_example\nvault run payments/prod -- <command>",
     );
   });
 
@@ -677,12 +677,12 @@ describe("agentTokenUsage", () => {
       agentTokenUsage(
         created({ scopeType: "project", scopeLabel: "payments" }),
       ),
-    ).toContain("dopbase run payments/<environment> -- <command>");
+    ).toContain("vault run payments/<environment> -- <command>");
   });
 
   it("leaves both to fill in for an all-projects token", () => {
     expect(
       agentTokenUsage(created({ scopeType: "all", scopeLabel: "" })),
-    ).toContain("dopbase run <project>/<environment> -- <command>");
+    ).toContain("vault run <project>/<environment> -- <command>");
   });
 });

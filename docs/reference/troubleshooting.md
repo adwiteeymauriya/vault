@@ -14,18 +14,18 @@ Blank email values count as unset. Invalid nonblank values on fresh storage fail
 before creating files; existing instances ignore bootstrap email values.
 
 A pending factory reset stops automatic startup without deleting more data.
-Run `dopbase server setup` with the same instance options to finish it. A damaged
+Run `vault server setup` with the same instance options to finish it. A damaged
 database or mismatched master key is an error, not a reason to initialize again.
 
 If setup says the instance is already initialized, do not reset it to recover a
-password. Use `dopbase admin reset-password EMAIL` on the server with the
+password. Use `vault admin reset-password EMAIL` on the server with the
 matching master key. The server can keep running. This also recovers credentials lost after initialization
 committed. Subsequent startup never generates a replacement password. See
 [server setup](/cli/setup).
 
 ## The client cannot connect
 
-1. Run `dopbase status` and confirm the effective server and its source.
+1. Run `vault status` and confirm the effective server and its source.
 2. Confirm the server process is running.
 3. Check the scheme, hostname, port, firewall, and TLS configuration.
 4. Do not assume the client will fall back to another endpoint.
@@ -38,7 +38,7 @@ Vault does not fall back to that local default.
 
 If a command prints `Warning: The server runs Vault 0.3.0 and this CLI is
 0.2.0`, the server is a minor or major release ahead. The command still runs,
-but anything the newer server changed may fail. Run `dopbase update` and
+but anything the newer server changed may fail. Run `vault update` and
 install the release it names. To hide the warning, set
 `DOPBASE_VERSION_WARNING=false`.
 
@@ -48,28 +48,28 @@ this CLI's version. The message names the version it needs. Follow the
 
 ## Authentication fails
 
-Connecting and logging in are separate. Run `dopbase status` to verify the
+Connecting and logging in are separate. Run `vault status` to verify the
 resolved endpoint and authentication source. A saved token is used only for the
 normalized server that issued it. A token issued by one server is not reused on
 another.
 
-If the encrypted session is missing or damaged, run `dopbase logout` and then
-`dopbase login` to create a new `session` and `session-key`. Unset
+If the encrypted session is missing or damaged, run `vault logout` and then
+`vault login` to create a new `session` and `session-key`. Unset
 `DOPBASE_TOKEN` first if it is set: both commands stop while it is, because
 the variable takes priority over a saved login. For externally managed
 automation, provide a scoped token through `DOPBASE_TOKEN`.
 
 If status shows an unknown email for an encrypted session created by an older
-CLI, run `dopbase login` again to refresh the cached identity.
+CLI, run `vault login` again to refresh the cached identity.
 
 ## An application cannot see a variable
 
-Check the environment reference passed to `dopbase run`, then inspect its safe
+Check the environment reference passed to `vault run`, then inspect its safe
 metadata and keys:
 
 ```bash
-dopbase env show payment-service/staging
-dopbase secret list payment-service/staging
+vault env show payment-service/staging
+vault secret list payment-service/staging
 ```
 
 Confirm that the intended key exists and that the application was started with
@@ -80,10 +80,10 @@ If no environment was passed and `DOPBASE_ENV` is unset, configure the active
 server's default with:
 
 ```bash
-dopbase env default payment-service/staging
+vault env default payment-service/staging
 ```
 
-## `dopbase run` cannot reach the server
+## `vault run` cannot reach the server
 
 After a successful live run, Vault can use the latest encrypted cache for the
 same server, environment, and credential. The fallback warning includes when
@@ -94,14 +94,14 @@ An old cache cannot be unlocked after logout or token rotation. A damaged cache
 or missing `run-cache-key` also fails closed. Start with:
 
 ```bash
-dopbase cache list
-dopbase cache clean --dry-run
+vault cache list
+vault cache clean --dry-run
 ```
 
 If Vault reports a damaged or unreadable cache, it leaves the file unchanged
 and prints its full path. First retry with the credential that created it. If
 the file is damaged or no longer needed, move that one cache document out of
-`run-cache/`, then run `dopbase run` while the server is available to create a
+`run-cache/`, then run `vault run` while the server is available to create a
 fresh document. Do not remove `run-cache-key` unless every local runtime cache
 can be discarded. Do not remove the separate `session-key` unless you also
 intend to invalidate the saved CLI login.
@@ -112,4 +112,4 @@ Treat the value as exposed. Remove or restrict the log, rotate the credential at
 
 ## A database or key is missing
 
-Do not overwrite the remaining material. Recovery requires both a usable database backup and the correct separately stored master key. Restore the database using [`dopbase restore`](/cli/commands#restore) or follow the [backup restoration guide](/self-hosting/storage-backups#restoring-backups).
+Do not overwrite the remaining material. Recovery requires both a usable database backup and the correct separately stored master key. Restore the database using [`vault restore`](/cli/commands#restore) or follow the [backup restoration guide](/self-hosting/storage-backups#restoring-backups).

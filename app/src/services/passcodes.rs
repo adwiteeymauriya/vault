@@ -26,7 +26,7 @@ use std::ops::RangeInclusive;
 /// this enum is the list of purposes the server accepts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PasscodePurpose {
-  /// `dopbase admin passcode`: sign an account in to the Admin UI from the
+  /// `vault admin passcode`: sign an account in to the Admin UI from the
   /// server machine.
   Launch,
 }

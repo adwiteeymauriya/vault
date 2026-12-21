@@ -318,7 +318,7 @@ fn no_environment_anywhere_says_how_to_set_one() {
     .to_string();
   assert!(message.contains("dopbase.json"), "{message}");
   assert!(
-    message.contains("dopbase env default <ENVIRONMENT_REF>"),
+    message.contains("vault env default <ENVIRONMENT_REF>"),
     "{message}"
   );
 }

@@ -402,7 +402,7 @@ async fn clone_environment(
 
   let environments = list_environments(api, Some(project_id)).await.map_err(|error| {
     anyhow::anyhow!(
-      "Cloned {destination}, but could not refresh the environment list: {error:#}\nRun `dopbase env list {project_name}` to view the project environments."
+      "Cloned {destination}, but could not refresh the environment list: {error:#}\nRun `vault env list {project_name}` to view the project environments."
     )
   })?;
   if json_output {

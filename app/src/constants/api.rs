@@ -113,7 +113,7 @@ pub mod auth {
   pub const LAUNCH: &str = api_path!("/auth/launch");
   /// Admin UI page where a user approves a browser CLI login.
   pub const CLI_APPROVE_PAGE: &str = "/cli/approve";
-  /// Admin UI page that trades a `dopbase admin passcode` passcode for a
+  /// Admin UI page that trades a `vault admin passcode` passcode for a
   /// browser session.
   pub const LAUNCH_PAGE: &str = "/launch";
 }

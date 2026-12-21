@@ -121,7 +121,7 @@ pub(crate) async fn connect(
       None => "Stop it with Ctrl+C".to_owned(),
     };
     bail!(
-      "{} is a Vault server running from {}. {stop} before you switch away from it, then run `dopbase connect` again",
+      "{} is a Vault server running from {}. {stop} before you switch away from it, then run `vault connect` again",
       current.url,
       server_config.data_dir.display()
     );
@@ -238,10 +238,10 @@ fn print_connection_result(
   }
   if !result.reachable {
     output::print_text(&format!(
-      "No server is running at {server} yet. Start it with `dopbase server start`, then run `dopbase login`."
+      "No server is running at {server} yet. Start it with `vault server start`, then run `vault login`."
     ));
   } else if result.changed && !result.logged_in {
-    output::print_text("Run `dopbase login` to authenticate with the new server.");
+    output::print_text("Run `vault login` to authenticate with the new server.");
   }
 }
 
@@ -297,12 +297,12 @@ pub(crate) async fn show_status(
       (None, _, "ai_agent") => "none",
       (None, _, "personal_token") => account.unwrap_or("none"),
       (None, CredentialSource::EncryptedSession, "admin") => {
-        "unknown (run dopbase login again to refresh)"
+        "unknown (run vault login again to refresh)"
       }
       _ => "none",
     };
     let environment = server.default_environment().map_or_else(
-      || "none (set with `dopbase env default <ENVIRONMENT_REF>`)".to_owned(),
+      || "none (set with `vault env default <ENVIRONMENT_REF>`)".to_owned(),
       |selection| selection.reference,
     );
     let server_status = if connected {
@@ -409,7 +409,7 @@ pub(crate) async fn ensure_server_is_connected(
   if !server_is_connected(server).await {
     bail!(
       "Cannot perform {operation}: Vault server at {} is not connected or offline (live status required).\n\
-       Check that the server is running with `dopbase server start` and verify the server with `dopbase status`.",
+       Check that the server is running with `vault server start` and verify the server with `vault status`.",
       server.url
     );
   }
@@ -476,8 +476,8 @@ fn human_authentication(
   identity: &str,
 ) -> &'static str {
   match (source, identity) {
-    (CredentialSource::EncryptedSession, "admin") => "dopbase login (saved session)",
-    (CredentialSource::FolderToken, "admin") => "dopbase login (saved for this folder)",
+    (CredentialSource::EncryptedSession, "admin") => "vault login (saved session)",
+    (CredentialSource::FolderToken, "admin") => "vault login (saved for this folder)",
     (CredentialSource::FolderToken, "runner") => "runner token (saved for this folder)",
     (CredentialSource::FolderToken, "personal_token") => "personal token (saved for this folder)",
     (CredentialSource::FolderToken, "ai_agent") => "AI agent token (saved for this folder)",
@@ -489,7 +489,7 @@ fn human_authentication(
     (CredentialSource::Environment, "personal_token") => "personal token (DOPBASE_TOKEN)",
     (CredentialSource::Environment, "ai_agent") => "AI agent token (DOPBASE_TOKEN)",
     (CredentialSource::Environment, _) => "unrecognized token (DOPBASE_TOKEN)",
-    _ => "none (run dopbase login)",
+    _ => "none (run vault login)",
   }
 }
 
@@ -502,10 +502,10 @@ fn human_role(
     ("none", _) => "none".into(),
     ("runner", _) => "none (runner tokens act for one environment, not a person)".into(),
     ("personal_token" | "ai_agent", Some(RoleLookup::Found { name, .. })) => {
-      format!("{name} (the token may reach less, run dopbase access)")
+      format!("{name} (the token may reach less, run vault access)")
     }
     (_, Some(RoleLookup::Found { name, .. })) => name.clone(),
-    (_, Some(RoleLookup::SessionExpired)) => "unknown (run dopbase login again)".into(),
+    (_, Some(RoleLookup::SessionExpired)) => "unknown (run vault login again)".into(),
     _ if !connected => "unknown (server offline)".into(),
     _ => "unknown".into(),
   }

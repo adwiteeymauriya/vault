@@ -89,8 +89,8 @@ COPY app ./app
 COPY --from=ui /src/ui/dist ./ui/dist
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/src/app/target,sharing=locked \
-    xx-cargo build --manifest-path app/Cargo.toml --locked --release \
-    && cp "app/target/$(xx-cargo --print-target-triple)/release/dopbase" /dopbase \
+    xx-cargo build --manifest-path app/Cargo.toml --locked --release --bin vault \
+    && cp "app/target/$(xx-cargo --print-target-triple)/release/vault" /dopbase \
     && xx-verify --static /dopbase
 
 FROM binary-${DOPBASE_SOURCE} AS binary
@@ -101,11 +101,12 @@ FROM alpine:${ALPINE_VERSION}
 
 ARG DOPBASE_VERSION
 
-COPY --from=binary /dopbase /usr/local/bin/dopbase
+COPY --from=binary /dopbase /usr/local/bin/vault
 
 RUN <<EOF
 set -eu
-reported=$(dopbase --version)
+ln -s vault /usr/local/bin/dopbase
+reported=$(vault --version)
 if [ "$reported" != "v$DOPBASE_VERSION" ]; then
   echo "Expected v$DOPBASE_VERSION, but the binary reported $reported." >&2
   exit 1
@@ -131,5 +132,5 @@ WORKDIR /data
 
 EXPOSE 8840
 
-ENTRYPOINT ["dopbase"]
+ENTRYPOINT ["vault"]
 CMD ["server", "start"]

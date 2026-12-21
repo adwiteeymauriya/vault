@@ -8,13 +8,13 @@ description: "Initialize a self-hosted Vault server from the terminal or the bro
 Startup can initialize a fresh instance automatically. Explicit setup creates
 the SQLite database, master key, configuration examples, and protected root account
 without requiring automatic startup.
-It does not initialize an application project. Use `dopbase init` for that
+It does not initialize an application project. Use `vault init` for that
 project and environment workflow after the server is running.
 
 ## Automatic first startup
 
 ```bash
-dopbase server start
+vault server start
 ```
 
 On fresh storage, startup creates the database, master key, and configuration
@@ -25,11 +25,11 @@ instance starts normally without changing its accounts or credentials.
 To create root without opening a browser, supply an email:
 
 ```bash
-DOPBASE_ROOT_EMAIL=admin@dopbase.com dopbase server start
+DOPBASE_ROOT_EMAIL=admin@dopbase.com vault server start
 ```
 
 Vault generates a password, displays it once, and continues serving. Save the
-password, then sign in through the Admin UI or `dopbase login`. Account creation
+password, then sign in through the Admin UI or `vault login`. Account creation
 does not sign you in. Existing instances ignore this input, including invalid
 values. Missing or blank values select web setup on fresh storage; invalid
 nonblank values fail before creating files.
@@ -46,8 +46,8 @@ provisioning, or the web flow with an email prefilled.
 ## Guided setup
 
 ```bash
-dopbase server setup
-dopbase server start
+vault server setup
+vault server start
 ```
 
 When neither `--email` nor a nonblank `DOPBASE_ROOT_EMAIL` is supplied, setup
@@ -55,21 +55,21 @@ asks for the root email, a masked password, and password confirmation.
 Passwords must contain 12 to 128 characters. The command exits when setup is
 complete; it does not start HTTP or sign the CLI in. Cancel with Ctrl+C.
 
-Once the server is running, sign in with `dopbase login` or open the Admin UI.
+Once the server is running, sign in with `vault login` or open the Admin UI.
 
 ## Setup without prompts
 
 Provide an email to generate a password:
 
 ```bash
-dopbase server setup --email admin@dopbase.com
+vault server setup --email admin@dopbase.com
 ```
 
 You can also supply the email through the environment:
 
 ```bash
 export DOPBASE_ROOT_EMAIL=admin@dopbase.com
-dopbase server setup
+vault server setup
 ```
 
 The email is resolved from `--email` first, then `DOPBASE_ROOT_EMAIL`. Empty or
@@ -92,7 +92,7 @@ output, and CI logs can still retain the printed value.
 For automation, request JSON and send stdout to a protected destination:
 
 ```bash
-dopbase --data-dir /srv/dopbase --json server setup --email admin@dopbase.com
+vault --data-dir /srv/dopbase --json server setup --email admin@dopbase.com
 ```
 
 Successful JSON output contains these fields. The values below are placeholders:
@@ -112,14 +112,14 @@ prompts in CLI mode and supports `--json`. Guided setup and `--web`
 reject `--json`; guided setup also requires a terminal.
 
 If setup commits but cannot deliver its output, it exits with an error and
-reports that the instance is initialized. JSON errors include `"initialized": true`. Recover the password with `dopbase admin reset-password EMAIL`, or
-`dopbase --json admin reset-password EMAIL` for a generated one, using the
+reports that the instance is initialized. JSON errors include `"initialized": true`. Recover the password with `vault admin reset-password EMAIL`, or
+`vault --json admin reset-password EMAIL` for a generated one, using the
 same instance options. Running setup again never replaces an existing account.
 
 ## Web setup
 
 ```bash
-dopbase server setup --web
+vault server setup --web
 ```
 
 This starts the server in the terminal and prints its setup token and link.
@@ -129,7 +129,7 @@ session and opens Projects. Restoring a backup opens Sign in.
 To prefill the root email, set `DOPBASE_ROOT_EMAIL` or pass `--email`:
 
 ```bash
-dopbase server setup --web --email ops+cloud@dopbase.com
+vault server setup --web --email ops+cloud@dopbase.com
 ```
 
 The printed link includes an encoded email, for example
@@ -144,7 +144,7 @@ or `DOPBASE_WEB_UI=false`. The UI remains available after setup until you stop
 this process. The override is not saved.
 
 The server continues running after setup. Press Ctrl+C to stop it; later, use
-`dopbase server start`. Normal startup follows the configured web UI setting.
+`vault server start`. Normal startup follows the configured web UI setting.
 `--no-web-ui` applies only to `server start`.
 
 Web setup accepts the same listener options as `server start`, including
@@ -154,7 +154,7 @@ Web setup accepts the same listener options as `server start`, including
 First-run CLI restore still works against this listener. In another terminal:
 
 ```bash
-dopbase restore ./backup.dop --key /path/to/source/master.key --setup-token '<SETUP_TOKEN>' --yes
+vault restore ./backup.dop --key /path/to/source/master.key --setup-token '<SETUP_TOKEN>' --yes
 ```
 
 Use the address printed by web setup. If it differs from the client default,
@@ -167,8 +167,8 @@ selects the local instance; `--config` selects its server configuration and
 `--master-key-file` selects its encryption key.
 
 ```bash
-dopbase --data-dir /srv/dopbase server setup --config /etc/dopbase/server.toml
-dopbase --data-dir /srv/dopbase server start --config /etc/dopbase/server.toml
+vault --data-dir /srv/dopbase server setup --config /etc/dopbase/server.toml
+vault --data-dir /srv/dopbase server start --config /etc/dopbase/server.toml
 ```
 
 Setup rejects `--server` because it operates on local storage. It preserves

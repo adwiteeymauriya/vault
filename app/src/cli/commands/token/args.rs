@@ -119,47 +119,47 @@ pub enum PersonalTokenCommand {
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase token create payment-service/production --name deploy
-  dopbase token create payment-service/production --name deploy --expires-in 12h
-  dopbase token list payment-service/production
-  dopbase token revoke tok_01ABCDEF
-  dopbase token personal create --name laptop-agent --env payment-service/development
+  vault token create payment-service/production --name deploy
+  vault token create payment-service/production --name deploy --expires-in 12h
+  vault token list payment-service/production
+  vault token revoke tok_01ABCDEF
+  vault token personal create --name laptop-agent --env payment-service/development
 ";
 const PERSONAL_HELP: &str = "\
 Examples:
-  dopbase token personal create --name laptop-agent --level metadata
-  dopbase token personal list
-  dopbase token personal revoke ptk_01ABCDEF
+  vault token personal create --name laptop-agent --level metadata
+  vault token personal list
+  vault token personal revoke ptk_01ABCDEF
 ";
 const PERSONAL_LIST_HELP: &str = "\
 Examples:
-  dopbase token personal list
-  dopbase token personal list --json
+  vault token personal list
+  vault token personal list --json
 ";
 const PERSONAL_REVOKE_HELP: &str = "\
 Examples:
-  dopbase token personal revoke ptk_01ABCDEF
+  vault token personal revoke ptk_01ABCDEF
 ";
 const PERSONAL_CREATE_HELP: &str = "\
 Examples:
-  dopbase token personal create --name laptop-agent --level metadata
-  dopbase token personal create --level read
-  dopbase token personal create --name ci --level write --project payment-service --expires-in 30d
-  dopbase token personal create --name reader --env payment-service/production --expires-in 12h
-  dopbase token personal create --name siem --audit --expires-in 90d
+  vault token personal create --name laptop-agent --level metadata
+  vault token personal create --level read
+  vault token personal create --name ci --level write --project payment-service --expires-in 30d
+  vault token personal create --name reader --env payment-service/production --expires-in 12h
+  vault token personal create --name siem --audit --expires-in 90d
 ";
 const CREATE_HELP: &str = "\
 Examples:
-  dopbase token create payment-service/production --name deploy
-  dopbase token create payment-service/production
-  dopbase token create payment-service/production --name deploy --expires-in 45d
-  dopbase token create payment-service/production --name deploy --expires-in 365d
+  vault token create payment-service/production --name deploy
+  vault token create payment-service/production
+  vault token create payment-service/production --name deploy --expires-in 45d
+  vault token create payment-service/production --name deploy --expires-in 365d
 ";
 const LIST_HELP: &str = "\
 Examples:
-  dopbase token list payment-service/production
+  vault token list payment-service/production
 ";
 const REVOKE_HELP: &str = "\
 Examples:
-  dopbase token revoke tok_01ABCDEF
+  vault token revoke tok_01ABCDEF
 ";

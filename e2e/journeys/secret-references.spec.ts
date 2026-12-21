@@ -22,7 +22,7 @@ test(
       app.cli(["run", env.ref, "--", ...printVar(key)]).stdout();
 
     await step(
-      "The engineer stores DB_USER and DB_PASS with `dopbase secret set`",
+      "The engineer stores DB_USER and DB_PASS with `vault secret set`",
       async () => {
         for (const [key, value] of [
           ["DB_USER", user],
@@ -64,7 +64,7 @@ test(
       });
     }
 
-    await step("`dopbase run` gets both URLs filled in", async () => {
+    await step("`vault run` gets both URLs filled in", async () => {
       expect(await run("DB_URL")).toBe(
         `pgsql://${user}:${first}@db.internal:5432/billing`,
       );
@@ -98,7 +98,7 @@ test(
       return tokenEnv(app, created.plaintextToken, await tempDir(app, "ci"));
     });
 
-    await step("The runner's `dopbase run` sees the same URL", async () => {
+    await step("The runner's `vault run` sees the same URL", async () => {
       const out = await app
         .cliRaw(["run", "--", ...printVar("DB_URL")], { env: ci })
         .stdout();
@@ -106,7 +106,7 @@ test(
     });
 
     await step(
-      "`dopbase export --raw` keeps the references for a backup",
+      "`vault export --raw` keeps the references for a backup",
       async () => {
         const raw = await app
           .cliRaw(["export", env.ref, "--stdout", "--raw"], { env: ci })

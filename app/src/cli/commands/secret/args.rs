@@ -20,7 +20,7 @@ pub enum SecretCommand {
   /// Find key names in a folder and its accessible descendants.
   #[command(
     allow_missing_positional = true,
-    after_help = "Examples:\n  dopbase secret search billing/dev api\n  dopbase secret search billing/dev/services api,token"
+    after_help = "Examples:\n  vault secret search billing/dev api\n  vault secret search billing/dev/services api,token"
   )]
   Search {
     #[arg(value_name = "ENVIRONMENT_REF", help = SECRET_TARGET_HELP)]
@@ -101,7 +101,7 @@ pub enum SecretCommand {
   /// versions and asks for confirmation unless --yes is passed.
   #[command(
     after_help = ROLLBACK_HELP,
-    override_usage = "dopbase secret rollback [OPTIONS] [ENVIRONMENT_REF] <KEY> [VERSION]"
+    override_usage = "vault secret rollback [OPTIONS] [ENVIRONMENT_REF] <KEY> [VERSION]"
   )]
   Rollback {
     #[command(flatten)]
@@ -261,38 +261,38 @@ impl Args for RollbackTarget {
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase secret list payment-service/production
-  dopbase secret search payment-service/production api,token
-  dopbase secret set payment-service/production API_KEY
-  dopbase secret set payment-service/production TLS_CERT --file ./server.pem
-  dopbase secret get payment-service/production API_KEY
-  dopbase secret get payment-service/production API_KEY --reveal
-  dopbase secret get payment-service/production TLS_CERT --reveal --output ./server.pem
-  dopbase secret delete payment-service/production API_KEY
-  dopbase secret history payment-service/production API_KEY
-  dopbase secret rollback payment-service/production API_KEY
+  vault secret list payment-service/production
+  vault secret search payment-service/production api,token
+  vault secret set payment-service/production API_KEY
+  vault secret set payment-service/production TLS_CERT --file ./server.pem
+  vault secret get payment-service/production API_KEY
+  vault secret get payment-service/production API_KEY --reveal
+  vault secret get payment-service/production TLS_CERT --reveal --output ./server.pem
+  vault secret delete payment-service/production API_KEY
+  vault secret history payment-service/production API_KEY
+  vault secret rollback payment-service/production API_KEY
 
 Use PROJECT_REF/ENVIRONMENT_NAME for readable references. PROJECT_REF can be a
 project ID or name. Immutable environment IDs such as env_482731 also work.
 ";
 const LIST_HELP: &str = "\
 Examples:
-  dopbase secret list payment-service/production
-  dopbase secret list payment-service/production --recursive
-  dopbase secret list env_482731
+  vault secret list payment-service/production
+  vault secret list payment-service/production --recursive
+  vault secret list env_482731
 
-Run `dopbase env list` to find an environment.
+Run `vault env list` to find an environment.
 ";
 const SET_HELP: &str = "\
 Examples:
-  dopbase secret set payment-service/production API_KEY
-  dopbase secret set payment-service/production API_KEY --stdin
-  printf '%s' \"$API_KEY\" | dopbase secret set payment-service/production API_KEY --stdin
-  dopbase secret set payment-service/production TLS_CERT --file ./server.pem
-  dopbase secret set payment-service/production ANDROID_KEYSTORE --file ./release.jks
-  dopbase secret set payment-service/production SESSION_SECRET --generate
-  dopbase secret set payment-service/production WEBHOOK_SECRET --generate=hex
-  dopbase secret set payment-service/production PAYLOAD_KEY --generate=base64:32
+  vault secret set payment-service/production API_KEY
+  vault secret set payment-service/production API_KEY --stdin
+  printf '%s' \"$API_KEY\" | vault secret set payment-service/production API_KEY --stdin
+  vault secret set payment-service/production TLS_CERT --file ./server.pem
+  vault secret set payment-service/production ANDROID_KEYSTORE --file ./release.jks
+  vault secret set payment-service/production SESSION_SECRET --generate
+  vault secret set payment-service/production WEBHOOK_SECRET --generate=hex
+  vault secret set payment-service/production PAYLOAD_KEY --generate=base64:32
 
 Without --stdin, --file or --generate,
 Vault uses a masked prompt and displays * for each character.
@@ -317,11 +317,11 @@ is read exactly as supplied.
 pub(crate) const HISTORY_LIMIT: u32 = 50;
 const GET_HELP: &str = "\
 Examples:
-  dopbase secret get payment-service/production API_KEY
-  dopbase secret get payment-service/production API_KEY --reveal
-  dopbase secret get payment-service/production API_KEY --version 3 --reveal
-  dopbase secret get payment-service/production TLS_CERT --reveal --output ./server.pem
-  dopbase secret get payment-service/production ANDROID_KEYSTORE --reveal --output ./release.jks --force
+  vault secret get payment-service/production API_KEY
+  vault secret get payment-service/production API_KEY --reveal
+  vault secret get payment-service/production API_KEY --version 3 --reveal
+  vault secret get payment-service/production TLS_CERT --reveal --output ./server.pem
+  vault secret get payment-service/production ANDROID_KEYSTORE --reveal --output ./release.jks --force
 
 With --output, Vault writes the value to a file only you can read. A file
 secret comes back as the original file, and a binary file is decoded first.
@@ -329,9 +329,9 @@ An existing file is kept unless you pass --force.
 ";
 const HISTORY_HELP: &str = "\
 Examples:
-  dopbase secret history payment-service/production API_KEY
-  dopbase secret history payment-service/production API_KEY --limit 10
-  dopbase secret history payment-service/production API_KEY --before 41
+  vault secret history payment-service/production API_KEY
+  vault secret history payment-service/production API_KEY --limit 10
+  vault secret history payment-service/production API_KEY --before 41
 
 STATUS is `current` for the value in use, `available` for versions you can
 roll back to, and `expired` once retention has removed the value. When more
@@ -340,18 +340,18 @@ With --json, the API page is printed unchanged.
 ";
 const ROLLBACK_HELP: &str = "\
 Examples:
-  dopbase secret rollback payment-service/production API_KEY
-  dopbase secret rollback payment-service/production API_KEY 3
-  dopbase secret rollback payment-service/production API_KEY 3 --yes
+  vault secret rollback payment-service/production API_KEY
+  vault secret rollback payment-service/production API_KEY 3
+  vault secret rollback payment-service/production API_KEY 3 --yes
 
 The value of the chosen version is saved as a new version. History is never
-changed, so a rollback can itself be rolled back. Running `dopbase run`
+changed, so a rollback can itself be rolled back. Running `vault run`
 processes keep the old value until they restart.
 ";
 const DELETE_HELP: &str = "\
 Examples:
-  dopbase secret delete payment-service/production API_KEY
-  dopbase secret delete payment-service/production API_KEY --yes
+  vault secret delete payment-service/production API_KEY
+  vault secret delete payment-service/production API_KEY --yes
 ";
 
 /// `FORMAT` or `FORMAT:BYTES` for --generate. A format without a size gets

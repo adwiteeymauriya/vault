@@ -216,7 +216,7 @@ async fn factory_reset_offline(
   json_output: bool,
 ) -> Result<()> {
   if json_output {
-    bail!("--json cannot be used with `dopbase admin factory-reset`");
+    bail!("--json cannot be used with `vault admin factory-reset`");
   }
   if !io::stdin().is_terminal() {
     bail!("factory reset requires an interactive terminal");
@@ -261,7 +261,7 @@ async fn factory_reset_offline(
   } else {
     eprintln!("A ZIP backup will be saved next to the data directory before it is removed.");
   }
-  eprintln!("Run `dopbase server setup` before starting the fresh instance.");
+  eprintln!("Run `vault server setup` before starting the fresh instance.");
   if no_backup {
     eprintln!("Keep an external backup of anything you need before continuing.");
   }
@@ -292,7 +292,7 @@ async fn factory_reset_offline(
     output::print_fields(&[("Backup:", "skipped (--no-backup)".into())]);
   }
   output::print_text(
-    "Run `dopbase server setup`, then `dopbase server start`, using the same instance options.",
+    "Run `vault server setup`, then `vault server start`, using the same instance options.",
   );
   Ok(())
 }

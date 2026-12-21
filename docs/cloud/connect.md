@@ -8,8 +8,8 @@ description: "How the Dopbase client will connect to Dopbase Cloud, mirroring th
 The Cloud connection flow is planned to mirror self-hosting.
 
 ```bash
-dopbase connect <dopbase-cloud-url>
-dopbase login
+vault connect <dopbase-cloud-url>
+vault login
 ```
 
 The first command validates Cloud and stores its URL in the machine-global
@@ -28,15 +28,15 @@ Migration tools are planned for a later release. They will need to preserve reso
 
 ## Switching back
 
-You can select a self-hosted endpoint again with `dopbase connect`. The client should make the active endpoint visible so users can verify the destination before importing, exporting, or updating secrets.
+You can select a self-hosted endpoint again with `vault connect`. The client should make the active endpoint visible so users can verify the destination before importing, exporting, or updating secrets.
 
-Use `dopbase connect local` to return to this machine's own instance,
+Use `vault connect local` to return to this machine's own instance,
 `http://localhost:8840` by default. The local server doesn't need to be running
 yet. Connecting keeps your login for the server you leave and clears the
-saved default project and environment. Run `dopbase login` if you have no
+saved default project and environment. Run `vault login` if you have no
 login for the new destination yet.
 
 The selected Cloud URL is stored in the user's machine-global config. The login
 token is stored in an encrypted file under `logins/`, one per server, not in
-the TOML file or an application repository. `dopbase status` displays the effective endpoint
+the TOML file or an application repository. `vault status` displays the effective endpoint
 and authentication status without revealing the token.

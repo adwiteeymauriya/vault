@@ -24,9 +24,7 @@ const { host, ssoName } = useLoginHelpController();
       <p class="text-[13px] text-ink-muted">
         Root, on the server, with Vault stopped
       </p>
-      <DbCode class="mt-2"
-        >dopbase admin reset-password root@dopbase.com</DbCode
-      >
+      <DbCode class="mt-2">vault admin reset-password root@dopbase.com</DbCode>
       <p class="mt-2 text-[13px] text-ink-muted">
         It checks the master key on the server. The key never goes through the
         browser.

@@ -33,7 +33,7 @@ import {
 } from "../harness/server.ts";
 
 /**
- * The value `dopbase run <ref>` injects for `key`, read back by a child
+ * The value `vault run <ref>` injects for `key`, read back by a child
  * shell, as root.
  */
 export async function injected(
@@ -68,7 +68,7 @@ export async function freshClientEnv(
 }
 
 /**
- * Runs `dopbase login --browser` with `env` and approves (or denies) the
+ * Runs `vault login --browser` with `env` and approves (or denies) the
  * code it prints through `account`'s browser session, the way a person
  * would in the Admin UI.
  */
@@ -108,7 +108,7 @@ export async function script(
   return path;
 }
 
-/** A `dopbase server start` that `Instance.serverStart` ran and left running. */
+/** A `vault server start` that `Instance.serverStart` ran and left running. */
 export type ServerStart = {
   /** What it has printed to stdout so far. */
   stdout: () => string;
@@ -160,7 +160,7 @@ export class Instance {
     ];
   }
 
-  /** `dopbase --data-dir <dir> <args>` with this instance's HOME. */
+  /** `vault --data-dir <dir> <args>` with this instance's HOME. */
   cli(args: string[], env: Record<string, string> = {}) {
     return this.app.cliRaw(["--data-dir", this.dataDir, ...args], {
       env: { ...this.env, ...env },
@@ -201,7 +201,7 @@ export class Instance {
   }
 
   /**
-   * Runs `dopbase server start <args>` as the command under test and waits
+   * Runs `vault server start <args>` as the command under test and waits
    * for it to answer health. Unlike `startForeground` it goes through the
    * CLI helper with exactly these arguments, so the run counts toward
    * coverage, stdout and stderr stay apart, and no listener option is added:
@@ -239,7 +239,7 @@ export class Instance {
         waitForHealth(this.url),
         Promise.resolve(run).then((result): never => {
           throw new Error(
-            `dopbase server start exited ${result.code} before it answered health:\n${result.stderr}`,
+            `vault server start exited ${result.code} before it answered health:\n${result.stderr}`,
           );
         }),
       ]);

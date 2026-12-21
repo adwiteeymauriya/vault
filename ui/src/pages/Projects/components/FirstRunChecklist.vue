@@ -36,11 +36,11 @@ const environmentsSentence = computed(() => {
 });
 
 const importCommand = computed(() => [
-  `dopbase import ${props.projectName}/${props.environmentName} .env`,
+  `vault import ${props.projectName}/${props.environmentName} .env`,
 ]);
 const runCommands = computed(() => [
-  "dopbase login",
-  `dopbase run ${props.projectName}/${props.environmentName} -- npm run dev`,
+  "vault login",
+  `vault run ${props.projectName}/${props.environmentName} -- npm run dev`,
 ]);
 </script>
 

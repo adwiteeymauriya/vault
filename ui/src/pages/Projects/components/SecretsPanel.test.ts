@@ -465,7 +465,7 @@ describe("SecretsPanel empty environment", () => {
 
     expect(
       document.querySelector('[data-testid="first-run"]')?.textContent,
-    ).toContain("dopbase import payments/production .env");
+    ).toContain("vault import payments/production .env");
   });
 
   it("waits for the project's environments before picking a start", async () => {

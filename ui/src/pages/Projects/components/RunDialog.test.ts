@@ -92,7 +92,7 @@ describe("RunDialog", () => {
   it("shows the CLI command first", async () => {
     mountDialog(false);
     await nextTick();
-    expect(command()).toContain("dopbase run payments/prod");
+    expect(command()).toContain("vault run payments/prod");
   });
 
   it("shows the Docker command once Docker is picked", async () => {
@@ -107,12 +107,12 @@ describe("RunDialog", () => {
     mountDialog(false);
     await nextTick();
     expect(document.body.textContent).toContain(
-      "dopbase env default payments/prod",
+      "vault env default payments/prod",
     );
 
     button("Docker")!.click();
     await nextTick();
-    expect(document.body.textContent).not.toContain("dopbase env default");
+    expect(document.body.textContent).not.toContain("vault env default");
   });
 
   it("closes from Done", async () => {

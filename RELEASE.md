@@ -19,4 +19,4 @@ After a versioned release, run the checked-in installer from this checkout on ma
 bash scripts/release/install.sh adwiteeymauriya/vault
 ```
 
-The installer checks the SHA-256 manifest and installs `dopbase` under `~/.local/bin`. For a manual preview, supply the extracted verified-release directory instead. No Cargo installation is needed for prebuilt binaries.
+The installer checks the SHA-256 manifest and installs `vault` and its compatibility command `dopbase` under `~/.local/bin`. If you extract the archive manually, it retains the `dopbase` filename for compatibility. For a manual preview, supply the extracted verified-release directory instead. No Cargo installation is needed for prebuilt binaries.

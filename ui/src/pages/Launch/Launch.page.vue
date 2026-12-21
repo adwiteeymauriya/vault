@@ -3,7 +3,7 @@ import { useLaunchController } from "./Launch.controller";
 import { FocusLayout } from "~/layouts";
 import { DbAlert, DbButton, DbSpinner } from "~/components/ui";
 
-/** Launch — signs in with a passcode from `dopbase admin passcode`. */
+/** Launch — signs in with a passcode from `vault admin passcode`. */
 const { error, canRetry, retry } = useLaunchController();
 </script>
 

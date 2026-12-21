@@ -18,7 +18,7 @@ test(
   {
     tag: "@agents",
     annotation: about(
-      "A person makes an AI agent in the Admin UI and gives it read on one environment; the agent's token reads that environment with `dopbase run`, can't write or reach more than its owner even when root grants it more, and loses access the moment its owner does.",
+      "A person makes an AI agent in the Admin UI and gives it read on one environment; the agent's token reads that environment with `vault run`, can't write or reach more than its owner even when root grants it more, and loses access the moment its owner does.",
     ),
   },
   async ({ newContext, page }) => {
@@ -113,7 +113,7 @@ test(
       app.cliRaw(args, { env: tokenEnv(app, token, agentBox), stdin });
 
     await step(
-      "The agent runs `dopbase run` on dev and gets API_KEY",
+      "The agent runs `vault run` on dev and gets API_KEY",
       async () => {
         const out = await asAgent([
           "run",
@@ -126,7 +126,7 @@ test(
     );
 
     await step(
-      "`dopbase access` with the agent's token shows read on dev only",
+      "`vault access` with the agent's token shows read on dev only",
       async () => {
         const out = await asAgent(["access"]).stdout();
         expect(out).toMatch(new RegExp(`^${dev.ref}\\s+read\\b`, "m"));
@@ -175,7 +175,7 @@ test(
     );
 
     await step(
-      "`dopbase access` with the agent's token shows both held back to the owner's level",
+      "`vault access` with the agent's token shows both held back to the owner's level",
       async () => {
         const out = await asAgent(["access"]).stdout();
         expect(out).toMatch(
@@ -263,7 +263,7 @@ test(
     });
 
     await step(
-      "`dopbase access` with the agent's token shows no access left on dev",
+      "`vault access` with the agent's token shows no access left on dev",
       async () => {
         const out = await asAgent(["access"]).stdout();
         expect(out).toMatch(

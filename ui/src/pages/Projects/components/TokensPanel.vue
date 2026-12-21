@@ -169,7 +169,7 @@ const createdUsage = computed(() =>
   created.value
     ? [
         `export DOPBASE_TOKEN=${created.value.plaintextToken}`,
-        `dopbase run ${created.value.token.environmentId} -- ./start.sh`,
+        `vault run ${created.value.token.environmentId} -- ./start.sh`,
       ].join("\n")
     : "",
 );

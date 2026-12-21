@@ -1466,7 +1466,7 @@ pub async fn runtime(
     } => {
       // The same values reveal and export hand out, so a browser session
       // needs the same recent sign-in. A CLI session passes, which keeps
-      // `dopbase run` working.
+      // `vault run` working.
       require_recent_browser_auth(state, identity)?;
       (
         identity.audit_actor_type(),

@@ -19,6 +19,6 @@ pub struct RestoreArgs {
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase restore ./backup.dop
-  dopbase restore ./backup.dop --setup-token dbs_... --yes
+  vault restore ./backup.dop
+  vault restore ./backup.dop --setup-token dbs_... --yes
 ";

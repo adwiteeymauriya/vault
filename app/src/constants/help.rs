@@ -1,18 +1,18 @@
 pub(crate) const AFTER_HELP: &str = "\
 Quickstart:
-  dopbase server setup                     # initialize the local instance once
-  dopbase server start                     # start on http://localhost:8840, Ctrl+C stops it
-  dopbase login                            # authenticate with the active server
-  dopbase init myapp/dev --from .env       # create a project + environment from a secrets file
-  dopbase secret set myapp/dev API_KEY     # prompts for the value, the web UI works too
-  dopbase run myapp/dev -- node server.js  # run with secrets injected as env vars
+  vault server setup                     # initialize the local instance once
+  vault server start                     # start on http://localhost:8840, Ctrl+C stops it
+  vault login                            # authenticate with the active server
+  vault init myapp/dev --from .env       # create a project + environment from a secrets file
+  vault secret set myapp/dev API_KEY     # prompts for the value, the web UI works too
+  vault run myapp/dev -- node server.js  # run with secrets injected as env vars
 
 Common server options:
   --host <HOST>    Bind host (default: 127.0.0.1)
   --port <PORT>    Listen port (default: 8840)
   --no-web-ui      Disable the web UI for server start
 
-Run 'dopbase help <command>' for details on any command.
+Run 'vault help <command>' for details on any command.
 ";
 
 /// A macro, not a const, so `concat!` can extend it for `run`.

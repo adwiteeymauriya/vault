@@ -34,7 +34,7 @@ test(
         stdin: app.value(),
       })
       .ok();
-    const page = await step("dopbase --json audit list --limit 3", async () =>
+    const page = await step("vault --json audit list --limit 3", async () =>
       app.cli(["--json", "audit", "list", "--limit", "3"]).json(),
     );
     await step(
@@ -48,7 +48,7 @@ test(
       },
     );
     const next = await step(
-      "dopbase --json audit list --limit 3 --cursor <next>",
+      "vault --json audit list --limit 3 --cursor <next>",
       async () =>
         app
           .cli([
@@ -65,7 +65,7 @@ test(
     await step("The next page continues below the first", async () => {
       expect(next.items[0].seq).toBeLessThan(page.items[2].seq);
     });
-    const table = await step("dopbase audit list --limit 2", async () =>
+    const table = await step("vault audit list --limit 2", async () =>
       app.cli(["audit", "list", "--limit", "2"]).ok(),
     );
     await step(
@@ -74,12 +74,12 @@ test(
         expect(table.stdout).toMatch(/2 event\(s\)/);
         expect(table.stdout).toContain("secret.updated");
         expect(table.stderr).toContain(
-          "More events match. Next page: dopbase audit list --limit 2 --cursor ",
+          "More events match. Next page: vault audit list --limit 2 --cursor ",
         );
       },
     );
     const filtered = await step(
-      `dopbase --json audit list --environment ${env.ref} --action secret.created`,
+      `vault --json audit list --environment ${env.ref} --action secret.created`,
       async () =>
         app
           .cli([
@@ -113,7 +113,7 @@ test(
   },
   async () => {
     await app.make.environment();
-    const report = await step("dopbase --json audit verify", async () =>
+    const report = await step("vault --json audit verify", async () =>
       app.cli(["--json", "audit", "verify"]).json(),
     );
     await step("The chain is ok and nothing is broken", async () => {
@@ -122,7 +122,7 @@ test(
       expect(report.records).toBeGreaterThan(0);
       expect(report.headHash).toMatch(/^[0-9a-f]{64}$/);
     });
-    const human = await step("dopbase audit verify", async () =>
+    const human = await step("vault audit verify", async () =>
       app.cli(["audit", "verify"]).stdout(),
     );
     await step("It reads Chain: intact", async () => {
@@ -130,7 +130,7 @@ test(
       expect(human).toMatch(/Records verified:\s+\d+/);
     });
     const anchored = await step(
-      `dopbase --json audit verify --anchor ${report.headSeq}:<head hash>`,
+      `vault --json audit verify --anchor ${report.headSeq}:<head hash>`,
       async () =>
         app
           .cli([
@@ -165,7 +165,7 @@ test(
       })
       .ok();
     const out = await step(
-      `dopbase audit export --environment ${env.ref}`,
+      `vault audit export --environment ${env.ref}`,
       async () =>
         app.cli(["audit", "export", "--environment", env.ref]).stdout(),
     );
@@ -184,7 +184,7 @@ test(
     );
     const path = join(await tempDir(app, "audit"), "audit.jsonl");
     const written = await step(
-      "dopbase --json audit export --output audit.jsonl",
+      "vault --json audit export --output audit.jsonl",
       async () =>
         app.cli(["--json", "audit", "export", "--output", path]).json(),
     );
@@ -199,14 +199,14 @@ test(
       },
     );
     const exists = await step(
-      "dopbase audit export --output audit.jsonl again",
+      "vault audit export --output audit.jsonl again",
       async () => app.cli(["audit", "export", "--output", path]).fails(1),
     );
     await step("It won't overwrite without --force", async () => {
       expect(exists.stderr).toMatch(/exists|--force/);
     });
     const forced = await step(
-      "dopbase audit export --output audit.jsonl --force --limit 2",
+      "vault audit export --output audit.jsonl --force --limit 2",
       async () =>
         app
           .cli(["audit", "export", "--output", path, "--force", "--limit", "2"])
@@ -229,20 +229,20 @@ test(
   async () => {
     const member = await app.make.user({ role: "Member" });
     const rootProject = await app.make.project();
-    const verify = await step("dopbase audit verify as a member", async () =>
+    const verify = await step("vault audit verify as a member", async () =>
       app.cli(["audit", "verify"], { as: member }).fails(1),
     );
     await step("It is refused", async () => {
       expect(verify.stderr).toMatch(/^Error: \w+: /);
     });
-    const page = await step("dopbase --json audit list as a member", async () =>
+    const page = await step("vault --json audit list as a member", async () =>
       app.cli(["--json", "audit", "list"], { as: member }).json(),
     );
     await step("The page holds only the member's own events", async () => {
       expect(page.items.length).toBeGreaterThan(0);
       for (const event of page.items) expect(event.actorId).toBe(member.id);
     });
-    const exported = await step("dopbase audit export as a member", async () =>
+    const exported = await step("vault audit export as a member", async () =>
       app.cli(["audit", "export"], { as: member }).stdout(),
     );
     await step(
@@ -293,7 +293,7 @@ test(
           );
         },
       );
-      const broken = await step("dopbase --json audit verify", async () =>
+      const broken = await step("vault --json audit verify", async () =>
         app.cli(["--json", "audit", "verify"]).fails(2),
       );
       await step(`It exits 2 and names sequence ${target}`, async () => {
@@ -303,7 +303,7 @@ test(
         expect(report.broken.reason).toContain("hash");
         expect(report.records).toBe(target - 1);
       });
-      const human = await step("dopbase audit verify", async () =>
+      const human = await step("vault audit verify", async () =>
         app.cli(["audit", "verify"]).fails(2),
       );
       await step(`It reads Chain: BROKEN at sequence ${target}`, async () => {
@@ -354,7 +354,7 @@ test(
       .ok();
 
     const byEmail = await step(
-      `dopbase --json audit list --actor ${member.email}`,
+      `vault --json audit list --actor ${member.email}`,
       async () =>
         app.cli(["--json", "audit", "list", "--actor", member.email]).json(),
     );
@@ -366,7 +366,7 @@ test(
       );
     });
     const byId = await step(
-      `dopbase --json audit list --actor ${member.id}`,
+      `vault --json audit list --actor ${member.id}`,
       async () =>
         app.cli(["--json", "audit", "list", "--actor", member.id]).json(),
     );
@@ -377,7 +377,7 @@ test(
     });
 
     const exported = await step(
-      `dopbase audit export --actor ${ROOT_EMAIL} --environment ${env.ref}`,
+      `vault audit export --actor ${ROOT_EMAIL} --environment ${env.ref}`,
       async () =>
         app
           .cli([
@@ -401,7 +401,7 @@ test(
     });
 
     const nobody = await step(
-      "dopbase --json audit list --actor nobody@dopbase.com",
+      "vault --json audit list --actor nobody@dopbase.com",
       async () =>
         app
           .cli(["--json", "audit", "list", "--actor", "nobody@dopbase.com"])

@@ -111,4 +111,4 @@ A revocable credential that allows a machine identity to perform permitted opera
 ## Runner token
 
 A service token scoped to retrieving and exporting secrets from one environment.
-It supports `dopbase run` and `dopbase export`, but cannot modify secrets.
+It supports `vault run` and `vault export`, but cannot modify secrets.

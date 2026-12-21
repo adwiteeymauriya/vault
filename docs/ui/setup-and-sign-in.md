@@ -8,7 +8,7 @@ description: "Set up a fresh Vault instance in the browser, create the protected
 Start the server:
 
 ```bash
-dopbase server start
+vault server start
 ```
 
 Fresh storage enters protected browser setup automatically. An initialized
@@ -18,7 +18,7 @@ For startup without browser setup, supply `DOPBASE_ROOT_EMAIL`. Vault creates
 root on fresh storage, prints a generated password once, and continues serving.
 Sign in with those credentials. Existing instances ignore the bootstrap email.
 
-Guided terminal setup remains available with `dopbase server setup`, followed
+Guided terminal setup remains available with `vault server setup`, followed
 by startup. It creates no login session. See [server setup](/cli/setup) for
 disabled web UI settings and interrupted-reset recovery.
 
@@ -27,7 +27,7 @@ disabled web UI settings and interrupted-reset recovery.
 To use the existing browser setup or restore a backup:
 
 ```bash
-dopbase server setup --web
+vault server setup --web
 ```
 
 Explicit web setup and automatic fresh startup without a root email print the
@@ -73,7 +73,7 @@ You land on Projects. Root can download the master key again from
 [Status](./audit-instance) or [Backups](./backups) while the server runs.
 
 The server keeps running until you stop it with Ctrl+C. Later starts use
-`dopbase server start`.
+`vault server start`.
 
 ### Restore from a backup
 
@@ -108,7 +108,7 @@ you are signing in to, and its footer shows the Vault version.
   Use your password**.
 - **Forgot password?** and **Trouble signing in?** open a page that explains
   who can help: an admin resets your password from Users, and root uses
-  `dopbase admin reset-password` on the server. Vault doesn't send reset
+  `vault admin reset-password` on the server. Vault doesn't send reset
   emails.
 - If you followed a link to a specific page, signing in returns you there.
 
@@ -118,7 +118,7 @@ Someone with access to the server machine can sign any person in without a
 password. On the server, run:
 
 ```bash
-dopbase admin passcode root@dopbase.com
+vault admin passcode root@dopbase.com
 ```
 
 It prints a passcode such as `GJZG-FLMT` and a link to `/launch`. Open the
@@ -133,12 +133,12 @@ The passcode works once and expires after 60 seconds unless you pass
 - Opening `/launch` without a passcode goes to **Projects** when you are signed
   in, and to the sign-in page when you are not.
 
-See [`dopbase admin passcode`](../cli/commands.md#server-administration) for
+See [`vault admin passcode`](../cli/commands.md#server-administration) for
 which accounts it accepts.
 
 ## Approving a CLI sign-in
 
-`dopbase login --browser` opens a page that shows the code from the terminal,
+`vault login --browser` opens a page that shows the code from the terminal,
 character by character. Before you approve, it lists the machine name, the
 client (for example `dopbase 0.2.0 on macOS`), the address the request came
 from, when it was made, and a countdown to when it expires. Beside it, a
@@ -149,7 +149,7 @@ page also says which account will be signed in and for how long.
 - **Deny**, or **It doesn't match**, refuses it. Nothing is shared with the
   terminal.
 - When the countdown reaches zero, the request can't be approved; run
-  `dopbase login --browser` again for a new code.
+  `vault login --browser` again for a new code.
 
 ## Sessions
 

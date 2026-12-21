@@ -265,6 +265,11 @@ test("installer checks downloads and preserves the existing command on failure",
   const executablePath = join(destination, "dopbase");
   const first = run(root, "install.sh", [assets], overrides);
   assert.equal(first.status, 0, first.stderr);
+  const vault = spawnSync(join(destination, "vault"), ["--version"], {
+    encoding: "utf8",
+  });
+  assert.equal(vault.status, 0, vault.stderr);
+  assert.equal(vault.stdout.trim(), "v1.2.3");
   assert.equal(
     readFileSync(executablePath, "utf8"),
     readFileSync(join(root, "dopbase"), "utf8"),
@@ -302,4 +307,23 @@ esac
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Checksum mismatch/);
   assert.equal(readFileSync(executablePath, "utf8"), "preserved");
+});
+
+test("installer preserves another vault command in the destination", () => {
+  const root = fixture();
+  bundle(root);
+  const destination = join(root, "bin");
+  const vault = join(destination, "vault");
+  const oldCli = join(destination, "dopbase");
+  executable(vault, "#!/bin/sh\\necho another vault command\\n");
+  executable(oldCli, "#!/bin/sh\\necho previous CLI\\n");
+
+  const result = run(root, "install.sh", [join(root, "assets")], {
+    DOPBASE_BIN_DIR: destination,
+  });
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /existing command/);
+  assert.match(readFileSync(vault, "utf8"), /another vault command/);
+  assert.match(readFileSync(oldCli, "utf8"), /previous CLI/);
 });

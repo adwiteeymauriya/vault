@@ -1,11 +1,11 @@
 ---
 title: "Connect the CLI to a server"
-description: "Select the Vault server used by later client commands with dopbase connect, including the localhost default."
+description: "Select the Vault server used by later client commands with vault connect, including the localhost default."
 ---
 
-# `dopbase connect`
+# `vault connect`
 
-`dopbase connect` selects the server used by later client commands.
+`vault connect` selects the server used by later client commands.
 
 When no server has been selected, Vault uses the local default automatically:
 
@@ -17,8 +17,8 @@ You can therefore start a default local server and sign in without running
 `connect` first:
 
 ```bash
-dopbase server start # complete the printed setup link on fresh storage
-dopbase login
+vault server start # complete the printed setup link on fresh storage
+vault login
 ```
 
 ## Connect to another server
@@ -26,9 +26,9 @@ dopbase login
 Select a self-hosted or Cloud server:
 
 ```bash
-dopbase connect https://example.dopbase.dev
-dopbase connect http://dopbase.internal.example
-dopbase connect 192.168.1.20:8840
+vault connect https://example.dopbase.dev
+vault connect http://dopbase.internal.example
+vault connect 192.168.1.20:8840
 ```
 
 The command normalizes the URL and verifies that it is a compatible Vault
@@ -62,7 +62,7 @@ again.
 terminal `connect` stops before it changes anything:
 
 ```bash
-dopbase connect https://example.dopbase.dev --yes
+vault connect https://example.dopbase.dev --yes
 ```
 
 If the current server is a local one running from the same data
@@ -75,7 +75,7 @@ Connecting does not authenticate. If you have no login saved for the new
 server, sign in after switching:
 
 ```bash
-dopbase login
+vault login
 ```
 
 ## Return to the local server
@@ -83,8 +83,8 @@ dopbase login
 Use the `local` alias:
 
 ```bash
-dopbase connect local
-dopbase login
+vault connect local
+vault login
 ```
 
 `local` means this machine's own instance: the server configured in the same
@@ -101,9 +101,9 @@ it. A DNS or TLS failure still stops the switch, since it doesn't mean the
 server is stopped:
 
 ```bash
-dopbase connect local
-dopbase server start
-dopbase login
+vault connect local
+vault server start
+vault login
 ```
 
 The same applies when you pass your own instance's URL instead of `local`,
@@ -117,8 +117,8 @@ environment override would remain active instead of the newly selected server.
 ## Cloud uses the same command
 
 ```bash
-dopbase connect <dopbase-cloud-url>
-dopbase login
+vault connect <dopbase-cloud-url>
+vault login
 ```
 
 The Cloud URL has not been published. Dopbase Cloud is planned to use the same
@@ -134,7 +134,7 @@ A repository can pick its own server with a project file, and that wins over
 the one saved here while you work inside it. See
 [Project file](./configuration#project-file).
 
-Use `dopbase status` to inspect the effective server and authentication
+Use `vault status` to inspect the effective server and authentication
 status without displaying token contents. Read [client configuration](./configuration)
 for the file format, precedence rules, and multi-instance behavior.
 

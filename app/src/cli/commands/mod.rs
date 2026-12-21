@@ -56,14 +56,14 @@ pub async fn execute(cli: Cli) -> Result<i32> {
   match cli.command {
     Command::Server { command } => {
       if server_argument.is_some() {
-        bail!("--server cannot be used with local `dopbase server` commands");
+        bail!("--server cannot be used with local `vault server` commands");
       }
       server::execute(command, data_dir, json_output).await
     }
     Command::Connect { target, yes } => {
       if server_argument.is_some() {
         bail!(
-          "--server cannot be used with `dopbase connect`. Pass the destination as the positional server"
+          "--server cannot be used with `vault connect`. Pass the destination as the positional server"
         );
       }
       client::connect(&target, yes, data_dir.as_deref(), json_output).await?;
@@ -77,13 +77,13 @@ pub async fn execute(cli: Cli) -> Result<i32> {
       None => removed_notice(client::CLIENT_REMOVED, None, None, json_output),
       Some(ClientCommand::Connect { .. }) => removed_notice(
         client::CONNECT_REMOVED,
-        Some("dopbase connect"),
+        Some("vault connect"),
         None,
         json_output,
       ),
       Some(ClientCommand::Status) => removed_notice(
         client::STATUS_REMOVED,
-        Some("dopbase status"),
+        Some("vault status"),
         None,
         json_output,
       ),
@@ -102,7 +102,7 @@ pub async fn execute(cli: Cli) -> Result<i32> {
     }
     Command::Admin { command } => {
       if server_argument.is_some() {
-        bail!("--server cannot be used with local `dopbase admin` commands");
+        bail!("--server cannot be used with local `vault admin` commands");
       }
       admin::execute(command, data_dir, json_output).await
     }

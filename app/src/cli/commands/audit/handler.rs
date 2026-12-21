@@ -249,7 +249,7 @@ fn next_page_command(
   limit: u32,
   cursor: &str,
 ) -> String {
-  let mut command = String::from("dopbase audit list");
+  let mut command = String::from("vault audit list");
   let limit = limit.to_string();
   for (flag, value) in [
     ("--action", filters.action.as_deref()),

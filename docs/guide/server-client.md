@@ -34,9 +34,9 @@ flowchart LR
 
 ## The server
 
-Run `dopbase server start` to run the instance. Fresh storage enters protected
+Run `vault server start` to run the instance. Fresh storage enters protected
 web setup, or creates root with a generated password when `DOPBASE_ROOT_EMAIL`
-is supplied. Existing instances start normally. `dopbase init` creates an application
+is supplied. Existing instances start normally. `vault init` creates an application
 project and environment through the server. The server owns:
 
 - Encrypted secret records and their metadata
@@ -69,10 +69,10 @@ http://localhost:8840
 Authenticate directly when using that default:
 
 ```bash
-dopbase login
+vault login
 ```
 
-For another server, `dopbase connect` validates and saves the server in
+For another server, `vault connect` validates and saves the server in
 `~/.dopbase/dopbase.toml`, then `login` stores its token in an encrypted login
 file for that server. Client state does not become a second source of truth for
 project secrets.
@@ -82,12 +82,12 @@ target an environment explicitly with an immutable ID or a readable
 `project/environment` reference:
 
 ```bash
-dopbase run payment-service/development -- npm start
+vault run payment-service/development -- npm start
 ```
 
 Application servers can avoid saved client state by providing `DOPBASE_SERVER` and
 a runner token as `DOPBASE_TOKEN` in their deployment configuration. The runner
-token belongs to one environment, so `dopbase run -- npm start` needs no
+token belongs to one environment, so `vault run -- npm start` needs no
 reference.
 
 ## Self-hosted and Cloud
@@ -96,15 +96,15 @@ The same client and API model apply to both deployment types:
 
 ```bash
 # Another self-hosted instance
-dopbase connect https://dopbase.internal.example
+vault connect https://dopbase.internal.example
 
 # Dopbase Cloud
-dopbase connect <dopbase-cloud-url>
+vault connect <dopbase-cloud-url>
 ```
 
 Dopbase Cloud is planned as a managed server. It will not control or
 depend on an independent self-hosted installation. See [Dopbase Cloud](/cloud/)
-for its status, and [`dopbase connect`](/cli/connect) for how the
+for its status, and [`vault connect`](/cli/connect) for how the
 client validates and saves a server.
 
 ## Connection failures

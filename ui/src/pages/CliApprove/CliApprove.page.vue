@@ -28,7 +28,7 @@ import {
 import { formatDateTime, formatRelativeTime } from "~/utils/format";
 
 /**
- * CLI approval — where `dopbase login --browser` sends the person to
+ * CLI approval — where `vault login --browser` sends the person to
  * approve the code their terminal shows. It names the machine, client,
  * address and time the request came from, mirrors what the terminal should
  * show, and keeps the account it signs in on screen.
@@ -98,7 +98,7 @@ const approveLabel = computed(() =>
         </h1>
         <p class="mt-2 text-sm text-ink-muted">
           Enter the code
-          <span class="font-mono text-ink">dopbase login --browser</span>
+          <span class="font-mono text-ink">vault login --browser</span>
           printed in your terminal.
         </p>
       </div>
@@ -276,8 +276,8 @@ const approveLabel = computed(() =>
       </div>
       <p class="text-[13px] leading-relaxed text-ink-muted">
         Didn't run
-        <span class="font-mono text-ink">dopbase login</span>? Deny it, then
-        tell your admin.
+        <span class="font-mono text-ink">vault login</span>? Deny it, then tell
+        your admin.
       </p>
     </div>
 
@@ -297,7 +297,7 @@ const approveLabel = computed(() =>
         Codes last a few minutes. Run the command again to get a new one.
         Nothing was signed in.
       </p>
-      <DbCode>dopbase login --browser</DbCode>
+      <DbCode>vault login --browser</DbCode>
       <div class="grid grid-cols-2 gap-2">
         <DbButton data-testid="cli-close-tab" @click="closeTab"
           >Close tab</DbButton
@@ -417,7 +417,7 @@ const approveLabel = computed(() =>
             </span>
           </div>
           <div class="flex flex-col gap-2 px-4 py-4 leading-relaxed">
-            <p class="text-ink-strong">$ dopbase login --browser</p>
+            <p class="text-ink-strong">$ vault login --browser</p>
             <p class="text-ink">
               Opening {{ host }}/cli/approve in your browser.
             </p>

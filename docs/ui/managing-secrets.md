@@ -44,8 +44,8 @@ sees the setup timeline from **Projects** carried on: the project is done,
 adding secrets is the current step, and running the app waits until there's a
 secret. One box takes a `.env` file you drop or pick, opens the **Editor**
 view with **Paste .env** when the server has it on, or starts **Add secret**.
-Below it is the `dopbase import` command for this environment, and the last
-step shows `dopbase login` and `dopbase run`.
+Below it is the `vault import` command for this environment, and the last
+step shows `vault login` and `vault run`.
 
 When another environment in the project already has secrets, the page offers
 to start from it instead. **Copy from another environment** picks the one with
@@ -124,7 +124,7 @@ the secret while the dialog was open, Vault refuses the rollback, reloads
 the history, and asks you to check it and try again.
 
 Apps get the restored value the next time they fetch secrets. Processes
-already started with `dopbase run` keep the old value until they restart.
+already started with `vault run` keep the old value until they restart.
 
 ## Revealing a value
 

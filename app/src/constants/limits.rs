@@ -37,7 +37,7 @@ pub const SSO_FLOW_MINUTES: i64 = 10;
 pub const SSO_HANDOFF_SECONDS: i64 = 60;
 pub const MAX_PENDING_SSO_FLOWS: usize = 1_000;
 pub const MAX_PENDING_SSO_FLOWS_PER_CLIENT: usize = 20;
-/// Lifetime of a `dopbase admin passcode` launch passcode when `--ttl` is
+/// Lifetime of a `vault admin passcode` launch passcode when `--ttl` is
 /// not given, and the range `--ttl` accepts.
 pub const LAUNCH_PASSCODE_DEFAULT_SECONDS: i64 = 60;
 pub const LAUNCH_PASSCODE_MIN_SECONDS: i64 = 15;

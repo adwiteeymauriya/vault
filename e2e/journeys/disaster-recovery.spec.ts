@@ -26,7 +26,7 @@ test(
   {
     tag: "@backup",
     annotation: about(
-      "A backup and master key downloaded from the Backups page are enough to bring a factory-reset server back: after `dopbase restore`, root signs in with the old password, the secrets and runner token work again, and `dopbase audit verify` passes.",
+      "A backup and master key downloaded from the Backups page are enough to bring a factory-reset server back: after `vault restore`, root signs in with the old password, the secrets and runner token work again, and `vault audit verify` passes.",
     ),
   },
   async ({ page }) => {
@@ -128,35 +128,32 @@ test(
         expect(health).toBeNull();
       });
 
-      await step(
-        "Root wipes it with `dopbase admin factory-reset`",
-        async () => {
-          const reset = await pty(
-            ["--data-dir", server.dataDir, "admin", "factory-reset"],
-            {
-              env: { HOME: server.root },
-              steps: [
-                {
-                  wait: "Type please-wipe-out-system to continue:",
-                  send: "please-wipe-out-system\r",
-                },
-                {
-                  wait: "Root password for root@dopbase.com:",
-                  send: `${ROOT_PASSWORD}\r`,
-                },
-              ],
-            },
-          );
-          expect(reset.code, reset.output).toBe(0);
-          expect(reset.output).toContain("Factory reset complete.");
-          expect(existsSync(server.dataDir)).toBe(false);
-          expect(
-            (await readdir(server.root)).some((name) =>
-              /^data\.factory-reset-.*\.zip$/.test(name),
-            ),
-          ).toBe(true);
-        },
-      );
+      await step("Root wipes it with `vault admin factory-reset`", async () => {
+        const reset = await pty(
+          ["--data-dir", server.dataDir, "admin", "factory-reset"],
+          {
+            env: { HOME: server.root },
+            steps: [
+              {
+                wait: "Type please-wipe-out-system to continue:",
+                send: "please-wipe-out-system\r",
+              },
+              {
+                wait: "Root password for root@dopbase.com:",
+                send: `${ROOT_PASSWORD}\r`,
+              },
+            ],
+          },
+        );
+        expect(reset.code, reset.output).toBe(0);
+        expect(reset.output).toContain("Factory reset complete.");
+        expect(existsSync(server.dataDir)).toBe(false);
+        expect(
+          (await readdir(server.root)).some((name) =>
+            /^data\.factory-reset-.*\.zip$/.test(name),
+          ),
+        ).toBe(true);
+      });
 
       await step(
         "The wiped server starts empty and asks for setup",
@@ -171,7 +168,7 @@ test(
       );
 
       await step(
-        "Root restores the backup with `dopbase restore --key --setup-token`",
+        "Root restores the backup with `vault restore --key --setup-token`",
         async () => {
           await app
             .cliRaw(
@@ -213,7 +210,7 @@ test(
       });
 
       await step(
-        "The old runner token runs `dopbase run` and gets the old value",
+        "The old runner token runs `vault run` and gets the old value",
         async () => {
           const out = await app
             .cliRaw(["run", "--", ...printVar("API_KEY")], {
@@ -228,7 +225,7 @@ test(
       );
 
       await step(
-        "`dopbase audit verify` passes on the restored log",
+        "`vault audit verify` passes on the restored log",
         async () => {
           const env = await server.cliLogin(ROOT);
           const report = await app

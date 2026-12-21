@@ -84,7 +84,7 @@ server that is still using its original `master.key`:
 You are spinning up a new server, rebuilding after total hardware loss, or
 migrating to a new machine:
 
-When you run `dopbase server setup --web` for a fresh instance, it creates a
+When you run `vault server setup --web` for a fresh instance, it creates a
 new master key and an empty database, then starts the existing setup listener. If you attempt to restore your `.dop` backup using the
 new server's temporary master key, decryption fails because the cryptographic keys do not match.
 
@@ -105,7 +105,7 @@ To solve this smoothly and securely, Vault provides **Dual-Input Restoration wit
 ## Live server requirement
 
 > [!IMPORTANT]
-> Both `dopbase backup` and `dopbase restore` require an active, reachable server
+> Both `vault backup` and `vault restore` require an active, reachable server
 > (`server_status: connected (live)`).
 
 Before initiating a backup or restore, Vault connects to the server to verify health,
@@ -114,15 +114,15 @@ operational state. If the server is stopped or disconnected, the CLI halts and g
 to start the server:
 
 ```bash
-dopbase server start
+vault server start
 ```
 
 Run it in another terminal, or have Docker or systemd run it.
 
 ---
 
-For first-run restoration, use `dopbase server start` without a bootstrap email
-or explicit `dopbase server setup --web`, then use `dopbase restore --setup-token <SETUP_TOKEN>` from another
+For first-run restoration, use `vault server start` without a bootstrap email
+or explicit `vault server setup --web`, then use `vault restore --setup-token <SETUP_TOKEN>` from another
 terminal. No browser is needed for that restore command. The setup listener
 continues running after restoration until you stop it.
 
@@ -134,13 +134,13 @@ To create a system snapshot on your active server:
 
 ```bash
 # Timestamped backup saved on the server (~/.dopbase/backups/)
-dopbase backup
+vault backup
 ```
 
 To assign a custom name prefix and save a local copy to your current directory:
 
 ```bash
-dopbase backup pre-v2-deploy --output ./pre-v2-deploy.dop
+vault backup pre-v2-deploy --output ./pre-v2-deploy.dop
 ```
 
 A backup holds the whole database, up to 250 MB. Creating one of a larger
@@ -168,7 +168,7 @@ To restore on a new or different server, the master key will be required.
 When restoring on the same machine that created the backup:
 
 ```bash
-dopbase restore ./pre-v2-deploy.dop
+vault restore ./pre-v2-deploy.dop
 ```
 
 The CLI prompts for confirmation before overwriting data:
@@ -195,7 +195,7 @@ Pass `--yes` to skip the destructive confirmation prompt. Initialized restores
 still require an interactive administrator password confirmation:
 
 ```bash
-dopbase restore ./pre-v2-deploy.dop --yes
+vault restore ./pre-v2-deploy.dop --yes
 ```
 
 ### 3. Restoring on a new server (Cross-Server Migration)
@@ -205,10 +205,10 @@ master key using the `-k, --key` option:
 
 ```bash
 # Using the master.key file from the source server (and the target setup token on first run)
-dopbase restore ./pre-v2-deploy.dop --key /path/to/source/master.key --setup-token dbs_...
+vault restore ./pre-v2-deploy.dop --key /path/to/source/master.key --setup-token dbs_...
 
 # Or using the 64-character hex string
-dopbase restore ./pre-v2-deploy.dop --key 4a2f8b9c01234567... --setup-token dbs_...
+vault restore ./pre-v2-deploy.dop --key 4a2f8b9c01234567... --setup-token dbs_...
 ```
 
 Vault verifies and decrypts the backup against the provided key, automatically re-keys
@@ -233,12 +233,12 @@ manager or cold storage vault.
 
 ### Restoring on first-run setup
 
-On fresh storage, `dopbase server start` without `DOPBASE_ROOT_EMAIL` opens
+On fresh storage, `vault server start` without `DOPBASE_ROOT_EMAIL` opens
 the same protected setup flow. Explicit `server setup --web` remains useful
 when an email is set or the web UI is disabled. During restoration, avoid
 automatic root creation so the backup supplies the original accounts.
 
-For a fresh instance, run `dopbase server setup --web`, then open the printed
+For a fresh instance, run `vault server setup --web`, then open the printed
 setup link. Automatic `server start` without a bootstrap email uses the same
 flow on fresh storage.
 
@@ -265,6 +265,6 @@ From **Admin UI > Backups**, administrators can:
 1. **Back up your master key separately**:
    Never store your `master.key` in the same directory or archive as your `.dop` backup files. Store your master key in an encrypted password manager (1Password, Bitwarden) or hardware security module (HSM).
 2. **Automate off-site replication**:
-   Use `dopbase backup [name] --output /mnt/secure-backups/daily.dop` in an automated cron job or systemd timer, and replicate the `.dop` file to offsite S3 or cloud storage.
+   Use `vault backup [name] --output /mnt/secure-backups/daily.dop` in an automated cron job or systemd timer, and replicate the `.dop` file to offsite S3 or cloud storage.
 3. **Periodically practice recovery drills**:
-   Spin up a disposable container or local test instance and execute `dopbase restore <file.dop> --key <key>` to ensure your team is familiar with the disaster recovery procedure.
+   Spin up a disposable container or local test instance and execute `vault restore <file.dop> --key <key>` to ensure your team is familiar with the disaster recovery procedure.

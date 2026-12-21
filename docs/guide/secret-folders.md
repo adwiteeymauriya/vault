@@ -12,21 +12,21 @@ Every environment starts with `/`. Existing URLs, commands and clients use that 
 In Admin, open **Projects → environment → Secrets**. Select a full path in the Folder menu. Managers can create, rename, move or delete folders and set folder access. A move changes every descendant path and keeps the IDs, grants and ciphertext. Only empty folders can be deleted. Use a full destination path with an existing parent. The root is permanent. Paths are case sensitive, up to 1,024 UTF-8 bytes, with no empty segments, surrounding whitespace, backslashes, control characters or dot segments.
 
 ```sh
-dopbase env folders billing/dev --change '{"op":"create","path":"/services"}'
-dopbase env folders billing/dev --change '{"op":"create","path":"/services/web"}'
-dopbase env folders billing/dev
-dopbase env folders billing/dev --change '{"op":"move","path":"/services/web","to":"/services/api"}'
+vault env folders billing/dev --change '{"op":"create","path":"/services"}'
+vault env folders billing/dev --change '{"op":"create","path":"/services/web"}'
+vault env folders billing/dev
+vault env folders billing/dev --change '{"op":"move","path":"/services/web","to":"/services/api"}'
 ```
 
 Use `PROJECT/ENVIRONMENT/FOLDER/PATH` anywhere a secret command accepts an environment. The CLI resolves the exact path with your current credentials. A missing or inaccessible folder stops the command. Use `PROJECT/ENVIRONMENT` for root.
 
 ```sh
-dopbase secret list billing/dev/services/api
-dopbase secret get billing/dev/services/api API_KEY
-dopbase import billing/dev/services/api synthetic.json --dry-run
-dopbase export billing/dev/services/api --output scoped.env
-dopbase run billing/dev/services/api -- ./worker
-dopbase env folders billing/dev --change '{"op":"delete","path":"/services/api"}'
+vault secret list billing/dev/services/api
+vault secret get billing/dev/services/api API_KEY
+vault import billing/dev/services/api synthetic.json --dry-run
+vault export billing/dev/services/api --output scoped.env
+vault run billing/dev/services/api -- ./worker
+vault env folders billing/dev --change '{"op":"delete","path":"/services/api"}'
 ```
 
 Folder runs require a live server and bypass the offline cache. Environment cloning, project initialization and the general Run dialog are environment-level workflows. Use the shell command above for a folder. The existing 1,000-key and 2 MiB collection limits apply separately to each folder. Individual values remain limited to 64 KiB.
@@ -34,9 +34,9 @@ Folder runs require a live server and bypass the offline cache. Environment clon
 ## Find a key from the CLI
 
 ```sh
-dopbase secret search billing/dev api
-dopbase secret search billing/dev/services api,token
-dopbase --json secret list billing/dev --recursive
+vault secret search billing/dev api
+vault secret search billing/dev/services api,token
+vault --json secret list billing/dev --recursive
 ```
 
 Search includes the selected folder and accessible descendants. A key matches if it contains any comma-separated term, ignoring case and surrounding spaces. Use at least one nonempty term. For every key, the CLI prints the full path and key name. With `--json`, each match is a separate `{ "path": "billing/dev/services/api", "key": "API_KEY" }` entry, so duplicate names stay distinct. No matches produce an empty array.
@@ -60,8 +60,8 @@ Copy the URL to share the view. The recipient needs their own access. Only enter
 Human sessions with Manage or Project Manager on the environment manage all its folders. Other users and tokens start with their existing access to root and no access to new folders. Each grant applies to one folder ID. Parent grants do not flow down. A grant caps existing environment access and cannot bypass role, protection, token or endpoint checks.
 
 ```sh
-dopbase env folders billing/dev --change '{"op":"access","path":"/","subject":"runner:RUNNER_ID","level":"none"}'
-dopbase env folders billing/dev --change '{"op":"access","path":"/services/api","subject":"runner:RUNNER_ID","level":"read"}'
+vault env folders billing/dev --change '{"op":"access","path":"/","subject":"runner:RUNNER_ID","level":"none"}'
+vault env folders billing/dev --change '{"op":"access","path":"/services/api","subject":"runner:RUNNER_ID","level":"read"}'
 ```
 
 Use IDs from Vault, never a bearer credential. The first command removes online root access. Set it before distributing a folder-only runner. Existing offline copies cannot be recalled. A runner still belongs to its original environment. For a person use `account:ACCOUNT_ID`. A personal token requires both its account and `token:TOKEN_ID` to have access. Agent tokens also require their owner's account grant. Use `none`, `metadata`, `read` or `write`. Repeating an operation replaces the cap. A manager's human session always retains management access.
@@ -98,8 +98,8 @@ Use a human CLI session on the intended Vault server. Prepare an offline JSON ar
 ```
 
 ```sh
-dopbase env infisical export.json --dry-run
-dopbase env infisical export.json --apply --collision fail
+vault env infisical export.json --dry-run
+vault env infisical export.json --apply --collision fail
 ```
 
 Dry run is the default. It validates input locally, lists destinations and previews existing collections through Vault. Preview sends values to the configured destination and can create audit events. It never contacts Infisical. Protect the plaintext input file. Apply creates missing projects, environments and parent folders, then merges each collection with a revision check. New environments use Vault defaults. Review protection and grants before enabling access.

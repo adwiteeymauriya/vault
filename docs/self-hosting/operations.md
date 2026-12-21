@@ -50,10 +50,10 @@ lasts, from 1 to 1440. `0` turns it off again:
 reauth_interval_minutes = 15
 ```
 
-In the CLI, `dopbase export`, `dopbase secret get --reveal`,
-`dopbase env edit` and `dopbase restore` ask for your password on every run,
-whatever this setting says. With an interval set, `dopbase token create` and
-`dopbase env clone` ask once the last confirmation is older than the interval,
+In the CLI, `vault export`, `vault secret get --reveal`,
+`vault env edit` and `vault restore` ask for your password on every run,
+whatever this setting says. With an interval set, `vault token create` and
+`vault env clone` ask once the last confirmation is older than the interval,
 and the server turns down a master key download or a restore from a CLI
 session that hasn't confirmed within it.
 
@@ -101,7 +101,7 @@ that contains `${NAME}` where `NAME` is a secret in the same environment.
 
 With `secret_editor` off, an environment's Secrets page shows the table only,
 with no **Table** and **Editor** switch and no **Paste .env**. Importing a
-`.env` file, `dopbase import` and the API work the same either way.
+`.env` file, `vault import` and the API work the same either way.
 
 ### People limit
 

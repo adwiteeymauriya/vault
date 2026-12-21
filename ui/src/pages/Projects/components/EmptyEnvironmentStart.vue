@@ -60,7 +60,7 @@ const copiesValues = computed(
   () => copyWhat.value === "values" && source.value.canCopyValues,
 );
 const importCommand = computed(() => [
-  `dopbase import ${props.projectName}/${props.environmentName} .env`,
+  `vault import ${props.projectName}/${props.environmentName} .env`,
 ]);
 
 function secretsLabel(count: number): string {

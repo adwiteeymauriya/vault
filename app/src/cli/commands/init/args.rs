@@ -6,11 +6,11 @@ use std::path::PathBuf;
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase init
-  dopbase init payment-service/development --from .env
-  dopbase init payment-service/development --from secrets.toml
-  dopbase init payment-service/development --from secrets.json
-  cat secrets.yml | dopbase init payment-service/development --from - --format yaml
+  vault init
+  vault init payment-service/development --from .env
+  vault init payment-service/development --from secrets.toml
+  vault init payment-service/development --from secrets.json
+  cat secrets.yml | vault init payment-service/development --from - --format yaml
 ";
 
 #[derive(Args, Debug)]

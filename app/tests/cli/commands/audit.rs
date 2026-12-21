@@ -72,8 +72,8 @@ async fn audit_help_points_at_the_hash_chain() {
   let help = fixture.run(&["audit", "--help"]).await;
   assert!(help.status.success());
   let stdout = String::from_utf8_lossy(&help.stdout);
-  assert!(stdout.contains("dopbase audit list"), "{stdout}");
-  assert!(stdout.contains("dopbase audit verify"), "{stdout}");
+  assert!(stdout.contains("vault audit list"), "{stdout}");
+  assert!(stdout.contains("vault audit verify"), "{stdout}");
   assert!(stdout.contains("hash chain"), "{stdout}");
 
   let help = fixture.run(&["audit", "list", "--help"]).await;
@@ -385,7 +385,7 @@ async fn audit_retention_archives_expired_records_and_verification_continues() {
 /// too, or `None` on the last page.
 fn next_page(stderr: &[u8]) -> Option<Vec<String>> {
   let stderr = String::from_utf8_lossy(stderr);
-  let (_, command) = stderr.split_once("Next page: dopbase ")?;
+  let (_, command) = stderr.split_once("Next page: vault ")?;
   // Split it the way the shell the hint is written for would: PowerShell on
   // Windows, passing it to a native program as it would to dopbase.exe.
   #[cfg(not(windows))]

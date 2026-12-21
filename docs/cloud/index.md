@@ -16,8 +16,8 @@ The public Cloud endpoint, service regions, availability commitments, and accoun
 The CLI connects to Cloud through the same command used for self-hosting:
 
 ```bash
-dopbase connect <dopbase-cloud-url>
-dopbase login
+vault connect <dopbase-cloud-url>
+vault login
 ```
 
 Commands such as `import`, `secret set`, `export`, and `run` then use the active

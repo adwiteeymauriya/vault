@@ -14,7 +14,7 @@ DB_PASS=s3cret
 DB_URL=pgsql://${DB_USER}:${DB_PASS}@db.internal:5432/billing
 ```
 
-`dopbase run` gives the app `DB_URL=pgsql://app:s3cret@db.internal:5432/billing`.
+`vault run` gives the app `DB_URL=pgsql://app:s3cret@db.internal:5432/billing`.
 Change `DB_PASS` and the next run gets the new password in `DB_URL` too, with
 no edit to `DB_URL`.
 
@@ -23,7 +23,7 @@ no edit to `DB_URL`.
 References are off until the server starts with them on:
 
 ```bash
-DOPBASE_SECRET_REFERENCES=true dopbase server start
+DOPBASE_SECRET_REFERENCES=true vault server start
 ```
 
 Or put `secret_references = true` in `server.toml`. While they are off, every
@@ -71,17 +71,17 @@ There is no escape syntax. If you want an app to get the literal text
 - Text that a reference brings in is not scanned again.
 - A secret whose final value would be larger than 64 KiB goes out as written.
   If the whole environment would be larger than 2 MiB, every value in it goes
-  out as written for that fetch, so `dopbase run` never fails on size.
+  out as written for that fetch, so `vault run` never fails on size.
 
 ## Where values are filled in
 
 | Where                                         | What you get                                                  |
 | --------------------------------------------- | ------------------------------------------------------------- |
-| `dopbase run`, runner tokens, the runtime API | Final values                                                  |
-| `dopbase export`, **Export** in the web app   | Final values                                                  |
-| `dopbase export --raw`, **Keep references**   | Values as stored, with `${KEY}` left in place                 |
+| `vault run`, runner tokens, the runtime API   | Final values                                                  |
+| `vault export`, **Export** in the web app     | Final values                                                  |
+| `vault export --raw`, **Keep references**     | Values as stored, with `${KEY}` left in place                 |
 | Reveal in the web app                         | Values as stored, or final values with **Show references** on |
-| `dopbase secret get`, history                 | Values as stored                                              |
+| `vault secret get`, history                   | Values as stored                                              |
 | The `.env` editor, `dopbase environment edit` | Values as stored                                              |
 
 Use `--raw` when you move secrets to another environment or keep a backup, so
@@ -108,7 +108,7 @@ stays as written, and a line under the value says so.
 
 ## `{KEY}` with `--mount` is something else
 
-`dopbase run --mount` replaces `{KEY}`, without a `$`, in the command's
+`vault run --mount` replaces `{KEY}`, without a `$`, in the command's
 arguments with the path of a mounted file. That happens on your machine, in
 the command line. `${KEY}` in a value is a secret reference, filled in on the
 server. See [give a command a file](/guide/run-an-application#give-a-command-a-file).

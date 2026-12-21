@@ -1,6 +1,6 @@
 ---
 title: "Target projects and environments"
-description: "Target a Vault project and environment explicitly or save a server-scoped default for the dopbase run command."
+description: "Target a Vault project and environment explicitly or save a server-scoped default for the vault run command."
 ---
 
 # Target projects and environments
@@ -11,7 +11,7 @@ applies wins, in that order.
 
 For secret commands, import, export, `env edit` and `run`, append a
 [folder path](/guide/secret-folders) after the environment. For example,
-`dopbase run my-project/production/services/backend -- npm start` loads
+`vault run my-project/production/services/backend -- npm start` loads
 only the secrets in `/services/backend`. Omit the path to use root.
 
 New environment IDs use six random digits, such as `env_482731`. Existing IDs
@@ -29,9 +29,9 @@ This keeps the selected environment visible at the point where secrets are
 read or changed:
 
 ```bash
-dopbase secret list storefront/production
-dopbase import storefront/staging .env.staging
-dopbase run env_482731 -- ./storefront
+vault secret list storefront/production
+vault import storefront/staging .env.staging
+vault run env_482731 -- ./storefront
 ```
 
 ## Link a repository
@@ -52,12 +52,12 @@ Inside the repository, commands that take an `ENVIRONMENT_REF` can leave it
 out, and a bare name means an environment of `storefront`:
 
 ```bash
-dopbase run -- ./storefront           # development, or production on main
-dopbase secret list                   # the same environment
-dopbase secret get staging API_KEY    # storefront/staging
+vault run -- ./storefront           # development, or production on main
+vault secret list                   # the same environment
+vault secret get staging API_KEY    # storefront/staging
 ```
 
-`dopbase init` writes this file for you. See
+`vault init` writes this file for you. See
 [Project file](./configuration#project-file) for every key, branch matching,
 and the one-time question Vault asks before it sends credentials to a
 server a project file names.
@@ -67,12 +67,12 @@ server a project file names.
 Outside a linked repository, save a default for your account:
 
 ```bash
-dopbase env default storefront/development
-dopbase run -- ./storefront
+vault env default storefront/development
+vault run -- ./storefront
 ```
 
 The positional reference, `DOPBASE_ENV` and a project file still take
-precedence. Clear the saved value with `dopbase env default --clear`.
+precedence. Clear the saved value with `vault env default --clear`.
 
 ## Why the environment is enough
 
@@ -96,9 +96,9 @@ immutable environment ID so a rename cannot change what the server runs.
 Connect and sign in, then bootstrap the project and first environment:
 
 ```bash
-dopbase connect https://example.dopbase.dev
-dopbase login
-dopbase init
+vault connect https://example.dopbase.dev
+vault login
+vault init
 ```
 
 `init` validates the file and atomically creates the project, environment, and
@@ -111,8 +111,8 @@ Clone the first environment when another environment should start with the
 same secrets:
 
 ```bash
-dopbase env clone storefront/development staging
-dopbase env clone storefront/staging production
+vault env clone storefront/development staging
+vault env clone storefront/staging production
 ```
 
 The clone command confirms the source, destination, and secret count before it
@@ -122,7 +122,7 @@ including each immutable ID. Keep the production and staging IDs in the
 corresponding deployment configuration, not in the application repository.
 
 Cloning creates a snapshot. Later changes to one environment do not update the
-other. Use `dopbase import` when an environment needs values from a different
+other. Use `vault import` when an environment needs values from a different
 file instead.
 
 ## Run the same project on two servers
@@ -131,10 +131,10 @@ Assume both application servers connect to the same Vault server. Create a
 runner token scoped to each environment:
 
 ```bash
-dopbase token create storefront/production \
+vault token create storefront/production \
   --name storefront-production-server --role runner
 
-dopbase token create storefront/staging \
+vault token create storefront/staging \
   --name storefront-staging-server --role runner
 ```
 
@@ -143,7 +143,7 @@ Configure the production application server:
 ```bash
 export DOPBASE_SERVER=https://example.dopbase.dev
 export DOPBASE_TOKEN=<production-runner-token>
-dopbase run env_<production-id> -- ./storefront
+vault run env_<production-id> -- ./storefront
 ```
 
 Configure the staging application server with its own environment ID and
@@ -152,7 +152,7 @@ token:
 ```bash
 export DOPBASE_SERVER=https://example.dopbase.dev
 export DOPBASE_TOKEN=<staging-runner-token>
-dopbase run env_<staging-id> -- ./storefront
+vault run env_<staging-id> -- ./storefront
 ```
 
 The application artifact can be identical on both servers. The environment ID
@@ -166,7 +166,7 @@ set `DOPBASE_ENV` and omit the positional reference:
 
 ```bash
 export DOPBASE_ENV=env_<production-id>
-dopbase run -- ./storefront
+vault run -- ./storefront
 ```
 
 This is explicit deployment configuration and takes precedence over any saved

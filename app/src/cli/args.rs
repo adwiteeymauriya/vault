@@ -32,10 +32,10 @@ pub use server::{ServerCommand, ServerLaunchArgs, ServerSetupArgs, ServerStartAr
 pub use token::TokenCommand;
 
 #[derive(Parser, Debug)]
-// `bin_name` keeps help reading `dopbase`, not `dopbase.exe`, on Windows.
+// Keep the canonical command name in help for both executables.
 #[command(
-  name = "dopbase",
-  bin_name = "dopbase",
+  name = "vault",
+  bin_name = "vault",
   version,
   disable_version_flag = true,
   about = "Secrets management in one binary",
@@ -174,7 +174,7 @@ pub enum Command {
   /// End the saved login on the server that issued it and remove it.
   #[command(after_help = auth::LOGOUT_HELP)]
   Logout,
-  #[command(hide = true, about = "Removed: use dopbase connect or dopbase status", after_help = client::CLIENT_REMOVED)]
+  #[command(hide = true, about = "Removed: use vault connect or vault status", after_help = client::CLIENT_REMOVED)]
   Client {
     #[command(subcommand)]
     command: Option<ClientCommand>,

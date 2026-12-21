@@ -6,7 +6,7 @@ const app = useServer();
 
 /**
  * A client dir of its own, signed in as root, whose cache holds `count`
- * environments, one per `dopbase run`. The cache is per login, so each
+ * environments, one per `vault run`. The cache is per login, so each
  * test gets its own.
  */
 async function cachedClient(count: number) {
@@ -29,7 +29,7 @@ test(
   {
     tag: "@cache",
     annotation: about(
-      "After `dopbase run`, `cache list` shows the environment it cached for this server, as JSON and as a table, without values.",
+      "After `vault run`, `cache list` shows the environment it cached for this server, as JSON and as a table, without values.",
     ),
   },
   async () => {
@@ -38,7 +38,7 @@ test(
       DOPBASE_SERVER: app.url,
       DOPBASE_DATA_DIR: await tempDir(app, "empty"),
     };
-    const none = await step("dopbase cache list before any run", async () =>
+    const none = await step("vault cache list before any run", async () =>
       app.cliRaw(["cache", "list"], { env: empty }).stdout(),
     );
     await step("It says there are no cache entries", async () => {
@@ -48,10 +48,10 @@ test(
     });
 
     const { env, refs } = await step(
-      "dopbase login, then dopbase run in one environment",
+      "vault login, then vault run in one environment",
       async () => cachedClient(1),
     );
-    const listed = await step("dopbase --json cache list", async () =>
+    const listed = await step("vault --json cache list", async () =>
       app.cliRaw(["--json", "cache", "list"], { env }).json(),
     );
     await step("It shows one entry for the environment", async () => {
@@ -62,7 +62,7 @@ test(
       expect(entry.environment_id).toMatch(/^env_/);
       expect(entry).not.toHaveProperty("entries");
     });
-    const table = await step("dopbase cache list", async () =>
+    const table = await step("vault cache list", async () =>
       app.cliRaw(["cache", "list"], { env }).stdout(),
     );
     await step(
@@ -88,11 +88,11 @@ test(
   },
   async () => {
     const { env } = await step(
-      "dopbase login, then dopbase run in 2 environments",
+      "vault login, then vault run in 2 environments",
       async () => cachedClient(2),
     );
     const kept = await step(
-      "dopbase --json cache clean --older-than 30d --yes",
+      "vault --json cache clean --older-than 30d --yes",
       async () =>
         app
           .cliRaw(
@@ -107,7 +107,7 @@ test(
       expect(kept.remaining_count).toBe(2);
     });
     await step(
-      "dopbase cache clean --older-than 1s --dry-run matches both once they age",
+      "vault cache clean --older-than 1s --dry-run matches both once they age",
       async () => {
         await expect
           .poll(
@@ -136,7 +136,7 @@ test(
       },
     );
     const unconfirmed = await step(
-      "dopbase cache clean --older-than 1s without --yes",
+      "vault cache clean --older-than 1s without --yes",
       async () =>
         app.cliRaw(["cache", "clean", "--older-than", "1s"], { env }).fails(1),
     );
@@ -144,7 +144,7 @@ test(
       expect(unconfirmed.stderr).toContain("Pass --yes");
     });
     const byAge = await step(
-      "dopbase cache clean --older-than 1s --yes",
+      "vault cache clean --older-than 1s --yes",
       async () =>
         app
           .cliRaw(["cache", "clean", "--older-than", "1s", "--yes"], { env })
@@ -157,7 +157,7 @@ test(
     });
 
     const second = await cachedClient(1);
-    const all = await step("dopbase --json cache clean --all --yes", async () =>
+    const all = await step("vault --json cache clean --all --yes", async () =>
       app
         .cliRaw(["--json", "cache", "clean", "--all", "--yes"], {
           env: second.env,
@@ -169,12 +169,10 @@ test(
       expect(all.removed_count).toBe(1);
       expect(all.remaining_count).toBe(0);
     });
-    const after = await step(
-      "dopbase cache clean --all --yes again",
-      async () =>
-        app
-          .cliRaw(["cache", "clean", "--all", "--yes"], { env: second.env })
-          .stdout(),
+    const after = await step("vault cache clean --all --yes again", async () =>
+      app
+        .cliRaw(["cache", "clean", "--all", "--yes"], { env: second.env })
+        .stdout(),
     );
     await step("There is nothing left to remove", async () => {
       expect(after).toBe("No encrypted runtime cache entries were removed.");

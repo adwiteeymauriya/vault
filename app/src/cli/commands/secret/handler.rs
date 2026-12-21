@@ -81,7 +81,7 @@ fn show_revealed(
 
 /// Refuses a key the server would refuse, before any prompt asks for a
 /// value. A lone argument that can't be a key is an environment whose key
-/// was left out, as in `dopbase secret set payment-service/production`.
+/// was left out, as in `vault secret set payment-service/production`.
 fn check_key(command: &SecretCommand) -> Result<()> {
   let Some(key) = command.key() else {
     return Ok(());
@@ -99,7 +99,7 @@ fn check_key(command: &SecretCommand) -> Result<()> {
       SecretCommand::List { .. } | SecretCommand::Search { .. } => unreachable!("no key"),
     };
     bail!(
-      "KEY is missing. {} is an environment, not a secret key. Run: dopbase secret {name} {} API_KEY",
+      "KEY is missing. {} is an environment, not a secret key. Run: vault secret {name} {} API_KEY",
       output::printable(key),
       output::printable(key)
     );
@@ -408,7 +408,7 @@ pub(crate) async fn execute(
       }
       if let Some(next) = page.get("nextBefore").and_then(Value::as_i64) {
         let mut command = format!(
-          "dopbase secret history {} {}",
+          "vault secret history {} {}",
           output::shell_quote(&environment),
           output::shell_quote(&key)
         );
@@ -427,11 +427,11 @@ pub(crate) async fn execute(
       yes,
     } => {
       if yes && version.is_none() {
-        bail!("--yes needs a VERSION. Run `dopbase secret history` to find one");
+        bail!("--yes needs a VERSION. Run `vault secret history` to find one");
       }
       if version.is_none() && !io::stdin().is_terminal() {
         bail!(
-          "pass VERSION when running non-interactively. Run `dopbase secret history` to find one"
+          "pass VERSION when running non-interactively. Run `vault secret history` to find one"
         );
       }
       let collection = environment::collection_id(&api, &environment).await?;
@@ -535,9 +535,7 @@ pub(crate) async fn execute(
           output::printable(&key),
           version_of(&data)
         ));
-        output::print_info(
-          "Running `dopbase run` processes keep the old value until they restart.",
-        );
+        output::print_info("Running `vault run` processes keep the old value until they restart.");
       }
     }
     SecretCommand::Delete {

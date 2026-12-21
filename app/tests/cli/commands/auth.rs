@@ -90,7 +90,7 @@ async fn human_login_saves_credentials_only_after_success() {
   }
 }
 
-// Production review, must fix 7: with the server down, `dopbase login`
+// Production review, must fix 7: with the server down, `vault login`
 // asked for an email and password it could never check.
 #[cfg(unix)]
 #[tokio::test(flavor = "multi_thread")]
@@ -114,7 +114,7 @@ async fn login_reports_a_server_that_is_down_instead_of_asking_for_a_password() 
   );
 }
 
-/// Start `dopbase login` and return the child once it has printed its user
+/// Start `vault login` and return the child once it has printed its user
 /// code, along with that code and everything printed so far.
 async fn start_browser_login(
   fixture: &super::support::Fixture,
@@ -406,7 +406,7 @@ async fn login_and_logout_stop_while_dopbase_token_is_set() {
   assert!(String::from_utf8_lossy(&result.stdout).contains("Logged out from"));
   assert!(
     String::from_utf8_lossy(&result.stderr)
-      .contains("Revoke the runner token with dopbase token revoke"),
+      .contains("Revoke the runner token with vault token revoke"),
     "{}",
     String::from_utf8_lossy(&result.stderr)
   );

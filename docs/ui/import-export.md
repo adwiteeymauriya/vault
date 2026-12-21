@@ -53,10 +53,10 @@ it belongs, then delete it.
 The CLI does the same jobs from a terminal and also accepts JSON, YAML, and TOML:
 
 ```bash
-dopbase import payment-service/staging .env.staging
-dopbase import payment-service/staging secrets.json
-dopbase export payment-service/staging --output secrets.yml
-dopbase export payment-service/staging --output secrets.toml
+vault import payment-service/staging .env.staging
+vault import payment-service/staging secrets.json
+vault export payment-service/staging --output secrets.yml
+vault export payment-service/staging --output secrets.toml
 ```
 
 The command reference covers the CLI flags, including `--dry-run`,

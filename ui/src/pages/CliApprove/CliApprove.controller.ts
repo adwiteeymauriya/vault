@@ -47,7 +47,7 @@ export function displayCode(code: string): string {
 }
 
 /**
- * CLI approval: the page `dopbase login --browser` links to.
+ * CLI approval: the page `vault login --browser` links to.
  *
  * It uses whatever session this browser already has and says plainly which
  * account will be signed in, with a way to switch. The link usually opens in
@@ -142,7 +142,7 @@ export function useCliApproveController() {
         return "Too many wrong codes. Wait a few minutes, then try again.";
       }
       if (error.hasCode("DEVICE_CODE_INVALID")) {
-        return "That code is wrong or has expired. Check your terminal, or run dopbase login again.";
+        return "That code is wrong or has expired. Check your terminal, or run vault login again.";
       }
     }
     return fallback;

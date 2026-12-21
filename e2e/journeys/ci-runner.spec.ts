@@ -9,7 +9,7 @@ test(
   {
     tag: "@tokens",
     annotation: about(
-      "A runner token made in the Admin UI lets `dopbase run` read its environment, and revoking it in the UI stops the next run.",
+      "A runner token made in the Admin UI lets `vault run` read its environment, and revoking it in the UI stops the next run.",
     ),
   },
   async ({ page }) => {
@@ -44,7 +44,7 @@ test(
     const runner = await tempDir(app, "ci");
 
     await step(
-      "The pipeline runs `dopbase run -- printenv API_KEY` with DOPBASE_TOKEN",
+      "The pipeline runs `vault run -- printenv API_KEY` with DOPBASE_TOKEN",
       async () => {
         const out = await app
           .cliRaw(["run", "--", ...printVar("API_KEY")], {

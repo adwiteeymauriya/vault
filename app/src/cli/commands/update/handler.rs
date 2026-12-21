@@ -33,7 +33,7 @@ pub async fn run(json_output: bool) -> Result<i32> {
     anstream::println!("{}", update_message(&status));
   } else {
     println!(
-      "dopbase {current} is up to date (latest release {}).",
+      "Vault {current} is up to date (latest release {}).",
       status.latest_version
     );
   }
@@ -44,7 +44,7 @@ pub async fn run(json_output: bool) -> Result<i32> {
 pub fn update_message(status: &UpdateStatus) -> String {
   let install = format!(
     "Download the Linux or macOS archive and checksums.txt from {COMMAND}{RELEASES_PAGE_URL}{COMMAND:#}.\n\
-     Verify the archive with SHA-256 before replacing the dopbase binary."
+     Verify the archive with SHA-256 before replacing the Vault binary."
   );
   format!(
     "{HEADING}A new Vault release is available{HEADING:#}\n\n\

@@ -204,7 +204,7 @@ pub enum SignInRefusal {
 }
 
 /// The one rule for signing in without single sign-on, shared by password
-/// login, launch passcodes and `dopbase admin passcode`. `access` is `None`
+/// login, launch passcodes and `vault admin passcode`. `access` is `None`
 /// for a turned-off account. `require_sso` reads the instance policy and only
 /// runs when the answer depends on it.
 pub async fn sign_in_refusal<E, F>(

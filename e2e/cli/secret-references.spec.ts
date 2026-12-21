@@ -11,14 +11,14 @@ import {
 // References are off unless the server turns them on.
 const app = useServer({ env: { DOPBASE_SECRET_REFERENCES: "true" } });
 
-/** `printf … | dopbase secret set <env> <key> --stdin`, as root. */
+/** `printf … | vault secret set <env> <key> --stdin`, as root. */
 async function setSecret(env: Environment, key: string, value: string) {
   await app
     .cli(["secret", "set", env.ref, key, "--stdin"], { stdin: value })
     .ok();
 }
 
-/** What `dopbase run` puts in `key`, as root. */
+/** What `vault run` puts in `key`, as root. */
 function runValue(env: Environment, key: string): Promise<string> {
   return app.cli(["run", env.ref, "--", ...printVar(key)]).stdout();
 }
@@ -32,7 +32,7 @@ async function runnerEnv(env: Environment): Promise<Record<string, string>> {
 }
 
 test(
-  "dopbase run gets references filled in, and follows the secrets they name",
+  "vault run gets references filled in, and follows the secrets they name",
   {
     tag: "@run",
     annotation: about(
@@ -44,7 +44,7 @@ test(
     const user = app.value();
     const pass = app.value();
     await step(
-      `dopbase secret set ${env.ref} DB_USER, DB_PASS and DB_URL`,
+      `vault secret set ${env.ref} DB_USER, DB_PASS and DB_URL`,
       async () => {
         await setSecret(env, "DB_USER", user);
         await setSecret(env, "DB_PASS", pass);
@@ -53,7 +53,7 @@ test(
         await setSecret(env, "BACKUP_CMD", "tar -czf ${HOME}/b.tgz /data");
       },
     );
-    await step(`dopbase run ${env.ref} gets DB_URL filled in`, async () => {
+    await step(`vault run ${env.ref} gets DB_URL filled in`, async () => {
       expect(await runValue(env, "DB_URL")).toBe(`pgsql://${user}:${pass}@db`);
     });
     await step("A fallback covers the missing key", async () => {
@@ -65,7 +65,7 @@ test(
       );
     });
     const rotated = app.value();
-    await step("dopbase secret set DB_PASS, then run again", async () => {
+    await step("vault secret set DB_PASS, then run again", async () => {
       await setSecret(env, "DB_PASS", rotated);
       expect(await runValue(env, "DB_URL")).toBe(
         `pgsql://${user}:${rotated}@db`,
@@ -75,7 +75,7 @@ test(
 );
 
 test(
-  "dopbase export writes final values and --raw writes them as stored",
+  "vault export writes final values and --raw writes them as stored",
   {
     tag: "@export",
     annotation: about(
@@ -87,10 +87,8 @@ test(
     const user = await app.make.secret(env, "DB_USER");
     await setSecret(env, "DB_URL", "pgsql://${DB_USER}@db");
     const runner = await runnerEnv(env);
-    const resolved = await step(
-      `dopbase export ${env.ref} --stdout`,
-      async () =>
-        app.cliRaw(["export", env.ref, "--stdout"], { env: runner }).stdout(),
+    const resolved = await step(`vault export ${env.ref} --stdout`, async () =>
+      app.cliRaw(["export", env.ref, "--stdout"], { env: runner }).stdout(),
     );
     await step("It writes DB_URL filled in", async () => {
       expect(resolved.split("\n")).toEqual([
@@ -98,12 +96,10 @@ test(
         `DB_USER=${user}`,
       ]);
     });
-    const raw = await step(
-      `dopbase export ${env.ref} --stdout --raw`,
-      async () =>
-        app
-          .cliRaw(["export", env.ref, "--stdout", "--raw"], { env: runner })
-          .stdout(),
+    const raw = await step(`vault export ${env.ref} --stdout --raw`, async () =>
+      app
+        .cliRaw(["export", env.ref, "--stdout", "--raw"], { env: runner })
+        .stdout(),
     );
     await step("It writes DB_URL as stored", async () => {
       expect(raw.split("\n")).toEqual([
@@ -112,7 +108,7 @@ test(
       ]);
     });
     const json = await step(
-      `dopbase export ${env.ref} --stdout --format json`,
+      `vault export ${env.ref} --stdout --format json`,
       async () =>
         app
           .cliRaw(["export", env.ref, "--stdout", "--format", "json"], {
@@ -131,11 +127,11 @@ test(
   {
     tag: "@export",
     annotation: about(
-      "`dopbase export --help` describes --raw and shows it in an example.",
+      "`vault export --help` describes --raw and shows it in an example.",
     ),
   },
   async () => {
-    const help = await step("dopbase export --help", async () =>
+    const help = await step("vault export --help", async () =>
       app.cli(["export", "--help"]).stdout(),
     );
     await step("It names --raw and what it keeps", async () => {

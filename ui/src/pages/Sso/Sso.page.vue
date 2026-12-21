@@ -118,7 +118,7 @@ const rowClass =
               is HTTPS. Restart the server with it:
             </p>
             <DbCode class="truncate"
-              >dopbase server start --public-url
+              >vault server start --public-url
               https://example.dopbase.dev</DbCode
             >
             <p class="text-ink-muted">

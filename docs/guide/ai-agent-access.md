@@ -33,7 +33,7 @@ covers tasks such as:
 
 Give **Read** only when the agent must run something with real values, such as
 integration tests, and only on the environment it needs. A Read token prints
-values with `dopbase secret get --reveal` and `dopbase export` without a
+values with `vault secret get --reveal` and `vault export` without a
 password prompt, so the agent can see every value in its scope. An AI agent
 account can go as far as Write, for an agent that sets or rotates secrets. Give
 Write only on the environment it changes. For a deployed application, use an
@@ -56,7 +56,7 @@ the filename and size, such as `AuthKey_8XK2P9.p8`.
 Or from the CLI, signed in as yourself:
 
 ```bash
-dopbase token personal create --name laptop-agent --level metadata \
+vault token personal create --name laptop-agent --level metadata \
   --project payment-service --expires-in 7d
 ```
 
@@ -91,10 +91,10 @@ agent's shell before it starts, outside the conversation:
 export DOPBASE_SERVER=https://example.dopbase.dev
 export DOPBASE_TOKEN="$AI_AGENT_TOKEN"
 
-dopbase access
+vault access
 ```
 
-`dopbase access` shows the account, its grants, and the token's own limit, so
+`vault access` shows the account, its grants, and the token's own limit, so
 you can check what the agent will reach. Don't commit the token, put it in a
 repository `.env` file, paste it into a prompt, or log it.
 
@@ -103,10 +103,10 @@ repository `.env` file, paste it into a prompt, or log it.
 The agent uses normal CLI commands. JSON output is easier for tools to parse:
 
 ```bash
-dopbase --json project list
-dopbase --json env list payment-service
-dopbase --json secret list payment-service/staging
-dopbase --json secret get payment-service/staging DATABASE_URL
+vault --json project list
+vault --json env list payment-service
+vault --json secret list payment-service/staging
+vault --json secret get payment-service/staging DATABASE_URL
 ```
 
 With Names only, these return identifiers, names, versions, and timestamps,
@@ -126,10 +126,10 @@ names. Use metadata commands only. Do not attempt to reveal or change secrets.
 A Names only token is refused when it tries to read or change values:
 
 ```bash
-dopbase secret get payment-service/staging DATABASE_URL --reveal
-dopbase run payment-service/staging -- npm test
+vault secret get payment-service/staging DATABASE_URL --reveal
+vault run payment-service/staging -- npm test
 printf '%s' 'replacement' | \
-  dopbase secret set payment-service/staging DATABASE_URL --stdin
+  vault secret set payment-service/staging DATABASE_URL --stdin
 ```
 
 No personal token manages people, grants, projects, or other tokens, whatever
@@ -138,7 +138,7 @@ its level. Don't swap in a human session to get around these limits.
 ## Revoke access
 
 Revoke your own tokens on the **Account** page or with
-`dopbase token personal revoke`. Revoke an agent's by getting it a new token or
+`vault token personal revoke`. Revoke an agent's by getting it a new token or
 deleting the agent on **Users**. Removing a grant cuts the token off on its next
 request. Revoke a token as soon as it may have been exposed.
 

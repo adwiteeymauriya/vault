@@ -16,6 +16,6 @@ pub struct BackupArgs {
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase backup
-  dopbase backup pre-migration --output ./pre-migration.dop
+  vault backup
+  vault backup pre-migration --output ./pre-migration.dop
 ";

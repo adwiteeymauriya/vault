@@ -2,6 +2,10 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.17 - 2026-12-21
+
+Use `vault` as the primary CLI command. The macOS and Linux release installer and container also provide `dopbase` for existing scripts. The Admin UI and documentation, including the password-reset page, show the new command.
+
 ## 0.2.16 - 2026-12-21
 
 Vault has a new logo and consistent branding across the Admin UI, public sharing page, documentation, and CLI messages. The existing dopbase executable, API paths, configuration keys, and stored data remain compatible.

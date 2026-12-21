@@ -18,7 +18,7 @@ import { Proxy, signedInEnv } from "./support.ts";
 
 const app = useServer();
 
-/** A runner token for `env`, made with `dopbase token create`. */
+/** A runner token for `env`, made with `vault token create`. */
 async function runnerToken(env: Environment): Promise<string> {
   const created = await app
     .cli(["--json", "token", "create", env.ref, "--name", app.uniq("ci")])
@@ -44,7 +44,7 @@ test(
   {
     tag: "@run",
     annotation: about(
-      "`dopbase run <ref> -- <cmd>` starts the command with every secret as an env var, reports how many keys it loaded, and never passes DOPBASE_TOKEN on.",
+      "`vault run <ref> -- <cmd>` starts the command with every secret as an env var, reports how many keys it loaded, and never passes DOPBASE_TOKEN on.",
     ),
   },
   async () => {
@@ -52,7 +52,7 @@ test(
     const apiKey = await app.make.secret(env, "API_KEY");
     const dbUrl = await app.make.secret(env, "DATABASE_URL");
     const result = await step(
-      `dopbase run ${env.ref} -- sh -c 'printf "%s|%s" "$API_KEY" "$DATABASE_URL"'`,
+      `vault run ${env.ref} -- sh -c 'printf "%s|%s" "$API_KEY" "$DATABASE_URL"'`,
       async () =>
         app
           .cli([
@@ -76,14 +76,14 @@ test(
         );
       },
     );
-    const byId = await step(`dopbase run ${env.id} -- … (by id)`, async () =>
+    const byId = await step(`vault run ${env.id} -- … (by id)`, async () =>
       app.cli(["run", env.id, "--", ...printVar("API_KEY")]).stdout(),
     );
     await step("An environment id works as the reference", async () => {
       expect(byId).toBe(apiKey);
     });
     const missing = await step(
-      `dopbase run ${env.projectName}/nope -- true`,
+      `vault run ${env.projectName}/nope -- true`,
       async () =>
         app.cli(["run", `${env.projectName}/nope`, "--", "true"]).fails(1),
     );
@@ -101,20 +101,20 @@ test(
   {
     tag: "@run",
     annotation: about(
-      "`dopbase run` exits with the child's exit code, and a command that can't start fails with a message.",
+      "`vault run` exits with the child's exit code, and a command that can't start fails with a message.",
     ),
   },
   async () => {
     const env = await app.make.environment();
     await app.make.secret(env, "API_KEY");
-    await step(`dopbase run ${env.ref} -- sh -c 'exit 7' exits 7`, async () => {
+    await step(`vault run ${env.ref} -- sh -c 'exit 7' exits 7`, async () => {
       await app.cli(["run", env.ref, "--", "sh", "-c", "exit 7"]).fails(7);
     });
-    await step(`dopbase run ${env.ref} -- true exits 0`, async () => {
+    await step(`vault run ${env.ref} -- true exits 0`, async () => {
       await app.cli(["run", env.ref, "--", "true"]).ok();
     });
     const notFound = await step(
-      `dopbase run ${env.ref} -- no-such-command-here`,
+      `vault run ${env.ref} -- no-such-command-here`,
       async () =>
         app.cli(["run", env.ref, "--", "no-such-command-here"]).fails(),
     );
@@ -129,7 +129,7 @@ test(
   {
     tag: "@run",
     annotation: about(
-      "`dopbase run <ref> --command '<string>'` (or `-c`) runs the string in a shell that already has the secrets, so `$NAME`, `&&` and pipes work. The shell comes from `SHELL` when it is a known shell and is `sh` otherwise, the banner names it, the string never shows, and the exit code passes through.",
+      "`vault run <ref> --command '<string>'` (or `-c`) runs the string in a shell that already has the secrets, so `$NAME`, `&&` and pipes work. The shell comes from `SHELL` when it is a known shell and is `sh` otherwise, the banner names it, the string never shows, and the exit code passes through.",
     ),
   },
   async () => {
@@ -142,7 +142,7 @@ test(
     const dbUrl = await app.make.secret(env, "DATABASE_URL");
     const script = 'printf "%s|%s" "$API_KEY" "$DATABASE_URL" && exit 7';
     const chained = await step(
-      `dopbase run ${env.ref} -c '${script}'`,
+      `vault run ${env.ref} -c '${script}'`,
       async () => app.cli(["run", env.ref, "-c", script]).fails(7),
     );
     await step(
@@ -163,7 +163,7 @@ test(
     );
 
     const piped = await step(
-      `dopbase run ${env.ref} --command 'printf %s "$API_KEY" | tr a-z A-Z'`,
+      `vault run ${env.ref} --command 'printf %s "$API_KEY" | tr a-z A-Z'`,
       async () =>
         app
           .cli([
@@ -180,7 +180,7 @@ test(
 
     if (existsSync("/bin/bash")) {
       const bash = await step(
-        `SHELL=/bin/bash dopbase run ${env.ref} -c '[[ -n $API_KEY ]] && printf bash-ok'`,
+        `SHELL=/bin/bash vault run ${env.ref} -c '[[ -n $API_KEY ]] && printf bash-ok'`,
         async () =>
           app
             .cli(
@@ -197,7 +197,7 @@ test(
       });
     }
     const unknown = await step(
-      `SHELL=/opt/other/shell dopbase run ${env.ref} -c 'true'`,
+      `SHELL=/opt/other/shell vault run ${env.ref} -c 'true'`,
       async () =>
         app
           .cli(["run", env.ref, "-c", "true"], {
@@ -211,7 +211,7 @@ test(
 
     const token = await runnerToken(env);
     const ci = await step(
-      `DOPBASE_TOKEN=<runner token> dopbase run -c 'printf %s "$API_KEY"'`,
+      `DOPBASE_TOKEN=<runner token> vault run -c 'printf %s "$API_KEY"'`,
       async () =>
         app
           .cliRaw(["run", "-c", 'printf %s "$API_KEY"'], {
@@ -237,22 +237,22 @@ test(
   {
     tag: "@run",
     annotation: about(
-      "`dopbase run` refuses `--command` together with a command after `--`, an empty `--command`, and a bare `{KEY}` for a mounted key, before it signs in or starts anything. With no command at all it shows the full help, which lists `--command`.",
+      "`vault run` refuses `--command` together with a command after `--`, an empty `--command`, and a bare `{KEY}` for a mounted key, before it signs in or starts anything. With no command at all it shows the full help, which lists `--command`.",
     ),
   },
   async () => {
     const env = await app.make.environment();
     await app.make.secret(env, "SSH_PRIVATE");
     const both = await step(
-      `dopbase run ${env.ref} -c 'true' -- true`,
+      `vault run ${env.ref} -c 'true' -- true`,
       async () =>
         app.cli(["run", env.ref, "-c", "true", "--", "true"]).fails(1),
     );
-    const empty = await step(`dopbase run ${env.ref} -c ''`, async () =>
+    const empty = await step(`vault run ${env.ref} -c ''`, async () =>
       app.cli(["run", env.ref, "-c", ""]).fails(1),
     );
     const bare = await step(
-      `dopbase run ${env.ref} --mount SSH_PRIVATE -c 'cat {SSH_PRIVATE}'`,
+      `vault run ${env.ref} --mount SSH_PRIVATE -c 'cat {SSH_PRIVATE}'`,
       async () =>
         app
           .cli([
@@ -281,7 +281,7 @@ test(
       expect(bare.stderr).not.toContain("Vault:");
     });
     const signedOut = await step(
-      `dopbase run ${env.ref} -c '' while signed out`,
+      `vault run ${env.ref} -c '' while signed out`,
       async () =>
         app.cli(["run", env.ref, "-c", ""], { as: "anonymous" }).fails(1),
     );
@@ -289,13 +289,13 @@ test(
       expect(signedOut.stderr).toContain("--command needs a command");
       expect(signedOut.stderr).not.toContain("authentication");
     });
-    const help = await step("dopbase run with no command", async () =>
+    const help = await step("vault run with no command", async () =>
       app.cli(["run", env.ref]).fails(2),
     );
     await step("It shows the full help, --command included", async () => {
       const text = help.stdout + help.stderr;
       expect(text).toContain(
-        "dopbase run [OPTIONS] [ENVIRONMENT_REF] --command <COMMAND>",
+        "vault run [OPTIONS] [ENVIRONMENT_REF] --command <COMMAND>",
       );
       expect(text).toContain("-c, --command <COMMAND>");
     });
@@ -332,7 +332,7 @@ test(
       'printf %s "$SSH_PRIVATE"',
     ].join(" && ");
     const result = await step(
-      `dopbase run ${env.ref} --mount SSH_PRIVATE -c 'cmp -s "\${SSH_PRIVATE}" expect.key && …'`,
+      `vault run ${env.ref} --mount SSH_PRIVATE -c 'cmp -s "\${SSH_PRIVATE}" expect.key && …'`,
       async () =>
         app.cli(["run", env.ref, "--mount", "SSH_PRIVATE", "-c", script]),
     );
@@ -371,7 +371,7 @@ test(
   {
     tag: "@run",
     annotation: about(
-      "With no controlling terminal (CI, systemd, Kubernetes, `docker` without `-t`), `dopbase run -c 'a && b'` gives the command a process group of its own and sends a stop signal to all of it, so the step the shell was waiting on ends too and mounted files are deleted. Doppler and Infisical signal only the shell.",
+      "With no controlling terminal (CI, systemd, Kubernetes, `docker` without `-t`), `vault run -c 'a && b'` gives the command a process group of its own and sends a stop signal to all of it, so the step the shell was waiting on ends too and mounted files are deleted. Doppler and Infisical signal only the shell.",
     ),
   },
   async () => {
@@ -391,7 +391,7 @@ test(
       const label = flags.join(" ");
       const stepPid = join(dir, `${flags.length}.pid`);
       const started = await step(
-        `dopbase run ${env.ref} ${label} '${chain}' with no terminal`,
+        `vault run ${env.ref} ${label} '${chain}' with no terminal`,
         async () => {
           const child = spawn(binaryPath(), ["run", env.ref, ...flags, chain], {
             env: cleanEnv({
@@ -442,7 +442,7 @@ test(
   {
     tag: "@run",
     annotation: about(
-      "Programs such as `ssh` or `claude` need a real terminal. Under `dopbase run -c`, with or without `--mount`, the command sees a terminal on stdin and stdout, reads what is typed, and Ctrl+C ends it. A mounted run still deletes its files and exits 130.",
+      "Programs such as `ssh` or `claude` need a real terminal. Under `vault run -c`, with or without `--mount`, the command sees a terminal on stdin and stdout, reads what is typed, and Ctrl+C ends it. A mounted run still deletes its files and exits 130.",
     ),
   },
   async () => {
@@ -458,7 +458,7 @@ test(
       "exit 23",
     ].join("\n");
     const piped = await step(
-      `dopbase run ${env.ref} -c '[ -t 0 ] && echo tty || echo no-tty' with stdin piped`,
+      `vault run ${env.ref} -c '[ -t 0 ] && echo tty || echo no-tty' with stdin piped`,
       async () =>
         app
           .cli(["run", env.ref, "-c", "[ -t 0 ] && echo tty || echo no-tty"])
@@ -470,7 +470,7 @@ test(
     const cliEnv = await signedInEnv(app);
     for (const flags of [["-c"], ["--mount", "API_KEY", "-c"]]) {
       const typed = await step(
-        `dopbase run ${env.ref} ${flags.join(" ")} '<read a line>' in a terminal, typing ping`,
+        `vault run ${env.ref} ${flags.join(" ")} '<read a line>' in a terminal, typing ping`,
         async () =>
           pty(["run", env.ref, ...flags, session], {
             env: cliEnv,
@@ -488,7 +488,7 @@ test(
     }
     const runtime = await tempDir(app, "runtime");
     const stopped = await step(
-      `dopbase run ${env.ref} --mount API_KEY -c 'sleep 30' in a terminal, pressing Ctrl+C`,
+      `vault run ${env.ref} --mount API_KEY -c 'sleep 30' in a terminal, pressing Ctrl+C`,
       async () =>
         pty(
           [
@@ -521,19 +521,19 @@ test(
   {
     tag: ["@run", "@tokens"],
     annotation: about(
-      "With only a runner token, `dopbase run -- <cmd>` uses the token's environment, keeps it out of the output, and refuses a reference to another environment.",
+      "With only a runner token, `vault run -- <cmd>` uses the token's environment, keeps it out of the output, and refuses a reference to another environment.",
     ),
   },
   async () => {
     const env = await app.make.environment();
     const value = await app.make.secret(env, "API_KEY");
     const token = await step(
-      `dopbase token create ${env.ref} --name ci`,
+      `vault token create ${env.ref} --name ci`,
       async () => runnerToken(env),
     );
     const ci = await runnerEnv(token);
     const result = await step(
-      "DOPBASE_TOKEN=dbs_… dopbase run -- sh -c …",
+      "DOPBASE_TOKEN=dbs_… vault run -- sh -c …",
       async () =>
         app.cliRaw(["run", "--", ...printVar("API_KEY")], { env: ci }).ok(),
     );
@@ -558,7 +558,7 @@ test(
       expect(tokenSeen).toBe("");
     });
     await step(
-      `DOPBASE_TOKEN=… dopbase run ${env.ref} -- … checks the reference`,
+      `DOPBASE_TOKEN=… vault run ${env.ref} -- … checks the reference`,
       async () => {
         const same = await app
           .cliRaw(["run", env.ref, "--", ...printVar("API_KEY")], { env: ci })
@@ -568,7 +568,7 @@ test(
     );
     const other = await app.make.environment();
     const refused = await step(
-      `DOPBASE_TOKEN=… dopbase run ${other.ref} -- true`,
+      `DOPBASE_TOKEN=… vault run ${other.ref} -- true`,
       async () =>
         app.cliRaw(["run", other.ref, "--", "true"], { env: ci }).fails(1),
     );
@@ -585,7 +585,7 @@ test(
   {
     tag: "@run",
     annotation: about(
-      "After one live run, `dopbase run` with the server unreachable uses the encrypted cache and warns; with no cache it refuses to start the child.",
+      "After one live run, `vault run` with the server unreachable uses the encrypted cache and warns; with no cache it refuses to start the child.",
     ),
   },
   async () => {
@@ -596,7 +596,7 @@ test(
     try {
       const ci = await runnerEnv(token, proxy.url);
       const live = await step(
-        "dopbase run -- … while the server is up",
+        "vault run -- … while the server is up",
         async () =>
           app.cliRaw(["run", "--", ...printVar("API_KEY")], { env: ci }).ok(),
       );
@@ -608,7 +608,7 @@ test(
         await proxy.cut();
       });
       const cached = await step(
-        "dopbase run -- … with the server down",
+        "vault run -- … with the server down",
         async () =>
           app.cliRaw(["run", "--", ...printVar("API_KEY")], { env: ci }).ok(),
       );
@@ -619,7 +619,7 @@ test(
       });
       const fresh = await runnerEnv(token, proxy.url);
       const nothing = await step(
-        "dopbase run -- … with the server down and no cache",
+        "vault run -- … with the server down and no cache",
         async () =>
           app
             .cliRaw(["run", "--", "sh", "-c", "echo started"], { env: fresh })
@@ -642,7 +642,7 @@ test(
   {
     tag: "@run",
     annotation: about(
-      "Secrets named PAGER, GIT_SSH_COMMAND or PYTHONPATH could make the child run code, so `dopbase run` doesn't inject them; naming one with `--only` passes it through.",
+      "Secrets named PAGER, GIT_SSH_COMMAND or PYTHONPATH could make the child run code, so `vault run` doesn't inject them; naming one with `--only` passes it through.",
     ),
   },
   async () => {
@@ -654,7 +654,7 @@ test(
     const show =
       'printf "%s|%s|%s|%s" "$API_KEY" "$PAGER" "$GIT_SSH_COMMAND" "$PYTHONPATH"';
 
-    const all = await step(`dopbase run ${env.ref} -- …`, async () =>
+    const all = await step(`vault run ${env.ref} -- …`, async () =>
       app.cli(["run", env.ref, "--", "sh", "-c", show]).stdout(),
     );
     await step("Only API_KEY comes from Vault", async () => {
@@ -665,7 +665,7 @@ test(
       }
     });
     const named = await step(
-      `dopbase run ${env.ref} --only PAGER -- …`,
+      `vault run ${env.ref} --only PAGER -- …`,
       async () =>
         app
           .cli(["run", env.ref, "--only", "PAGER", "--", ...printVar("PAGER")])
@@ -693,7 +693,7 @@ test(
     const both = 'printf "%s|%s|%s" "$API_KEY" "$DATABASE_URL" "$PORT"';
 
     const only = await step(
-      `dopbase run ${env.ref} --only API_KEY -- …`,
+      `vault run ${env.ref} --only API_KEY -- …`,
       async () =>
         app
           .cli(["run", env.ref, "--only", "API_KEY", "--", "sh", "-c", both])
@@ -704,7 +704,7 @@ test(
       expect(only.stderr).toContain("1 of 3 key(s)");
     });
     const list = await step(
-      `dopbase run ${env.ref} --only API_KEY,DATABASE_URL -- …`,
+      `vault run ${env.ref} --only API_KEY,DATABASE_URL -- …`,
       async () =>
         app
           .cli([
@@ -723,7 +723,7 @@ test(
       expect(list).toBe(`${apiKey}|${dbUrl}|`);
     });
     const missing = await step(
-      `dopbase run ${env.ref} --only NOPE -- true`,
+      `vault run ${env.ref} --only NOPE -- true`,
       async () =>
         app.cli(["run", env.ref, "--only", "NOPE", "--", "true"]).fails(1),
     );
@@ -731,7 +731,7 @@ test(
       expect(missing.stderr).toContain("NOPE");
     });
     const allowed = await step(
-      `dopbase run ${env.ref} --only API_KEY,NOPE --allow-missing -- …`,
+      `vault run ${env.ref} --only API_KEY,NOPE --allow-missing -- …`,
       async () =>
         app
           .cli([
@@ -752,7 +752,7 @@ test(
       );
     });
     const preserved = await step(
-      `PORT=8080 dopbase run ${env.ref} --preserve-env PORT -- …`,
+      `PORT=8080 vault run ${env.ref} --preserve-env PORT -- …`,
       async () =>
         app
           .cli(
@@ -773,7 +773,7 @@ test(
       },
     );
     const overridden = await step(
-      `PORT=8080 dopbase run ${env.ref} -- … without --preserve-env`,
+      `PORT=8080 vault run ${env.ref} -- … without --preserve-env`,
       async () =>
         app
           .cli(["run", env.ref, "--", ...printVar("PORT")], {
@@ -792,7 +792,7 @@ test(
   {
     tag: "@run",
     annotation: about(
-      "`dopbase run --mount KEY` writes the secret to a private file, puts its path in the variable and where {KEY} appears, and deletes the file when the command ends. A binary file secret is decoded, a pasted key gets its final line break, other secrets stay variables, and a runner token can mount too.",
+      "`vault run --mount KEY` writes the secret to a private file, puts its path in the variable and where {KEY} appears, and deletes the file when the command ends. A binary file secret is decoded, a pasted key gets its final line break, other secrets stay variables, and a runner token can mount too.",
     ),
   },
   async () => {
@@ -849,7 +849,7 @@ test(
     ];
 
     const result = await step(
-      `dopbase run ${env.ref} --mount ANDROID_KEYSTORE,SSH_PRIVATE -- sh check.sh {SSH_PRIVATE}`,
+      `vault run ${env.ref} --mount ANDROID_KEYSTORE,SSH_PRIVATE -- sh check.sh {SSH_PRIVATE}`,
       async () => app.cli(["run", env.ref, ...mountArgs]),
     );
     const [keyPath = "", keystorePath = ""] = result.stdout.split("\n");
@@ -868,7 +868,7 @@ test(
 
     const token = await runnerToken(env);
     const ci = await step(
-      "DOPBASE_TOKEN=<runner token> dopbase run --mount …",
+      "DOPBASE_TOKEN=<runner token> vault run --mount …",
       async () =>
         app.cliRaw(["run", ...mountArgs], { env: await runnerEnv(token) }),
     );
@@ -879,14 +879,14 @@ test(
     });
 
     const missing = await step(
-      `dopbase run ${env.ref} --mount NO_SUCH_KEY -- true`,
+      `vault run ${env.ref} --mount NO_SUCH_KEY -- true`,
       async () =>
         app
           .cli(["run", env.ref, "--mount", "NO_SUCH_KEY", "--", "true"])
           .fails(1),
     );
     const leftOut = await step(
-      `dopbase run ${env.ref} --only API_KEY --mount SSH_PRIVATE -- true`,
+      `vault run ${env.ref} --only API_KEY --mount SSH_PRIVATE -- true`,
       async () =>
         app
           .cli([

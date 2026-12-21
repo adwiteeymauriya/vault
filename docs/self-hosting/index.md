@@ -8,10 +8,10 @@ description: "Run Vault as a self-hosted secrets manager with one executable, SQ
 Vault runs as one self-hosted executable with SQLite storage and an embedded Admin UI.
 
 ```bash
-dopbase server start
+vault server start
 ```
 
-Fresh startup prints a protected web setup link. Complete setup once; later starts reuse the instance. On a headless host, use `DOPBASE_ROOT_EMAIL=admin@dopbase.com dopbase server start` and save the generated password. Explicit CLI setup remains available. See [server setup](/cli/setup). Operators still need to configure networking, TLS, master-key storage, backups, monitoring, upgrades, and recovery.
+Fresh startup prints a protected web setup link. Complete setup once; later starts reuse the instance. On a headless host, use `DOPBASE_ROOT_EMAIL=admin@dopbase.com vault server start` and save the generated password. Explicit CLI setup remains available. See [server setup](/cli/setup). Operators still need to configure networking, TLS, master-key storage, backups, monitoring, upgrades, and recovery.
 
 ## What you operate
 

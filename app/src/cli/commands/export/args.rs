@@ -40,12 +40,12 @@ pub struct ExportArgs {
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase export payment-service/production --output .env.production
-  dopbase export payment-service/production --output secrets.toml
-  dopbase export payment-service/production --output secrets.json
-  dopbase export payment-service/production --stdout --format yaml
-  dopbase export payment-service/production --stdout --format docker
-  dopbase export payment-service/production --stdout --raw
-  dopbase export payment-service/production --stdout --only API_KEY,DATABASE_URL
-  secrets=$(dopbase export payment-service/production --stdout --format shell) && eval \"$secrets\"
+  vault export payment-service/production --output .env.production
+  vault export payment-service/production --output secrets.toml
+  vault export payment-service/production --output secrets.json
+  vault export payment-service/production --stdout --format yaml
+  vault export payment-service/production --stdout --format docker
+  vault export payment-service/production --stdout --raw
+  vault export payment-service/production --stdout --only API_KEY,DATABASE_URL
+  secrets=$(vault export payment-service/production --stdout --format shell) && eval \"$secrets\"
 ";

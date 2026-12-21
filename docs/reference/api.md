@@ -8,7 +8,7 @@ description: "Vault exposes a versioned REST API with a generated OpenAPI 3 spec
 Vault exposes the versioned REST API used by the CLI and embedded Admin UI.
 Fresh startup enters [automatic setup](/cli/setup); complete it before using
 authenticated endpoints.
-Enable API documentation with `dopbase server start --docs`. The generated OpenAPI 3
+Enable API documentation with `vault server start --docs`. The generated OpenAPI 3
 specification is then available from the running server:
 
 ```text
@@ -336,8 +336,8 @@ The chain columns are additive: the audit list keeps its shape and filters,
 and every item now carries `ipAddress`, `seq`, `prevHash`, and `recordHash`, so an exported
 record can serve as an anchor. Recomputing hashes from an export is not
 supported yet: the list returns metadata re-serialized, so it does not match
-the stored bytes the hash covers. Verification reads no secret values. `dopbase audit
-verify` runs the same check from the terminal, and `dopbase audit export`
+the stored bytes the hash covers. Verification reads no secret values. `vault audit
+verify` runs the same check from the terminal, and `vault audit export`
 streams the filtered list as JSON lines.
 
 ## People, groups, and agent tokens
@@ -407,7 +407,7 @@ is refused with `422` `TOKEN_REPLACE_INVALID`.
 - `GET /api/v1/environments/{id}/secrets/runtime` asks a browser session for
   the same recent password confirmation as reveal and export, and answers
   `403` `RECENT_AUTHENTICATION_REQUIRED` without it. CLI sessions, personal
-  tokens and runner tokens are not asked, so `dopbase run` works as before.
+  tokens and runner tokens are not asked, so `vault run` works as before.
 
 Runner exports require server support for runner access to the export endpoint.
 Update the server before or alongside the CLI; older servers reject the request.
@@ -547,7 +547,7 @@ user's link with `DELETE /api/v1/users/{id}/sso`.
 ## Compatibility
 
 `GET /api/v1/health` identifies the product, binary version, and API version.
-`dopbase connect` validates this response before changing local client
+`vault connect` validates this response before changing local client
 configuration.
 
 Every API response also carries `X-Dopbase-Version` with the server's version.

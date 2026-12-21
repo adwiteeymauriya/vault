@@ -28,7 +28,7 @@ function bump(version: string, part: "minor" | "patch"): string {
     : `${major}.${minor}.${patch! + 1}`;
 }
 
-/** A runner token for `env`, made with `dopbase token create`. */
+/** A runner token for `env`, made with `vault token create`. */
 async function runnerToken(env: Environment): Promise<string> {
   const created = await app
     .cli(["--json", "token", "create", env.ref, "--name", app.uniq("skew")])
@@ -37,7 +37,7 @@ async function runnerToken(env: Environment): Promise<string> {
 }
 
 /**
- * `dopbase run <ref>` through `proxy` with a runner token, printing `key`
+ * `vault run <ref>` through `proxy` with a runner token, printing `key`
  * from the child.
  */
 async function runThrough(
@@ -70,7 +70,7 @@ test(
   {
     tag: "@compat",
     annotation: about(
-      "Every request `dopbase run` sends carries `User-Agent: dopbase/<version>`, the same version the server reports, so the server can tell which CLI is calling.",
+      "Every request `vault run` sends carries `User-Agent: dopbase/<version>`, the same version the server reports, so the server can tell which CLI is calling.",
     ),
   },
   async () => {
@@ -80,7 +80,7 @@ test(
     const token = await runnerToken(env);
     const proxy = await VersionProxy.start(app.url);
     try {
-      await step(`dopbase run ${env.ref} through a recording proxy`, async () =>
+      await step(`vault run ${env.ref} through a recording proxy`, async () =>
         runThrough(proxy, env, token, "API_KEY"),
       );
       await step(`Every request says dopbase/${version}`, async () => {
@@ -99,7 +99,7 @@ test(
   {
     tag: "@compat",
     annotation: about(
-      "When responses say the server runs the next minor release, `dopbase run` still runs the command and prints one short warning on stderr, however many requests it made.",
+      "When responses say the server runs the next minor release, `vault run` still runs the command and prints one short warning on stderr, however many requests it made.",
     ),
   },
   async () => {
@@ -112,7 +112,7 @@ test(
     proxy.serverVersion = ahead;
     try {
       const result = await step(
-        `dopbase run ${env.ref} against a server reporting ${ahead}`,
+        `vault run ${env.ref} against a server reporting ${ahead}`,
         async () => runThrough(proxy, env, token, "API_KEY"),
       );
       await step("The command still runs", async () => {
@@ -121,7 +121,7 @@ test(
       await step("stderr has the warning exactly once", async () => {
         expect(warnings(result.stderr)).toBe(1);
         expect(result.stderr).toContain(
-          `Warning: The server runs Vault ${ahead} and this CLI is ${version}. Run \`dopbase update\`.`,
+          `Warning: The server runs Vault ${ahead} and this CLI is ${version}. Run \`vault update\`.`,
         );
       });
     } finally {
@@ -160,7 +160,7 @@ test(
       ];
       for (const [label, reported, extra] of cases) {
         proxy.serverVersion = reported;
-        const result = await step(`dopbase run against ${label}`, async () =>
+        const result = await step(`vault run against ${label}`, async () =>
           runThrough(proxy, env, token, "API_KEY", extra),
         );
         await step(`No warning for ${label}`, async () => {

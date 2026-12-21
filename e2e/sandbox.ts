@@ -290,7 +290,7 @@ async function main(): Promise<void> {
     }
     if (!token)
       notes.push(
-        "Sign the CLI in with dopbase login --browser and approve it in the Admin UI.",
+        "Sign the CLI in with vault login --browser and approve it in the Admin UI.",
       );
   } catch (error) {
     notes.push(`Setup stopped early: ${error}`);
@@ -310,10 +310,10 @@ async function main(): Promise<void> {
     `export DOPBASE_DATA_DIR=${join(root, "client-sandbox")}`,
     ...(token ? [`export DOPBASE_TOKEN=${token}`] : []),
     `alias dopbase=${bin}`,
-    "dopbase project list",
+    "vault project list",
   ];
   if (!args.empty && !args.from)
-    cli.push("dopbase secret list storefront/development");
+    cli.push("vault secret list storefront/development");
 
   console.log(
     [

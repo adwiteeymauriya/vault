@@ -15,7 +15,7 @@ test(
   async () => {
     const env = await app.make.environment();
     const created = await step(
-      `dopbase --json token create ${env.ref} --name deploy --expires-in 45d`,
+      `vault --json token create ${env.ref} --name deploy --expires-in 45d`,
       async () =>
         app
           .cli([
@@ -44,7 +44,7 @@ test(
       },
     );
     const human = await step(
-      `dopbase token create ${env.ref} --name ci`,
+      `vault token create ${env.ref} --name ci`,
       async () =>
         app.cli(["token", "create", env.ref, "--name", "ci"]).stdout(),
     );
@@ -56,7 +56,7 @@ test(
       },
     );
 
-    const list = await step(`dopbase --json token list ${env.ref}`, async () =>
+    const list = await step(`vault --json token list ${env.ref}`, async () =>
       app.cli(["--json", "token", "list", env.ref]).json<any[]>(),
     );
     await step("Both tokens are listed, without the secret part", async () => {
@@ -64,13 +64,13 @@ test(
       expect(JSON.stringify(list)).not.toContain(created.plaintextToken);
     });
     const revoked = await step(
-      `dopbase token revoke ${created.token.id}`,
+      `vault token revoke ${created.token.id}`,
       async () => app.cli(["token", "revoke", created.token.id]).stdout(),
     );
     await step("It says Revoked token", async () => {
       expect(revoked).toBe(`Revoked token ${created.token.id}.`);
     });
-    const table = await step(`dopbase token list ${env.ref}`, async () =>
+    const table = await step(`vault token list ${env.ref}`, async () =>
       app.cli(["token", "list", env.ref]).stdout(),
     );
     await step("The table shows deploy revoked and ci active", async () => {
@@ -83,7 +83,7 @@ test(
       expect(table).toMatch(/ci\s+tok_\w+\s+active/);
     });
     const bad = await step(
-      `dopbase token create ${env.ref} --name long --expires-in 400d`,
+      `vault token create ${env.ref} --name long --expires-in 400d`,
       async () =>
         app
           .cli([
@@ -101,7 +101,7 @@ test(
       expect(bad.stderr).toMatch(/365|expires/i);
     });
     const never = await step(
-      `dopbase token create ${env.ref} --name forever --expires-in never`,
+      `vault token create ${env.ref} --name forever --expires-in never`,
       async () =>
         app
           .cli([
@@ -126,7 +126,7 @@ test(
   {
     tag: ["@tokens", "@run"],
     annotation: about(
-      "A runner token works with `dopbase run` until `token revoke`; after that run fails with an authentication error and never starts the child.",
+      "A runner token works with `vault run` until `token revoke`; after that run fails with an authentication error and never starts the child.",
     ),
   },
   async () => {
@@ -140,17 +140,17 @@ test(
       created.plaintextToken,
       await tempDir(app, "token"),
     );
-    await step("DOPBASE_TOKEN=dbs_… dopbase run -- … works", async () => {
+    await step("DOPBASE_TOKEN=dbs_… vault run -- … works", async () => {
       const result = await app
         .cliRaw(["run", "--", ...printVar("API_KEY")], { env: ci })
         .stdout();
       expect(result).toBe(value);
     });
-    await step(`dopbase token revoke ${created.token.id}`, async () => {
+    await step(`vault token revoke ${created.token.id}`, async () => {
       await app.cli(["token", "revoke", created.token.id]).ok();
     });
     const refused = await step(
-      "DOPBASE_TOKEN=dbs_… dopbase run -- … after revoke",
+      "DOPBASE_TOKEN=dbs_… vault run -- … after revoke",
       async () =>
         app
           .cliRaw(["run", "--", "sh", "-c", "echo started"], {
@@ -183,7 +183,7 @@ test(
     const project = await app.make.project();
     await grant(app, member, "write", { project: project.name });
     const created = await step(
-      `dopbase --json token personal create --name laptop --level metadata --project ${project.name}`,
+      `vault --json token personal create --name laptop --level metadata --project ${project.name}`,
       async () =>
         app
           .cli(
@@ -212,7 +212,7 @@ test(
       },
     );
     const human = await step(
-      "dopbase token personal create --name reader",
+      "vault token personal create --name reader",
       async () =>
         app
           .cli(["token", "personal", "create", "--name", "reader"], {
@@ -228,7 +228,7 @@ test(
         expect(human).toMatch(/Token:\s+dpp_\S+/);
       },
     );
-    const list = await step("dopbase --json token personal list", async () =>
+    const list = await step("vault --json token personal list", async () =>
       app
         .cli(["--json", "token", "personal", "list"], { as: member })
         .json<any[]>(),
@@ -237,7 +237,7 @@ test(
       expect(list.map((t) => t.name).sort()).toEqual(["laptop", "reader"]);
     });
     const revoked = await step(
-      `dopbase token personal revoke ${created.token.id}`,
+      `vault token personal revoke ${created.token.id}`,
       async () =>
         app
           .cli(["token", "personal", "revoke", created.token.id], {
@@ -248,7 +248,7 @@ test(
     await step("It says Revoked personal token", async () => {
       expect(revoked).toBe(`Revoked personal token ${created.token.id}.`);
     });
-    const table = await step("dopbase token personal list", async () =>
+    const table = await step("vault token personal list", async () =>
       app.cli(["token", "personal", "list"], { as: member }).stdout(),
     );
     await step("laptop shows revoked", async () => {
@@ -275,7 +275,7 @@ test(
       expect(refused.stderr).toMatch(/^Error: AUTHENTICATION_INVALID: /);
     });
     const root = await step(
-      "dopbase token personal create --name x as root",
+      "vault token personal create --name x as root",
       async () =>
         app.cli(["token", "personal", "create", "--name", "x"]).fails(1),
     );
@@ -325,7 +325,7 @@ test(
     );
 
     await step(
-      `DOPBASE_TOKEN=dpp_… dopbase secret list ${inScope.ref}`,
+      `DOPBASE_TOKEN=dpp_… vault secret list ${inScope.ref}`,
       async () => {
         const keys = await app
           .cliRaw(["--json", "secret", "list", inScope.ref], { env })
@@ -334,7 +334,7 @@ test(
       },
     );
     const projects = await step(
-      "DOPBASE_TOKEN=dpp_… dopbase project list",
+      "DOPBASE_TOKEN=dpp_… vault project list",
       async () =>
         app.cliRaw(["--json", "project", "list"], { env }).json<any[]>(),
     );
@@ -342,7 +342,7 @@ test(
       expect(projects.map((p) => p.name)).toEqual([inScope.projectName]);
     });
     const outside = await step(
-      `DOPBASE_TOKEN=dpp_… dopbase secret list ${outOfScope.ref}`,
+      `DOPBASE_TOKEN=dpp_… vault secret list ${outOfScope.ref}`,
       async () =>
         app.cliRaw(["secret", "list", outOfScope.ref], { env }).fails(1),
     );
@@ -351,7 +351,7 @@ test(
       expect(outside.stderr).toMatch(/^Error: ENVIRONMENT_NOT_FOUND: /);
     });
     const values = await step(
-      `DOPBASE_TOKEN=dpp_… dopbase export ${inScope.ref} --stdout`,
+      `DOPBASE_TOKEN=dpp_… vault export ${inScope.ref} --stdout`,
       async () =>
         app.cliRaw(["export", inScope.ref, "--stdout"], { env }).fails(1),
     );
@@ -360,7 +360,7 @@ test(
       expect(values.stdout).toBe("");
     });
     const write = await step(
-      `DOPBASE_TOKEN=dpp_… dopbase secret set ${inScope.ref} NEW --stdin`,
+      `DOPBASE_TOKEN=dpp_… vault secret set ${inScope.ref} NEW --stdin`,
       async () =>
         app
           .cliRaw(["secret", "set", inScope.ref, "NEW", "--stdin"], {
@@ -390,7 +390,7 @@ test(
   async () => {
     const env = await app.make.environment();
     const created = await step(
-      `dopbase --json token create ${env.ref} --name deploy --role runner`,
+      `vault --json token create ${env.ref} --name deploy --role runner`,
       async () =>
         app
           .cli([
@@ -410,7 +410,7 @@ test(
       expect(created.token.environmentId).toBe(env.id);
     });
     const refused = await step(
-      `dopbase token create ${env.ref} --name admin --role admin`,
+      `vault token create ${env.ref} --name admin --role admin`,
       async () =>
         app
           .cli([
@@ -450,7 +450,7 @@ test(
     await app.make.secret(target, "API_KEY");
 
     const created = await step(
-      "dopbase --json token personal create --name siem --audit, as an Auditor",
+      "vault --json token personal create --name siem --audit, as an Auditor",
       async () =>
         app
           .cli(
@@ -472,7 +472,7 @@ test(
       expect(created.token.scopeType).toBe("audit");
     });
     const human = await step(
-      "dopbase token personal create --name siem-2 --audit, as an Auditor",
+      "vault token personal create --name siem-2 --audit, as an Auditor",
       async () =>
         app
           .cli(["token", "personal", "create", "--name", "siem-2", "--audit"], {
@@ -491,7 +491,7 @@ test(
       await tempDir(app, "audit"),
     );
     const page = await step(
-      "DOPBASE_TOKEN=dpp_… dopbase --json audit list",
+      "DOPBASE_TOKEN=dpp_… vault --json audit list",
       async () => app.cliRaw(["--json", "audit", "list"], { env }).json(),
     );
     await step("The audit token reads audit events", async () => {
@@ -501,7 +501,7 @@ test(
     // empty list through the token comes from the token's audit scope.
     await grant(app, auditor, "metadata", { project: target.projectName });
     const own = await step(
-      "dopbase --json project list, as the Auditor with a metadata grant",
+      "vault --json project list, as the Auditor with a metadata grant",
       async () =>
         app.cli(["--json", "project", "list"], { as: auditor }).json<any[]>(),
     );
@@ -509,7 +509,7 @@ test(
       expect(own.map((p) => p.name)).toContain(target.projectName);
     });
     const projects = await step(
-      "DOPBASE_TOKEN=dpp_… dopbase --json project list",
+      "DOPBASE_TOKEN=dpp_… vault --json project list",
       async () =>
         app.cliRaw(["--json", "project", "list"], { env }).json<any[]>(),
     );
@@ -518,7 +518,7 @@ test(
     });
 
     const dataToken = await step(
-      "dopbase token personal create --name data, as an Auditor",
+      "vault token personal create --name data, as an Auditor",
       async () =>
         app
           .cli(["token", "personal", "create", "--name", "data"], {
@@ -532,7 +532,7 @@ test(
       );
     });
     const memberAudit = await step(
-      "dopbase token personal create --name siem --audit, as a Member",
+      "vault token personal create --name siem --audit, as a Member",
       async () =>
         app
           .cli(["token", "personal", "create", "--name", "siem", "--audit"], {

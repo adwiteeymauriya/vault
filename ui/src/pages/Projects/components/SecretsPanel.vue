@@ -527,7 +527,7 @@ async function confirmDelete(): Promise<void> {
         <p v-if="canRead" class="max-w-md text-sm text-ink-faint">
           Once secrets are here,
           <span class="font-mono"
-            >dopbase run {{ projectName }}/{{ environmentName }}</span
+            >vault run {{ projectName }}/{{ environmentName }}</span
           >
           works for you too.
         </p>

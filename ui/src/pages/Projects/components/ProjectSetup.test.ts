@@ -84,8 +84,8 @@ describe("ProjectSetup", () => {
     checkbox.dispatchEvent(new Event("change"));
     await nextTick();
 
-    expect(host.textContent).toContain("dopbase env create payments/stag");
-    expect(host.textContent).toContain("dopbase run payments/stag --");
+    expect(host.textContent).toContain("vault env create payments/stag");
+    expect(host.textContent).toContain("vault run payments/stag --");
   });
 
   it("links each side card to the route it was given", () => {

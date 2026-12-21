@@ -195,7 +195,7 @@ async fn factory_reset_rejects_remote_and_json_modes_before_touching_local_state
       .await
       .unwrap_err()
       .to_string(),
-    "--server cannot be used with local `dopbase admin` commands"
+    "--server cannot be used with local `vault admin` commands"
   );
 
   let json =
@@ -205,7 +205,7 @@ async fn factory_reset_rejects_remote_and_json_modes_before_touching_local_state
       .await
       .unwrap_err()
       .to_string(),
-    "--json cannot be used with `dopbase admin factory-reset`"
+    "--json cannot be used with `vault admin factory-reset`"
   );
 }
 
@@ -760,7 +760,7 @@ mod passcode {
   use super::super::support::{EMAIL, Fixture, command, failure, output, success};
   use serde_json::{Value, json};
 
-  /// Runs `dopbase admin passcode` against the fixture's data directory,
+  /// Runs `vault admin passcode` against the fixture's data directory,
   /// the way an operator on the server machine would.
   async fn run(
     fixture: &Fixture,
@@ -1008,7 +1008,7 @@ mod passcode {
         .await
         .unwrap_err()
         .to_string(),
-      "--server cannot be used with local `dopbase admin` commands"
+      "--server cannot be used with local `vault admin` commands"
     );
   }
 }

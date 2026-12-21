@@ -41,7 +41,7 @@ use crate::{
 const MAX_KEY_BYTES: usize = 128;
 /// The largest final value of one secret, the same limit stored values have.
 pub const MAX_RESOLVED_VALUE_BYTES: usize = 64 * 1024;
-/// The largest environment after resolving, counted as `dopbase run`
+/// The largest environment after resolving, counted as `vault run`
 /// counts it: key bytes plus value bytes, file secrets included.
 pub const MAX_RESOLVED_COLLECTION_BYTES: usize = MAX_SECRET_COLLECTION_BYTES;
 

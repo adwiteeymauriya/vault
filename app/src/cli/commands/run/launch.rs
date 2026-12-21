@@ -1,4 +1,4 @@
-//! What `dopbase run` starts once the secrets are ready.
+//! What `vault run` starts once the secrets are ready.
 //!
 //! `-- <command>` is a program and its arguments, as typed. `--command` is
 //! one string for a shell, so `$NAME`, `&&` and pipes work inside it: the

@@ -4,7 +4,7 @@ import { useAuthStore } from "~/stores/auth.store";
 import { ApiError } from "~/services/http.client";
 
 /**
- * Launch: `dopbase admin passcode` prints a link to this page with the
+ * Launch: `vault admin passcode` prints a link to this page with the
  * account and passcode in the URL fragment, which never reaches the server
  * or its logs. The controller wipes the address bar, trades the passcode for
  * a session, and opens Projects.
@@ -58,9 +58,9 @@ export function useLaunchController() {
     const status = cause instanceof ApiError ? cause.status : 0;
     canRetry.value = status !== 401 && status !== 429;
     if (status === 401)
-      return "This link has expired or was already used. Run dopbase admin passcode on the server for a new one.";
+      return "This link has expired or was already used. Run vault admin passcode on the server for a new one.";
     if (status === 429)
-      return "Too many tries for this account. Wait a few minutes, then run dopbase admin passcode on the server again.";
+      return "Too many tries for this account. Wait a few minutes, then run vault admin passcode on the server again.";
     return "The server didn't answer, so the link wasn't checked. It still works until it expires, so try again in a moment.";
   }
 

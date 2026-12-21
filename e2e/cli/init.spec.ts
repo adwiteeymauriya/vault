@@ -33,7 +33,7 @@ test(
       `# shop settings\nAPI_KEY=${apiKey}\nDATABASE_URL=${dbUrl}\n`,
     );
     const result = await step(
-      `dopbase --json init ${project}/dev --from .env`,
+      `vault --json init ${project}/dev --from .env`,
       async () =>
         app.cli(["--json", "init", `${project}/dev`, "--from", file]).json(),
     );
@@ -54,7 +54,7 @@ test(
         "DATABASE_URL",
       ]);
     });
-    await step("dopbase run sees the imported values", async () => {
+    await step("vault run sees the imported values", async () => {
       expect(await injected(app, `${project}/dev`, "API_KEY")).toBe(apiKey);
       expect(await injected(app, `${project}/dev`, "DATABASE_URL")).toBe(dbUrl);
     });
@@ -66,7 +66,7 @@ test(
       `TOKEN: ${app.value()}\n`,
     );
     const human = await step(
-      `dopbase init ${other}/prod --from secrets.yaml`,
+      `vault init ${other}/prod --from secrets.yaml`,
       async () => app.cli(["init", `${other}/prod`, "--from", yaml]).stdout(),
     );
     await step("It says Initialized and counts 1 secret", async () => {
@@ -89,10 +89,8 @@ test(
     const apiKey = app.value();
     const repo = await tempDir(app, "repo");
     const file = await writeTemp(app, ".env", `API_KEY=${apiKey}\n`);
-    await step(
-      `dopbase init ${project}/dev --from .env, in the repo`,
-      async () =>
-        app.cli(["init", `${project}/dev`, "--from", file], { cwd: repo }).ok(),
+    await step(`vault init ${project}/dev --from .env, in the repo`, async () =>
+      app.cli(["init", `${project}/dev`, "--from", file], { cwd: repo }).ok(),
     );
     await step(
       "dopbase.json names the server, project and environment",
@@ -139,7 +137,7 @@ test(
     const existing = await app.make.environment({ name: "dev" });
     const file = await writeTemp(app, ".env", `API_KEY=${app.value()}\n`);
     const ref = `${existing.projectName}/staging`;
-    const result = await step(`dopbase init ${ref} --from .env`, async () =>
+    const result = await step(`vault init ${ref} --from .env`, async () =>
       app.cli(["init", ref, "--from", file]).fails(1),
     );
     await step("It says a project with this name already exists", async () => {
@@ -170,7 +168,7 @@ test(
     const project = app.uniq("api");
     const value = app.value();
     const piped = await step(
-      `cat secrets.json | dopbase --json init ${project}/dev --from - --format json`,
+      `cat secrets.json | vault --json init ${project}/dev --from - --format json`,
       async () =>
         app
           .cli(
@@ -194,7 +192,7 @@ test(
       expect(await injected(app, `${project}/dev`, "API_KEY")).toBe(value);
     });
     const noFormat = await step(
-      `dopbase init ${app.uniq("x")}/dev --from - without --format`,
+      `vault init ${app.uniq("x")}/dev --from - without --format`,
       async () =>
         app
           .cli(["init", `${app.uniq("x")}/dev`, "--from", "-"], {
@@ -206,7 +204,7 @@ test(
       expect(noFormat.stderr).toContain("--format");
     });
     const missing = await step(
-      `dopbase init ${app.uniq("x")}/dev --from missing.env`,
+      `vault init ${app.uniq("x")}/dev --from missing.env`,
       async () =>
         app
           .cli([
@@ -221,7 +219,7 @@ test(
       expect(missing.stderr).toContain("missing.env");
     });
     const bare = await step(
-      "dopbase init with no arguments and no terminal",
+      "vault init with no arguments and no terminal",
       async () => app.cli(["init"]).fails(1),
     );
     await step("Interactive init needs a terminal", async () => {
@@ -263,7 +261,7 @@ test(
     const { dir, toml } = await folderWithProjectFile();
     const file = await writeTemp(app, ".env", `API_KEY=${app.value()}\n`);
     const result = await step(
-      `dopbase init ${project}/dev --from .env, answering y to "Replace"`,
+      `vault init ${project}/dev --from .env, answering y to "Replace"`,
       async () =>
         pty(["init", `${project}/dev`, "--from", file], {
           env: await rootEnv(),
@@ -298,7 +296,7 @@ test(
     const { dir, toml } = await folderWithProjectFile();
     const file = await writeTemp(app, ".env", `API_KEY=${app.value()}\n`);
     const result = await step(
-      `dopbase init ${project}/dev --from .env, no terminal`,
+      `vault init ${project}/dev --from .env, no terminal`,
       async () =>
         app.cli(["init", `${project}/dev`, "--from", file], { cwd: dir }).ok(),
     );
@@ -319,7 +317,7 @@ test(
   {
     tag: "@init",
     annotation: about(
-      "The closing hint is `dopbase run -- <your-command>` after init linked the folder, and names project/environment when it didn't.",
+      "The closing hint is `vault run -- <your-command>` after init linked the folder, and names project/environment when it didn't.",
     ),
   },
   async () => {
@@ -333,7 +331,7 @@ test(
     await writeFile(join(plain, ".env"), `API_KEY=${app.value()}\n`);
     const linkedProject = app.uniq("shop");
     const linked = await step(
-      "dopbase init in an empty folder with a .env",
+      "vault init in an empty folder with a .env",
       async () =>
         pty(["init"], {
           env: await rootEnv(),
@@ -341,16 +339,16 @@ test(
           steps: answers(linkedProject),
         }),
     );
-    await step("The hint is dopbase run -- <your-command>", async () => {
+    await step("The hint is vault run -- <your-command>", async () => {
       expect(linked.code).toBe(0);
-      expect(linked.output).toContain("dopbase run -- <your-command>");
+      expect(linked.output).toContain("vault run -- <your-command>");
     });
 
     const { dir } = await folderWithProjectFile();
     await writeFile(join(dir, ".env"), `API_KEY=${app.value()}\n`);
     const unlinkedProject = app.uniq("shop");
     const unlinked = await step(
-      'dopbase init in a folder with a dopbase.toml, answering n to "Replace"',
+      'vault init in a folder with a dopbase.toml, answering n to "Replace"',
       async () =>
         pty(["init"], {
           env: await rootEnv(),
@@ -365,7 +363,7 @@ test(
     await step("The hint names the project and environment", async () => {
       expect(unlinked.code).toBe(0);
       expect(unlinked.output).toContain(
-        `dopbase run ${unlinkedProject}/local -- <your-command>`,
+        `vault run ${unlinkedProject}/local -- <your-command>`,
       );
     });
   },

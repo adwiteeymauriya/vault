@@ -108,13 +108,13 @@ The file is removed from this server; copies you downloaded aren't affected.
 
 ## Restoring on first-run setup
 
-On fresh storage, `dopbase server start` without `DOPBASE_ROOT_EMAIL` opens
+On fresh storage, `vault server start` without `DOPBASE_ROOT_EMAIL` opens
 the same protected setup flow. Explicit `server setup --web` remains useful
 when an email is set or the web UI is disabled. During restoration, avoid
 automatic root creation so the backup supplies the original accounts.
 
 When initializing a brand-new Vault instance, start the existing web setup
-listener with `dopbase server setup --web`. It prints a setup link and token.
+listener with `vault server setup --web`. It prints a setup link and token.
 
 1. Open the setup link in your browser.
 2. Switch to **Restore a backup**.

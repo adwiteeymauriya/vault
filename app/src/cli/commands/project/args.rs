@@ -2,32 +2,32 @@ use clap::Subcommand;
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase project create payment-service
-  dopbase project list
-  dopbase project show payment-service
-  dopbase project rename payment-service payments
-  dopbase project delete payment-service
+  vault project create payment-service
+  vault project list
+  vault project show payment-service
+  vault project rename payment-service payments
+  vault project delete payment-service
 ";
 const CREATE_HELP: &str = "\
 Examples:
-  dopbase project create payment-service
+  vault project create payment-service
 ";
 const LIST_HELP: &str = "\
 Examples:
-  dopbase project list
+  vault project list
 ";
 const SHOW_HELP: &str = "\
 Examples:
-  dopbase project show payment-service
+  vault project show payment-service
 ";
 const RENAME_HELP: &str = "\
 Examples:
-  dopbase project rename payment-service payments
+  vault project rename payment-service payments
 ";
 const DELETE_HELP: &str = "\
 Examples:
-  dopbase project delete payment-service
-  dopbase project delete payment-service --yes
+  vault project delete payment-service
+  vault project delete payment-service --yes
 ";
 
 #[derive(Subcommand, Debug)]

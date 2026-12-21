@@ -178,7 +178,7 @@ export async function stepOn<T>(
 }
 
 /**
- * Runs `dopbase login --browser` through `start` and answers the code it
+ * Runs `vault login --browser` through `start` and answers the code it
  * prints over `approver`'s API session, the way a person would in the Admin
  * UI. Resolves with the CLI's result once it exits.
  */
@@ -407,7 +407,7 @@ export class App {
 
   /**
    * Signs a CLI client dir in as `account` the way a person would with
-   * `dopbase login --browser`: read the code, approve it in a browser
+   * `vault login --browser`: read the code, approve it in a browser
    * session, wait for the CLI to finish. Done once per account per file.
    */
   cliLogin(account: Account): Promise<string> {
@@ -426,7 +426,7 @@ export class App {
         );
         if (result.code !== 0) {
           throw new Error(
-            `dopbase login --browser for ${account.email} failed (exit ${result.code}):\n${result.stderr}`,
+            `vault login --browser for ${account.email} failed (exit ${result.code}):\n${result.stderr}`,
           );
         }
         return dir;

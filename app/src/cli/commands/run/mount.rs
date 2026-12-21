@@ -1,4 +1,4 @@
-//! `dopbase run --mount`: secrets handed to the command as files.
+//! `vault run --mount`: secrets handed to the command as files.
 //!
 //! Some tools only take a path: `ssh -i`, a Java keystore, a service account
 //! file. A mounted secret is written to a file only the current user can
@@ -6,7 +6,7 @@
 //! after `--` is replaced by it. A `--command` string is left alone: it
 //! reads the path from `$KEY`. A binary file secret is decoded first.
 //!
-//! A plain `dopbase run` replaces itself with the command. A mounted run
+//! A plain `vault run` replaces itself with the command. A mounted run
 //! can't, because something has to delete the files afterwards, so Vault
 //! stays alive as the parent, passes the terminal through, and exits with
 //! the command's exit code. `supervise` decides how signals reach it.

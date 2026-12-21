@@ -179,7 +179,7 @@ test(
 
     let token = "";
     await step(
-      "The teammate makes a personal token with `dopbase token personal create`",
+      "The teammate makes a personal token with `vault token personal create`",
       async () => {
         const created = await app
           .cli(
@@ -206,7 +206,7 @@ test(
     const laptop = await tempDir(app, "laptop");
 
     await step(
-      "Their app runs with `dopbase run billing/local` and gets API_KEY",
+      "Their app runs with `vault run billing/local` and gets API_KEY",
       async () => {
         const out = await app
           .cliRaw(["run", envs.local!.ref, "--", ...printVar("API_KEY")], {
@@ -218,7 +218,7 @@ test(
     );
 
     await step(
-      "`dopbase access` shows read on local and nothing else",
+      "`vault access` shows read on local and nothing else",
       async () => {
         const out = await app.cli(["access"], { as: member }).stdout();
         expect(out).toMatch(

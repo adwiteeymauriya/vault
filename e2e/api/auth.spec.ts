@@ -264,7 +264,7 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "A passcode from `dopbase admin passcode` trades for a browser session once; the same passcode again, or a wrong one, is 401.",
+      "A passcode from `vault admin passcode` trades for a browser session once; the same passcode again, or a wrong one, is 401.",
     ),
   },
   async () => {

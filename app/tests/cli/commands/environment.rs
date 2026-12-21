@@ -613,7 +613,7 @@ async fn env_clone_keeps_a_completed_clone_when_the_final_list_fails() {
     "{stderr}"
   );
   assert!(
-    stderr.contains("dopbase env list payment-service"),
+    stderr.contains("vault env list payment-service"),
     "{stderr}"
   );
   assert!(state.recorded().contains(&"import:env_100003".into()));

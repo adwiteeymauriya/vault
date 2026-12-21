@@ -20,17 +20,17 @@ impl fmt::Display for InitializationRequired {
         "This instance needs setup before it can start.\n\n",
         "For automatic setup with the web UI disabled, set DOPBASE_ROOT_EMAIL to the root email.\n\n",
         "Choose a setup method:\n",
-        "  dopbase server setup\n",
+        "  vault server setup\n",
         "    Guided setup in this terminal.\n\n",
-        "  dopbase server setup --email admin@dopbase.com\n",
+        "  vault server setup --email admin@dopbase.com\n",
         "    Set up without prompts. A generated password will be shown once.\n\n",
-        "  dopbase server setup --web\n",
+        "  vault server setup --web\n",
         "    Set up through the web interface.\n\n",
         "For custom setup, see https://docs.dopbase.com.\n\n",
         "Use the same --data-dir and --config options for setup and start.\n\n",
         "Server config: {}\n",
         "Settings include the host, port, public URL, shutdown grace period, API docs, and master key file.\n",
-        "Run `dopbase server start --help` for CLI options.\n\n",
+        "Run `vault server start --help` for CLI options.\n\n",
         "Data: {}"
       ),
       self.config_path.display(),
@@ -57,7 +57,7 @@ pub async fn require_initialized(config: &ServerConfig) -> Result<()> {
 pub(crate) async fn require_uninitialized(config: &ServerConfig) -> Result<()> {
   if !initialization_required(config).await? {
     bail!(
-      "This instance has already been initialized. Use `dopbase admin reset-password` for password recovery.\nData: {}",
+      "This instance has already been initialized. Use `vault admin reset-password` for password recovery.\nData: {}",
       config.data_dir.display()
     );
   }

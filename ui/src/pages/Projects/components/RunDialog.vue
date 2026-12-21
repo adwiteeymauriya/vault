@@ -76,7 +76,7 @@ const {
           Tip: run
           <code class="font-mono text-ink">{{ defaultCommand }}</code>
           once, and a plain
-          <code class="font-mono text-ink">dopbase run -- npm start</code>
+          <code class="font-mono text-ink">vault run -- npm start</code>
           picks this environment.
         </p>
       </DbExpand>

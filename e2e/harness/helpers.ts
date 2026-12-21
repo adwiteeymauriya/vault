@@ -1,5 +1,5 @@
 // Small helpers every suite uses: temp dirs, CLI env for a token, a child
-// command for `dopbase run`, and access grants made as root. Setup calls
+// command for `vault run`, and access grants made as root. Setup calls
 // here pass { record: false }, so they never count toward coverage.
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { join } from "node:path";
@@ -12,7 +12,7 @@ export async function tempDir(app: App, prefix: string): Promise<string> {
   return mkdtemp(join(base, `${prefix}-`));
 }
 
-/** `sh -c` that prints one variable with no newline, for `dopbase run`. */
+/** `sh -c` that prints one variable with no newline, for `vault run`. */
 export function printVar(name: string): string[] {
   return ["sh", "-c", `printf %s "$${name}"`];
 }

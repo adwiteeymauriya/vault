@@ -1,4 +1,4 @@
-//! `dopbase restore` takes a 0.1.x backup and upgrades it on the way in.
+//! `vault restore` takes a 0.1.x backup and upgrades it on the way in.
 //! These build real 0.1.x backups (the legacy migrations plus seed data,
 //! encrypted with another server's key) and restore them during setup and
 //! onto a running instance. Here to prove the 0.2.0 upgrade safe; drop

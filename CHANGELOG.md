@@ -2,6 +2,15 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.13 - 2026-12-21
+
+- Add optional OpenBao KV v2 read compatibility for Doco-CD, using Vault's existing scoped tokens and folder grants.
+- Add Pocket ID sign-in support. OIDC remains disabled by default.
+- Add a bearer-authenticated MCP endpoint for secret metadata and signed-in links. Optional public links let someone reveal a text secret once.
+- Add optional rotation webhooks that notify receivers of committed secret changes without sending values.
+
+Back up the data directory and master key before upgrading. Public sharing, OpenBao compatibility, and rotation webhooks require server configuration.
+
 ## 0.2.12 - 2026-12-20
 
 Browse subfolders in the Admin UI and share links that preserve the selected folder and filter. Search accessible folders by key name with `dopbase secret search PROJECT/ENVIRONMENT api,token` or list every accessible key with `dopbase secret list PROJECT/ENVIRONMENT --recursive`. Results include paths and key names only. Upgrade both the CLI and server for recursive search. Plain lists and runtime selection stay scoped to one folder.

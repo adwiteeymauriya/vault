@@ -2,6 +2,10 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.18 - 2026-12-21
+
+The password-reset page uses an example email address and tells admins to substitute their root account email.
+
 ## 0.2.17 - 2026-12-21
 
 Use `vault` as the primary CLI command. The macOS and Linux release installer and container also provide `dopbase` for existing scripts. The Admin UI and documentation, including the password-reset page, show the new command.

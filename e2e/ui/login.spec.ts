@@ -190,7 +190,7 @@ test(
         page.getByRole("heading", { name: "Reset your password" }),
       ).toBeVisible();
       await expect(
-        page.getByText("vault admin reset-password root@dopbase.com"),
+        page.getByText("vault admin reset-password root@example.com"),
       ).toBeVisible();
     });
     await step("Click Back to sign in", async () => {

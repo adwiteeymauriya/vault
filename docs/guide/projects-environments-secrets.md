@@ -21,9 +21,9 @@ and every project also receives an immutable ID.
 Manage projects explicitly:
 
 ```bash
-dopbase project create payment-service
-dopbase project list
-dopbase project show payment-service
+vault project create payment-service
+vault project list
+vault project show payment-service
 ```
 
 ## Environments
@@ -45,9 +45,9 @@ same key can have a different encrypted value in each environment.
 Create and inspect environments with:
 
 ```bash
-dopbase env create payment-service/staging
-dopbase env list payment-service
-dopbase env show payment-service/staging
+vault env create payment-service/staging
+vault env list payment-service
+vault env show payment-service/staging
 ```
 
 ## Explicit targeting
@@ -57,8 +57,8 @@ configuration file to the repository. Instead, commands accept either a
 readable environment reference or immutable ID:
 
 ```bash
-dopbase secret list payment-service/staging
-dopbase secret list env_190482
+vault secret list payment-service/staging
+vault secret list env_190482
 ```
 
 The environment identifies its project, so callers do not select both. Use the
@@ -84,9 +84,9 @@ records allow one secret to be updated, audited, versioned, revealed, or rolled
 back without replacing everything else.
 
 ```bash
-dopbase secret set payment-service/staging DATABASE_URL
-dopbase secret get payment-service/staging DATABASE_URL
-dopbase secret get payment-service/staging DATABASE_URL --reveal
+vault secret set payment-service/staging DATABASE_URL
+vault secret get payment-service/staging DATABASE_URL
+vault secret get payment-service/staging DATABASE_URL --reveal
 ```
 
 Reading metadata does not reveal a value. Reveal operations are explicit,
@@ -114,8 +114,8 @@ In the Admin UI, choose **Text**, then **Generate** in **Add secret** or
 | AES-128 key    | 24 characters, decodes to 16 bytes | `base64:16`    |
 
 ```bash
-dopbase secret set payment-service/production SESSION_SECRET --generate
-dopbase secret set payment-service/production PAYLOAD_KEY --generate=base64:32
+vault secret set payment-service/production SESSION_SECRET --generate
+vault secret set payment-service/production PAYLOAD_KEY --generate=base64:32
 ```
 
 To rotate a generated secret, generate it again. The new value is stored as a
@@ -133,8 +133,8 @@ Android keystore, a service account `.json`. A file is stored in a secret like
 any other value, with its own key, versions and audit trail:
 
 ```bash
-dopbase secret set payment-service/production TLS_CERT --file ./server.pem
-dopbase secret set mobile/production ANDROID_KEYSTORE --file ./release.jks
+vault secret set payment-service/production TLS_CERT --file ./server.pem
+vault secret set mobile/production ANDROID_KEYSTORE --file ./release.jks
 ```
 
 In the Admin UI, choose **File** in **Add secret** or **Edit value**, then drop
@@ -157,14 +157,14 @@ type is accepted. A text file can be up to 64 KB, and a binary file up to
 To get the file back, use **Download file** in the secret's menu, or:
 
 ```bash
-dopbase secret get payment-service/production TLS_CERT --reveal --output ./server.pem
+vault secret get payment-service/production TLS_CERT --reveal --output ./server.pem
 ```
 
 Either way you get the bytes you uploaded. A binary file is decoded first.
 `--output` writes a file only you can read and keeps an existing file unless
 you pass `--force`.
 
-A running app gets a file secret the same way as any other: `dopbase run` puts
+A running app gets a file secret the same way as any other: `vault run` puts
 the stored text in the variable, which is base64 for a binary file. When a
 tool needs a path instead, [mount the secret as a
 file](./run-an-application#give-a-command-a-file).
@@ -181,8 +181,8 @@ encryption as the current value, so you can see who changed a secret and when,
 and restore an earlier value:
 
 ```bash
-dopbase secret history payment-service/staging DATABASE_URL
-dopbase secret rollback payment-service/staging DATABASE_URL 3
+vault secret history payment-service/staging DATABASE_URL
+vault secret rollback payment-service/staging DATABASE_URL 3
 ```
 
 A rollback saves the earlier value as a new version. If `DATABASE_URL` is at

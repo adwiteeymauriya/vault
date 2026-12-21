@@ -11,7 +11,7 @@ pub struct LoginRequest {
   pub password: String,
   pub session_kind: SessionKind,
 }
-/// A launch passcode from `dopbase admin passcode`, as the `/launch` page
+/// A launch passcode from `vault admin passcode`, as the `/launch` page
 /// read it from its link.
 #[derive(Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]

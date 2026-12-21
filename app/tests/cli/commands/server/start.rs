@@ -143,7 +143,7 @@ fn automatic_start_validates_email_and_failures_before_creating_an_account() {
         .output()
         .unwrap(),
       if email.is_empty() {
-        "dopbase server setup"
+        "vault server setup"
       } else {
         "DOPBASE_ROOT_EMAIL must contain a valid email address"
       },
@@ -195,7 +195,7 @@ async fn failed_automatic_credential_delivery_preserves_initialization_and_stops
     .unwrap();
   assert_eq!(output.status.code(), Some(1));
   let error = String::from_utf8(output.stderr).unwrap();
-  assert!(error.contains("dopbase admin reset-password"), "{error}");
+  assert!(error.contains("vault admin reset-password"), "{error}");
   let storage = db(directory.path()).await;
   let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM users")
     .fetch_one(storage.pool())

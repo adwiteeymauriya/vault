@@ -193,7 +193,7 @@ async fn personal(
           "Store this token now. Vault will not show it again. Use it as DOPBASE_TOKEN.",
         );
         output::print_info(
-          "The token never reaches more than you do. Run dopbase access with it to see what it reaches now.",
+          "The token never reaches more than you do. Run vault access with it to see what it reaches now.",
         );
       }
     }

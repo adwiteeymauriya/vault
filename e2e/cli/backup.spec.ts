@@ -30,7 +30,7 @@ test(
   {
     tag: "@backup",
     annotation: about(
-      "`dopbase backup --output` saves a .dop snapshot on the server and downloads it; the file holds no secret value in plain text.",
+      "`vault backup --output` saves a .dop snapshot on the server and downloads it; the file holds no secret value in plain text.",
     ),
   },
   async () => {
@@ -38,7 +38,7 @@ test(
     const value = await app.make.secret(env, "API_KEY");
     const path = join(await tempDir(app, "backup"), "snapshot.dop");
     const result = await step(
-      "dopbase --json backup snapshot --output snapshot.dop",
+      "vault --json backup snapshot --output snapshot.dop",
       async () =>
         app.cli(["--json", "backup", "snapshot", "--output", path]).json(),
     );
@@ -55,7 +55,7 @@ test(
       const bytes = await readFile(path);
       expect(bytes.includes(Buffer.from(value))).toBe(false);
     });
-    const human = await step("dopbase backup", async () =>
+    const human = await step("vault backup", async () =>
       app.cli(["backup"]).ok(),
     );
     await step(
@@ -70,7 +70,7 @@ test(
       },
     );
     const again = await step(
-      "dopbase backup snapshot --output snapshot.dop again",
+      "vault backup snapshot --output snapshot.dop again",
       async () => app.cli(["backup", "snapshot2", "--output", path]).fails(1),
     );
     await step("It won't overwrite the local file", async () => {
@@ -97,12 +97,12 @@ test(
         .json()
     ).plaintextToken;
     const path = join(await tempDir(app, "restore"), "snapshot.dop");
-    await step("dopbase backup <name> --output snapshot.dop", async () => {
+    await step("vault backup <name> --output snapshot.dop", async () => {
       await app.cli(["backup", app.uniq("restore"), "--output", path]).ok();
     });
     await withUninitialized(async (target) => {
       const missingToken = await step(
-        "dopbase restore snapshot.dop --key master.key --yes without a setup token",
+        "vault restore snapshot.dop --key master.key --yes without a setup token",
         async () =>
           app
             .cli([
@@ -120,7 +120,7 @@ test(
         expect(missingToken.stderr).toContain("--setup-token is required");
       });
       const restored = await step(
-        "dopbase restore snapshot.dop --key master.key --setup-token setup_… --yes",
+        "vault restore snapshot.dop --key master.key --setup-token setup_… --yes",
         async () =>
           app
             .cli([
@@ -182,7 +182,7 @@ test(
     const wrongKey = randomBytes(32).toString("hex");
     await withUninitialized(async (target) => {
       const result = await step(
-        "dopbase restore snapshot.dop --key <another key> --setup-token setup_… --yes",
+        "vault restore snapshot.dop --key <another key> --setup-token setup_… --yes",
         async () =>
           app
             .cli([
@@ -209,7 +209,7 @@ test(
         expect(await bootstrapState(target.url)).toBe("setupRequired");
       });
     });
-    const missing = await step("dopbase restore missing.dop --yes", async () =>
+    const missing = await step("vault restore missing.dop --yes", async () =>
       app.cli(["restore", join(dir, "missing.dop"), "--yes"]).fails(1),
     );
     await step("A missing file is refused", async () => {
@@ -217,9 +217,8 @@ test(
     });
     const notDop = join(dir, "snapshot.zip");
     await writeFile(notDop, "not a backup");
-    const wrongType = await step(
-      "dopbase restore snapshot.zip --yes",
-      async () => app.cli(["restore", notDop, "--yes"]).fails(1),
+    const wrongType = await step("vault restore snapshot.zip --yes", async () =>
+      app.cli(["restore", notDop, "--yes"]).fails(1),
     );
     await step("A file without .dop is refused", async () => {
       expect(wrongType.stderr).toContain("must have a .dop extension");

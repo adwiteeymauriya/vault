@@ -30,10 +30,10 @@ what they need to run, audit, and recover an instance.
 - Authentication with root, admin, member, and AI agent roles
 - Projects, environments, and encrypted secrets stored in SQLite
 - Embedded Admin UI, REST API, OpenAPI specification, and Swagger UI
-- Guided project and environment creation from `./.env` through `dopbase init`
+- Guided project and environment creation from `./.env` through `vault init`
 - CLI support for dotenv, JSON, YAML, and TOML import and export, plus Docker
   env-file export
-- Secret injection with `dopbase run` and an encrypted runtime cache
+- Secret injection with `vault run` and an encrypted runtime cache
 - Runtime cache inspection and cleanup
 - Secret version history and rollback
 - Single sign-on for the Admin UI through OpenID Connect, and browser
@@ -59,9 +59,9 @@ Done so far:
 - Access granted per project and per environment, with protected environments
 - Personal tokens, and AI agent accounts with an accountable owner in place of
   service accounts
-- File secrets, such as a `.pem` key, that `dopbase run --mount` hands to a
+- File secrets, such as a `.pem` key, that `vault run --mount` hands to a
   command as a temporary file
-- `dopbase run --command` for shell strings with pipes and `&&`
+- `vault run --command` for shell strings with pipes and `&&`
 - Secret references such as `${DB_PASS}`, off by default
 - A password check before sensitive actions, at an interval you set
 - Native Windows builds for x64, shipped as a zip with each release, and a

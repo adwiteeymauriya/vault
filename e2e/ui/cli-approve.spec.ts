@@ -17,7 +17,7 @@ const app = useServer();
 type PendingLogin = { run: CliRun; url: string; code: string };
 
 /**
- * Starts `dopbase login --browser` in a fresh client dir and waits until it
+ * Starts `vault login --browser` in a fresh client dir and waits until it
  * prints the approval link and code, the way a person reads them off the
  * terminal. The CLI keeps waiting for the browser after that.
  */
@@ -38,7 +38,7 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "dopbase login --browser shows a code; the approval page shows the same code, the account, the machine, client and address that asked and when the request expires, and Approve signs the terminal in.",
+      "vault login --browser shows a code; the approval page shows the same code, the account, the machine, client and address that asked and when the request expires, and Approve signs the terminal in.",
     ),
   },
   async ({ page }) => {
@@ -89,7 +89,7 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "Deny on the approval page refuses the request, and dopbase login --browser fails without signing in. The denied page offers another code or Close tab; a tab the browser won't let the page close says so.",
+      "Deny on the approval page refuses the request, and vault login --browser fails without signing in. The denied page offers another code or Close tab; a tab the browser won't let the page close says so.",
     ),
   },
   async ({ page }) => {
@@ -108,7 +108,7 @@ test(
         page.getByRole("heading", { name: "Request denied" }),
       ).toBeVisible();
     });
-    await step("dopbase login --browser fails", async () => {
+    await step("vault login --browser fails", async () => {
       const result = await login.run;
       expect(result.code).not.toBe(0);
     });

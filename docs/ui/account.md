@@ -72,12 +72,12 @@ used and when it expires. A row's **⋯** menu copies the name, opens its
 activity in the audit log, or revokes it. A **Pull events** snippet shows the
 `curl` command to read the log with the token.
 
-You can also use `dopbase token personal` in the CLI. See
+You can also use `vault token personal` in the CLI. See
 [AI agent access](/guide/ai-agent-access) for handing a token to an agent.
 
 ## Forgot your password?
 
 Ask an admin to set a new one from Users. Root resets a password on the
-server with `dopbase admin reset-password <email>`; see the
+server with `vault admin reset-password <email>`; see the
 [command reference](/cli/commands#server-administration). The sign-in page's
 **Forgot password?** link says the same.

@@ -52,7 +52,7 @@ fn run_client_requires_existing_authentication_without_prompting() {
   .to_string();
   assert_eq!(
     error,
-    "Vault authentication is required. Run `dopbase login` first or set DOPBASE_TOKEN."
+    "Vault authentication is required. Run `vault login` first or set DOPBASE_TOKEN."
   );
 }
 
@@ -363,7 +363,7 @@ async fn connection_failure_is_concise_and_actionable() {
   assert_eq!(
     message,
     "Could not connect to Vault at http://127.0.0.1:1.\n\
-Check that the server is running and verify the active server with `dopbase status`."
+Check that the server is running and verify the active server with `vault status`."
   );
   assert!(!message.contains("GET /api/v1/environments"));
   assert!(!message.contains("Request:"));
@@ -840,7 +840,7 @@ async fn a_connect_timeout_is_reported_as_a_failed_connection() {
   assert_eq!(
     format!("{error:#}"),
     "Could not connect to Vault at http://10.255.255.1:9.\n\
-Check that the server is running and verify the active server with `dopbase status`."
+Check that the server is running and verify the active server with `vault status`."
   );
 }
 
@@ -990,7 +990,7 @@ fn a_refused_saved_login_says_whether_it_expired_or_is_not_allowed() {
   let expired = refused_credential(CredentialSource::EncryptedSession, StatusCode::UNAUTHORIZED);
   let not_allowed = refused_credential(CredentialSource::EncryptedSession, StatusCode::FORBIDDEN);
   assert!(
-    expired.starts_with("your saved login has expired. Run `dopbase login`"),
+    expired.starts_with("your saved login has expired. Run `vault login`"),
     "{expired}"
   );
   assert!(

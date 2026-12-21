@@ -36,8 +36,8 @@ Windows:         %USERPROFILE%\.dopbase\dopbase.toml
 ```
 
 Releases up to 0.2.3 called this file `config.toml`. Vault no longer reads
-it, so after upgrading run `dopbase connect <URL>` and
-`dopbase env default` again. You can delete the old file.
+it, so after upgrading run `vault connect <URL>` and
+`vault env default` again. You can delete the old file.
 
 Use the global `--data-dir <dir>` option or `DOPBASE_DATA_DIR` to relocate this
 file together with the default server data. The CLI option takes precedence
@@ -65,7 +65,7 @@ key's name, so an old `server_url` line is never ignored silently.
 
 The optional `project` and `environment` belong to `server`, or to the local
 server when `server` is unset, and are ignored while another server is
-active. `dopbase env default` saves both by name. With `project` set, a bare
+active. `vault env default` saves both by name. With `project` set, a bare
 environment name such as `staging` means `payment-service/staging`. The file
 never stores secret values or authentication tokens.
 
@@ -117,7 +117,7 @@ parent folder, and uses the first one it finds. When one folder has both,
 `dopbase.toml` wins and Vault warns that it ignored `dopbase.json`. The
 global `~/.dopbase/dopbase.toml` is never read as a project file.
 
-`dopbase init` writes a `dopbase.json` into the folder it runs in after the
+`vault init` writes a `dopbase.json` into the folder it runs in after the
 import succeeds. If a project file is already there, it asks before
 replacing it. Without a terminal it leaves the file alone and prints what to
 put in it.
@@ -141,17 +141,17 @@ computer hasn't used, Vault asks before it sends any credential:
 ```
 
 For a plain `http://` server, the question comes after the same warning
-`dopbase connect` shows: the traffic isn't encrypted.
+`vault connect` shows: the traffic isn't encrypted.
 
 A yes adds the server to `trusted-servers` beside `dopbase.toml`, and Vault
 doesn't ask again. A server you already have a login or a folder token for,
 or the one your global file saves, counts as confirmed, and so does the
-server `dopbase init` writes into the project file. Without a terminal the command stops and tells you to
+server `vault init` writes into the project file. Without a terminal the command stops and tells you to
 confirm it in a terminal or set `DOPBASE_SERVER`. A server from `--server`,
 `DOPBASE_SERVER` or the global file is your own choice, so Vault never asks
 about it.
 
-`dopbase env default` refuses to run where a project file picks the server,
+`vault env default` refuses to run where a project file picks the server,
 because the default it saves in the global file wouldn't apply there. Set
 `environment` in the project file instead.
 
@@ -160,7 +160,7 @@ because the default it saves in the global file wouldn't apply there. Set
 Select a self-hosted or Cloud server with:
 
 ```bash
-dopbase connect https://example.dopbase.dev
+vault connect https://example.dopbase.dev
 ```
 
 `connect` accepts an absolute URL. Remote servers must use HTTPS, HTTP is
@@ -180,14 +180,14 @@ never stops a server. If you have no login for the new server yet, sign in
 after switching:
 
 ```bash
-dopbase login
+vault login
 ```
 
 Return to the implicit local server with:
 
 ```bash
-dopbase connect local
-dopbase login
+vault connect local
+vault login
 ```
 
 The `local` alias resolves to the public URL of the instance in the same data
@@ -203,9 +203,9 @@ environment variable would override the newly saved server.
 
 ## Credentials
 
-`dopbase login` saves a login for the active server in an encrypted file
+`vault login` saves a login for the active server in an encrypted file
 under `logins/` beside `dopbase.toml`, one file per server.
-`dopbase login --token` reads an existing runner or personal token from a
+`vault login --token` reads an existing runner or personal token from a
 masked prompt or standard input and saves it the same way. The random
 32-byte key is stored separately in `session-key`. The token is never written
 to `dopbase.toml`, a project file or a Vault server's SQLite database.
@@ -238,18 +238,18 @@ folder token is refused, Vault falls back to your login for that server:
 - A command that needs a person, such as `token create`, uses your login
   when the folder holds a runner token.
 
-`dopbase logout` in such a folder removes the folder token first. Run it
+`vault logout` in such a folder removes the folder token first. Run it
 again to log out of the server itself.
 
 The encrypted payload also caches the normalized administrator email so
-`dopbase status` can identify the login without contacting the server. Older
+`vault status` can identify the login without contacting the server. Older
 sessions remain valid but show an unknown email until the next login.
 
 Remote server URLs must use HTTPS. HTTP is limited to `localhost` and loopback
 IP addresses, and the client does not follow redirects.
 
 Each server keeps one login. Logging in again to the same server, with a
-human account or a token, replaces it. `dopbase logout` ends a saved login on
+human account or a token, replaces it. `vault logout` ends a saved login on
 the server, removes it, and leaves the selected server unchanged. Both `login` and `logout` stop while
 `DOPBASE_TOKEN` is set, because the variable takes priority over anything
 saved here.
@@ -266,7 +266,7 @@ can decrypt the token. Use
 
 ## Encrypted run cache
 
-`dopbase run` stores its latest successfully fetched runtime environments under
+`vault run` stores its latest successfully fetched runtime environments under
 `run-cache/` beside `dopbase.toml`. Cache payloads use authenticated
 XChaCha20-Poly1305 encryption and an independent random key in `run-cache-key`.
 Server-derived cache filenames and lock files contain no secret values. Cache
@@ -287,13 +287,13 @@ Each server keeps a cache per credential: one for your login, one for each
 folder token, and one for `DOPBASE_TOKEN`. A run in a folder with its own
 token never reads or replaces the cache your login wrote.
 
-Use `dopbase cache list` to inspect the active server's cache without showing
+Use `vault cache list` to inspect the active server's cache without showing
 secret names or values. The command reports the server URL, project,
 environment, immutable environment ID, fetch time, age, and known aliases.
 It reads only the cache for the active server and credential, and needs the
 same login, folder token or `DOPBASE_TOKEN` that created it.
 
-`dopbase cache clean` removes entries older than 14 days by default. Pass
+`vault cache clean` removes entries older than 14 days by default. Pass
 `--older-than <AGE>` to choose another age, using `s`, `m`, `h`, or `d`, or
 pass `--all` to remove entries regardless of age. Cleanup requires confirmation
 unless `--yes` is present. `--dry-run` shows the matching entries without
@@ -306,20 +306,20 @@ new document.
 
 ## Inspect effective configuration
 
-`dopbase status` displays safe connection status:
+`vault status` displays safe connection status:
 
 ```text
 Global config:   /home/alex/.dopbase/dopbase.toml
 Server:          https://example.dopbase.dev
 Server status:   connected (live)
 Server source:   config
-Authentication:  dopbase login (saved session)
+Authentication:  vault login (saved session)
 Role:            Member
 Email:           alex@dopbase.com
 Environment:     payment-service/development
 ```
 
-It never displays a token or secret value. `dopbase --json status` returns the
+It never displays a token or secret value. `vault --json status` returns the
 same safe fields for diagnostics and automation:
 
 ```json
@@ -356,8 +356,8 @@ it. While a project's server isn't confirmed yet, the text output adds a
 The stable server-source values are `argument`, `environment`, `project`,
 `config`, and `default`.
 
-Authentication says how the CLI signed in: `dopbase login` (a saved session), a
-runner, personal, or AI agent token saved with `dopbase login --token`, any of
+Authentication says how the CLI signed in: `vault login` (a saved session), a
+runner, personal, or AI agent token saved with `vault login --token`, any of
 those saved for this folder only, or a token in `DOPBASE_TOKEN`. In JSON,
 `authentication` is `environment`, `folder_token`, `encrypted_session`, or
 `none`, and `identity` is the kind of credential:
@@ -371,7 +371,7 @@ Role is the account's role as the server names it, such as `Root`, `Admin`,
 the role is only shown while it is connected; offline, it reads
 `unknown (server offline)` and the JSON `role` is `null`. Runner tokens act for
 one environment and have no role. A personal token reaches at most what its
-role allows and often less, so run `dopbase access` to see what it reaches.
+role allows and often less, so run `vault access` to see what it reaches.
 
 ## Resolution order
 
@@ -398,7 +398,7 @@ A folder token falls back to your login as described in
 Runner exports use the same precedence and require a live server response;
 they never use the encrypted run cache.
 
-The environment used by `dopbase run`, and by any command whose
+The environment used by `vault run`, and by any command whose
 `ENVIRONMENT_REF` you leave out, is resolved in this order:
 
 1. Positional environment reference
@@ -415,12 +415,12 @@ project file's environment and the saved default, and treats a positional
 reference or `DOPBASE_ENV` as a check: one that names another environment stops
 the run.
 
-Set or clear the default with `dopbase env default <ENVIRONMENT_REF>` and
-`dopbase env default --clear`. The default belongs to the saved server, so a
+Set or clear the default with `vault env default <ENVIRONMENT_REF>` and
+`vault env default --clear`. The default belongs to the saved server, so a
 server override never reuses it. When `env default` runs against a server
 from `--server` or `DOPBASE_SERVER`, it saves that server too and says so.
 
-`dopbase run` names where its environment came from, so a value picked by a
+`vault run` names where its environment came from, so a value picked by a
 branch or a file is never a surprise:
 
 ```text
@@ -445,7 +445,7 @@ Only one server can be globally active, though Vault keeps your login for
 each server you use. A project file can point a repository at another one:
 
 ```bash
-dopbase connect http://localhost:8377
+vault connect http://localhost:8377
 ```
 
 Other processes can target a different instance without changing global state:
@@ -453,7 +453,7 @@ Other processes can target a different instance without changing global state:
 ```bash
 DOPBASE_SERVER=http://localhost:8840 \
 DOPBASE_TOKEN=<token-for-8840> \
-dopbase run env_482731 -- ./application
+vault run env_482731 -- ./application
 ```
 
 Client preferences never belong in a server database. The client must resolve

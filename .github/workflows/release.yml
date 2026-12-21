@@ -154,7 +154,7 @@ jobs:
     env:
       RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
       RELEASE_TARGET: ${{ matrix.target }}
-      RELEASE_BINARY: app/target/${{ matrix.target }}/release/dopbase
+      RELEASE_BINARY: app/target/${{ matrix.target }}/release/vault
       ASSET_OS: ${{ matrix.asset_os }}
       ASSET_ARCH: ${{ matrix.asset_arch }}
     timeout-minutes: 45
@@ -244,7 +244,8 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           tar -xzf release/dopbase_*_linux_amd64.tar.gz -C dist dopbase
-          dist/dopbase --version
+          mv dist/dopbase dist/vault
+          dist/vault --version
 
       - name: Install e2e dependencies
         run: |
@@ -257,7 +258,7 @@ jobs:
         env:
           GIT_BRANCH: ${{ github.ref_name }}
           GIT_COMMIT: ${{ github.sha }}
-        run: DOPBASE_BIN="$PWD/dist/dopbase" bun run test:e2e --skip-build --agent
+        run: DOPBASE_BIN="$PWD/dist/vault" bun run test:e2e --skip-build --agent
 
       # The HTML report plus traces, screenshots and videos of failed tests.
       - name: Upload e2e report
@@ -299,6 +300,7 @@ jobs:
         run: |
           cp scripts/release/install.sh release/
           DOPBASE_BIN_DIR="$RUNNER_TEMP/installed" bash release/install.sh release
+          "$RUNNER_TEMP/installed/vault" --version
           "$RUNNER_TEMP/installed/dopbase" --version
       - name: Upload verified release bundle
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

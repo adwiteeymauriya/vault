@@ -53,12 +53,12 @@ fn disabled_web_ui_start_shows_setup_guidance_without_provisioning() {
   assert!(output.stdout.is_empty());
   let info = String::from_utf8(output.stderr).unwrap();
   assert!(info.starts_with("Info:"), "{info}");
-  assert!(info.contains("dopbase server setup\n"), "{info}");
+  assert!(info.contains("vault server setup\n"), "{info}");
   assert!(
-    info.contains("dopbase server setup --email admin@dopbase.com"),
+    info.contains("vault server setup --email admin@dopbase.com"),
     "{info}"
   );
-  assert!(info.contains("dopbase server setup --web"), "{info}");
+  assert!(info.contains("vault server setup --web"), "{info}");
   assert!(info.contains("https://docs.dopbase.com"), "{info}");
   assert!(
     info.contains("same --data-dir and --config options"),
@@ -215,8 +215,8 @@ fn human_generated_output_displays_password_once() {
     assert_eq!(password.len(), 43);
     assert_eq!(text.matches(password).count(), 1);
     assert!(!String::from_utf8_lossy(&output.stderr).contains(password));
-    assert!(text.contains("dopbase server start"));
-    assert!(text.contains("dopbase login"));
+    assert!(text.contains("vault server start"));
+    assert!(text.contains("vault login"));
   }
 }
 
@@ -556,7 +556,7 @@ async fn credential_output_failure_reports_committed_initialization() {
     error["error"]["CLI_ERROR"]
       .as_str()
       .unwrap()
-      .contains("dopbase admin reset-password")
+      .contains("vault admin reset-password")
   );
   let db = DbClient::connect(&sqlite_url(&directory.path().join("dopbase.db")))
     .await

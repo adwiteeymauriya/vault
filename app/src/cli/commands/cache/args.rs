@@ -5,23 +5,23 @@ pub const DEFAULT_MAX_AGE_SECONDS: i64 = 14 * 24 * 60 * 60;
 
 pub const HELP: &str = "\
 Examples:
-  dopbase cache list
-  dopbase cache clean
-  dopbase cache clean --older-than 30d
-  dopbase cache clean --all --yes
+  vault cache list
+  vault cache clean
+  vault cache clean --older-than 30d
+  vault cache clean --all --yes
 ";
 
 pub const LIST_HELP: &str = "\
 Examples:
-  dopbase cache list
-  dopbase cache list --json
+  vault cache list
+  vault cache list --json
 ";
 
 pub const CLEAN_HELP: &str = "\
 Examples:
-  dopbase cache clean --dry-run
-  dopbase cache clean --older-than 30d --yes
-  dopbase cache clean --all --yes
+  vault cache clean --dry-run
+  vault cache clean --older-than 30d --yes
+  vault cache clean --all --yes
 ";
 
 #[derive(Debug, Subcommand)]

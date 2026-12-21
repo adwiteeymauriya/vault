@@ -86,7 +86,7 @@ async function environments(names: string[]): Promise<{
   return { project, env, where };
 }
 
-/** `dopbase run [args] -- <print WHERE>` in `cwd`. */
+/** `vault run [args] -- <print WHERE>` in `cwd`. */
 function runWhere(c: Client, cwd: string, args: string[] = [], extra = {}) {
   return app.cliRaw(["run", ...args, "--", ...printVar("WHERE")], {
     env: { ...c.env, ...extra },
@@ -147,7 +147,7 @@ test(
     const deep = join(dir, "src", "deep");
     await mkdir(deep, { recursive: true });
     const status = await step(
-      "dopbase --json status, two folders down",
+      "vault --json status, two folders down",
       async () =>
         app.cliRaw(["--json", "status"], { env: c.env, cwd: deep }).json(),
     );
@@ -157,7 +157,7 @@ test(
       expect(status.project_file).toBe(join(dir, "dopbase.json"));
       expect(status.global_server).toBe(elsewhere);
     });
-    const human = await step("dopbase status, two folders down", async () =>
+    const human = await step("vault status, two folders down", async () =>
       app.cliRaw(["status"], { env: c.env, cwd: deep }).stdout(),
     );
     await step(
@@ -194,7 +194,7 @@ test(
     const c = await client();
     const dir = await repo({ server: await deadUrl() });
     const status = await step(
-      "DOPBASE_SERVER=<this server> dopbase --json status",
+      "DOPBASE_SERVER=<this server> vault --json status",
       async () =>
         app
           .cliRaw(["--json", "status"], {
@@ -222,7 +222,7 @@ test(
     const c = await client();
     const dir = await repo({ server: await deadUrl() });
     const status = await step(
-      "dopbase --json --server <this server> status",
+      "vault --json --server <this server> status",
       async () =>
         app
           .cliRaw(["--json", "--server", app.url, "status"], {
@@ -256,17 +256,15 @@ test(
       join(inner, "dopbase.json"),
       JSON.stringify({ server: app.url }),
     );
-    const below = await step(
-      "dopbase --json status in the subfolder",
-      async () =>
-        app.cliRaw(["--json", "status"], { env: c.env, cwd: inner }).json(),
+    const below = await step("vault --json status in the subfolder", async () =>
+      app.cliRaw(["--json", "status"], { env: c.env, cwd: inner }).json(),
     );
     await step("The subfolder's file applies there", async () => {
       expect(below.project_file).toBe(join(inner, "dopbase.json"));
       expect(below.server).toBe(app.url);
     });
     const above = await step(
-      "dopbase --json status in the outer folder",
+      "vault --json status in the outer folder",
       async () =>
         app.cliRaw(["--json", "status"], { env: c.env, cwd: outer }).json(),
     );
@@ -289,7 +287,7 @@ test(
     const c = await client();
     const dir = await repo({ server: await deadUrl() });
     await writeFile(join(dir, "dopbase.toml"), `server = "${app.url}"\n`);
-    const result = await step("dopbase --json status", async () =>
+    const result = await step("vault --json status", async () =>
       app.cliRaw(["--json", "status"], { env: c.env, cwd: dir }).ok(),
     );
     await step(
@@ -318,7 +316,7 @@ test(
     const c = await client();
     const dir = await repo({ server: app.url, enviroment: "dev" });
     const result = await step(
-      'dopbase status with "enviroment" in dopbase.json',
+      'vault status with "enviroment" in dopbase.json',
       async () => app.cliRaw(["status"], { env: c.env, cwd: dir }).fails(1),
     );
     await step("It names the unknown field", async () => {
@@ -338,9 +336,8 @@ test(
   async () => {
     const c = await client();
     const dir = await repo({ server: "nope" });
-    const result = await step(
-      'dopbase status with "server": "nope"',
-      async () => app.cliRaw(["status"], { env: c.env, cwd: dir }).fails(1),
+    const result = await step('vault status with "server": "nope"', async () =>
+      app.cliRaw(["status"], { env: c.env, cwd: dir }).fails(1),
     );
     await step("It names the file with the invalid server", async () => {
       expect(result.stderr).toContain(
@@ -363,7 +360,7 @@ test(
       settings: 'server_url = "http://x.dopbase.com"\n',
     });
     const result = await step(
-      "dopbase status with server_url in dopbase.toml",
+      "vault status with server_url in dopbase.toml",
       async () => app.cliRaw(["status"], { env: c.env }).fails(1),
     );
     await step("It names server_url", async () => {
@@ -384,7 +381,7 @@ test(
     const c = await client();
     const path = join(c.dataDir, "dopbase.toml");
     await writeFile(path, `version = 1\nserver = "${app.url}"\n`);
-    const result = await step("dopbase status with version = 1", async () =>
+    const result = await step("vault status with version = 1", async () =>
       app.cliRaw(["status"], { env: c.env }).fails(1),
     );
     await step("It refuses the version", async () => {
@@ -410,7 +407,7 @@ test(
       join(c.dataDir, "config.toml"),
       `server_url = "${app.url}"\n`,
     );
-    const status = await step("dopbase --json status", async () =>
+    const status = await step("vault --json status", async () =>
       app.cliRaw(["--json", "status"], { env: c.env }).json(),
     );
     await step("The server is still the one in dopbase.toml", async () => {
@@ -453,7 +450,7 @@ test(
       ["hotfix/staging", "development", "full name before last segment"],
     ]) {
       await checkout(dir, branch);
-      const result = await step(`dopbase run on ${branch}`, async () =>
+      const result = await step(`vault run on ${branch}`, async () =>
         runWhere(c, dir).ok(),
       );
       await step(`${branch} uses ${name} (${why})`, async () => {
@@ -495,7 +492,7 @@ test(
       ["a detached HEAD", detached],
       ["no .git", noGit],
     ]) {
-      const result = await step(`dopbase run with ${label}`, async () =>
+      const result = await step(`vault run with ${label}`, async () =>
         runWhere(c, dir).ok(),
       );
       await step(`${label} uses development from the file`, async () => {
@@ -529,7 +526,7 @@ test(
     await writeFile(join(gitdir, "HEAD"), "ref: refs/heads/staging\n");
     const worktree = await repo(settings);
     await writeFile(join(worktree, ".git"), `gitdir: ${gitdir}\n`);
-    const result = await step("dopbase run in the worktree", async () =>
+    const result = await step("vault run in the worktree", async () =>
       runWhere(c, worktree).ok(),
     );
     await step("The worktree's branch staging picks staging", async () => {
@@ -561,7 +558,7 @@ test(
       branches: { main: "production" },
     });
     await checkout(dir, "main");
-    const result = await step("DOPBASE_ENV=staging dopbase run", async () =>
+    const result = await step("DOPBASE_ENV=staging vault run", async () =>
       runWhere(c, dir, [], { DOPBASE_ENV: "staging" }).ok(),
     );
     await step("DOPBASE_ENV picks staging in the file's project", async () => {
@@ -589,7 +586,7 @@ test(
       environment: "staging",
     });
     const result = await step(
-      "DOPBASE_ENV=staging dopbase run development",
+      "DOPBASE_ENV=staging vault run development",
       async () =>
         runWhere(c, dir, ["development"], { DOPBASE_ENV: "staging" }).ok(),
     );
@@ -616,7 +613,7 @@ test(
       project: project.name,
       environment: "development",
     });
-    const result = await step("DOPBASE_ENV= dopbase run", async () =>
+    const result = await step("DOPBASE_ENV= vault run", async () =>
       runWhere(c, dir, [], { DOPBASE_ENV: "" }).fails(1),
     );
     await step("It says DOPBASE_ENV is empty", async () => {
@@ -641,7 +638,7 @@ test(
     });
     const outside = await tempDir(app, "outside");
     const fromGlobal = await step(
-      "dopbase run with a stale global default",
+      "vault run with a stale global default",
       async () => runWhere(globalDefault, outside).fails(1),
     );
     await step("It names the saved default", async () => {
@@ -658,7 +655,7 @@ test(
     });
     await checkout(dir, "feature-x");
     const fromFile = await step(
-      "dopbase run with a stale project environment",
+      "vault run with a stale project environment",
       async () => runWhere(c, dir).fails(1),
     );
     await step("It names the project file", async () => {
@@ -668,7 +665,7 @@ test(
     });
     await checkout(dir, "main");
     const fromBranch = await step(
-      "dopbase run with a stale branch entry",
+      "vault run with a stale branch entry",
       async () => runWhere(c, dir).fails(1),
     );
     await step("It names the branch", async () => {
@@ -696,7 +693,7 @@ test(
     });
     const dir = await repo({ project: local.project.name });
     const result = await step(
-      "dopbase run in a folder whose file sets only project",
+      "vault run in a folder whose file sets only project",
       async () => runWhere(c, dir).ok(),
     );
     await step(
@@ -728,7 +725,7 @@ test(
       settings: `project = "${project.name}"\nenvironment = "staging"\n`,
     });
     const dir = await repo({ server: app.url, project: project.name });
-    const result = await step("dopbase run in the project folder", async () =>
+    const result = await step("vault run in the project folder", async () =>
       runWhere(c, dir).fails(1),
     );
     await step(
@@ -756,7 +753,7 @@ test(
       project: project.name,
       environment: "development",
     });
-    const shown = await step("dopbase --json env show", async () =>
+    const shown = await step("vault --json env show", async () =>
       app.cliRaw(["--json", "env", "show"], { env: c.env, cwd: dir }).json(),
     );
     await step("env show shows the file's environment", async () => {
@@ -765,7 +762,7 @@ test(
     const file = join(dir, "more.env");
     await writeFile(file, "NEW_KEY=1\n");
     const imported = await step(
-      "dopbase --json import more.env --dry-run",
+      "vault --json import more.env --dry-run",
       async () =>
         app
           .cliRaw(["--json", "import", file, "--dry-run"], {
@@ -778,7 +775,7 @@ test(
       expect(imported.addedKeys).toEqual(["NEW_KEY"]);
     });
     await app.make.secret(env.development, "WHERE");
-    await step("dopbase secret rollback WHERE 1 --yes", async () => {
+    await step("vault secret rollback WHERE 1 --yes", async () => {
       await app
         .cliRaw(["secret", "rollback", "WHERE", "1", "--yes"], {
           env: c.env,
@@ -812,7 +809,7 @@ test(
       environment: "development",
     });
     const result = await step(
-      "DOPBASE_TOKEN=dbs_… dopbase run, with no terminal",
+      "DOPBASE_TOKEN=dbs_… vault run, with no terminal",
       async () => runWhere(c, dir, [], { DOPBASE_TOKEN: token }).fails(1),
     );
     await step("It refuses and says how to trust the server", async () => {
@@ -838,9 +835,8 @@ test(
     const c = await client({ server: await deadUrl() });
     const dir = await repo({ server: app.url });
     const env = { ...c.env, DOPBASE_TOKEN: token };
-    const untrusted = await step(
-      "DOPBASE_TOKEN=dpp_… dopbase status",
-      async () => app.cliRaw(["status"], { env, cwd: dir }).stdout(),
+    const untrusted = await step("DOPBASE_TOKEN=dpp_… vault status", async () =>
+      app.cliRaw(["status"], { env, cwd: dir }).stdout(),
     );
     await step(
       "It says the server isn't trusted and the role is unknown",
@@ -852,7 +848,7 @@ test(
       },
     );
     const trusted = await step(
-      "DOPBASE_SERVER=<same server> DOPBASE_TOKEN=dpp_… dopbase --json status",
+      "DOPBASE_SERVER=<same server> DOPBASE_TOKEN=dpp_… vault --json status",
       async () =>
         app
           .cliRaw(["--json", "status"], {
@@ -888,7 +884,7 @@ test(
       environment: "development",
     });
     const result = await step(
-      'dopbase run in a terminal, answering n to "Trust this server"',
+      'vault run in a terminal, answering n to "Trust this server"',
       async () =>
         pty(["run", "--", ...printVar("WHERE")], {
           env: { ...c.env, DOPBASE_TOKEN: token },
@@ -926,7 +922,7 @@ test(
     });
     const env_ = { ...c.env, DOPBASE_TOKEN: token };
     const result = await step(
-      'dopbase run in a terminal, answering y to "Trust this server"',
+      'vault run in a terminal, answering y to "Trust this server"',
       async () =>
         pty(["run", "--", ...printVar("WHERE")], {
           env: env_,
@@ -969,7 +965,7 @@ test(
       environment: "development",
     });
     const fromEnv = await step(
-      "DOPBASE_SERVER=<this server> dopbase run, no terminal",
+      "DOPBASE_SERVER=<this server> vault run, no terminal",
       async () =>
         runWhere(c, dir, [], {
           DOPBASE_TOKEN: token,
@@ -980,7 +976,7 @@ test(
       expect(fromEnv.stdout).toBe(where.development);
     });
     const fromFlag = await step(
-      "dopbase --server <this server> run, no terminal",
+      "vault --server <this server> run, no terminal",
       async () =>
         app
           .cliRaw(["--server", app.url, "run", "--", ...printVar("WHERE")], {
@@ -1019,7 +1015,7 @@ test(
       JSON.stringify({ server: other }),
     );
     const status = await step(
-      "dopbase status after the file names another server",
+      "vault status after the file names another server",
       async () => app.cliRaw(["status"], { env: c.env, cwd: dir }).stdout(),
     );
     await step(
@@ -1052,16 +1048,16 @@ test(
       environment: "development",
     });
     const saved = await step(
-      "printf dbs_… | dopbase login --token, in the folder",
+      "printf dbs_… | vault login --token, in the folder",
       async () => saveFolderToken(c, dir, token).stdout(),
     );
     await step("It says it saved the token for this project", async () => {
       expect(saved).toBe("Saved a runner token for this project.");
     });
-    const inside = await step("dopbase --json status in the folder", async () =>
+    const inside = await step("vault --json status in the folder", async () =>
       app.cliRaw(["--json", "status"], { env: c.env, cwd: dir }).json(),
     );
-    const outside = await step("dopbase --json status outside it", async () =>
+    const outside = await step("vault --json status outside it", async () =>
       app.cliRaw(["--json", "status"], { env: c.env }).json(),
     );
     await step("Only the folder uses the token", async () => {
@@ -1093,7 +1089,7 @@ test(
     const first = await client({ signedIn: true });
     const firstDir = await repo(settings);
     const forProject = await step(
-      'dopbase login --token, picking "this project only"',
+      'vault login --token, picking "this project only"',
       async () =>
         pty(["login", "--token"], {
           env: first.env,
@@ -1119,7 +1115,7 @@ test(
     const secondDir = await repo(settings);
     await writeFile(join(second.dataDir, "trusted-servers"), `${app.url}\n`);
     const forAll = await step(
-      'dopbase login --token, picking "all projects"',
+      'vault login --token, picking "all projects"',
       async () =>
         pty(["login", "--token"], {
           env: second.env,
@@ -1154,7 +1150,7 @@ test(
     const { project, env } = await environments(["development"]);
     const { token } = await runnerToken(env.development);
     const c = await client();
-    await step("dopbase login --browser, approved", async () => {
+    await step("vault login --browser, approved", async () => {
       expect((await browserLogin(app, c.env)).code).toBe(0);
     });
     const dir = await repo({
@@ -1163,7 +1159,7 @@ test(
       environment: "development",
     });
     await saveFolderToken(c, dir, token).ok();
-    const first = await step("dopbase logout in the folder", async () =>
+    const first = await step("vault logout in the folder", async () =>
       app.cliRaw(["logout"], { env: c.env, cwd: dir }).ok(),
     );
     await step(
@@ -1171,7 +1167,7 @@ test(
       async () => {
         expect(first.stdout.trim()).toBe("Removed this project's token.");
         expect(first.stderr).toContain(
-          "Revoke the runner token with dopbase token revoke or in the Admin UI when you no longer need it.",
+          "Revoke the runner token with vault token revoke or in the Admin UI when you no longer need it.",
         );
         const status = await app
           .cliRaw(["--json", "status"], { env: c.env, cwd: dir })
@@ -1179,7 +1175,7 @@ test(
         expect(status.authentication).toBe("encrypted_session");
       },
     );
-    const second = await step("dopbase logout in the folder again", async () =>
+    const second = await step("vault logout in the folder again", async () =>
       app.cliRaw(["logout"], { env: c.env, cwd: dir }).stdout(),
     );
     await step("The second logout ends your login", async () => {
@@ -1202,15 +1198,15 @@ test(
     const { project } = await environments(["development"]);
     const token = await memberToken(project);
     const c = await client();
-    await step("printf dpp_… | dopbase login --token", async () => {
+    await step("printf dpp_… | vault login --token", async () => {
       await app.cliRaw(["login", "--token"], { env: c.env, stdin: token }).ok();
     });
-    const result = await step("dopbase logout", async () =>
+    const result = await step("vault logout", async () =>
       app.cliRaw(["logout"], { env: c.env }).ok(),
     );
     await step("It names the personal token command", async () => {
       expect(result.stderr).toContain(
-        "Revoke the personal token with dopbase token personal revoke or in the Admin UI when you no longer need it.",
+        "Revoke the personal token with vault token personal revoke or in the Admin UI when you no longer need it.",
       );
       expect(result.stderr).not.toContain("runner token");
     });
@@ -1237,7 +1233,7 @@ test(
     await saveFolderToken(c, dir, token).ok();
     const value = app.value();
     const result = await step(
-      "dopbase secret set NEW_KEY --stdin, in the folder",
+      "vault secret set NEW_KEY --stdin, in the folder",
       async () =>
         app
           .cliRaw(["secret", "set", "NEW_KEY", "--stdin"], {
@@ -1283,7 +1279,7 @@ test(
     });
     await saveFolderToken(c, dir, token).ok();
     await app.cli(["token", "revoke", id], { record: false }).ok();
-    const result = await step("dopbase run in the folder", async () =>
+    const result = await step("vault run in the folder", async () =>
       runWhere(c, dir).ok(),
     );
     await step("It warns and runs with your login", async () => {
@@ -1317,7 +1313,7 @@ test(
     });
     await saveFolderToken(c, dir, token).ok();
     const result = await step(
-      "dopbase run with a staging token, file says production",
+      "vault run with a staging token, file says production",
       async () => runWhere(c, dir).ok(),
     );
     await step("It runs the token's own environment", async () => {
@@ -1347,7 +1343,7 @@ test(
     const dir = await repo({ server: app.url, project: project.name });
     await saveFolderToken(c, dir, token).ok();
     const result = await step(
-      "dopbase run with a staging token, global default production",
+      "vault run with a staging token, global default production",
       async () => runWhere(c, dir).ok(),
     );
     await step("It runs the token's own environment", async () => {
@@ -1371,7 +1367,7 @@ test(
     const c = await client({ signedIn: true });
     const dir = await repo({ server: app.url, project: project.name });
     const result = await step(
-      "dopbase env default staging, in the folder",
+      "vault env default staging, in the folder",
       async () =>
         app
           .cliRaw(["env", "default", "staging"], { env: c.env, cwd: dir })
@@ -1398,7 +1394,7 @@ test(
     const c = await client({ signedIn: true });
     const dir = await repo({ project: project.name });
     const result = await step(
-      "dopbase env default staging, in the folder",
+      "vault env default staging, in the folder",
       async () =>
         app
           .cliRaw(["env", "default", "staging"], { env: c.env, cwd: dir })
@@ -1430,7 +1426,7 @@ test(
     const { env } = await environments(["staging"]);
     const c = await client({ server: await deadUrl(), signedIn: true });
     const result = await step(
-      `dopbase --server <this server> env default ${env.staging.ref}`,
+      `vault --server <this server> env default ${env.staging.ref}`,
       async () =>
         app
           .cliRaw(["--server", app.url, "env", "default", env.staging.ref], {

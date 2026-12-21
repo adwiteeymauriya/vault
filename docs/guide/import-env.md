@@ -13,11 +13,11 @@ individual secret records instead of storing the file as one opaque object.
 Use `init` when the project does not exist yet:
 
 ```bash
-dopbase init
-dopbase init payment-service/development --from .env
-dopbase init another-service/development --from secrets.json
-dopbase init worker/development --from secrets.yaml
-dopbase init worker/development --from secrets.toml
+vault init
+vault init payment-service/development --from .env
+vault init another-service/development --from secrets.json
+vault init worker/development --from secrets.yaml
+vault init worker/development --from secrets.toml
 ```
 
 With no arguments, `init` reads `./.env`, shows how many variables it found,
@@ -35,8 +35,8 @@ contents changed during the import and does not edit `.gitignore`.
 that project, create it explicitly and import into it:
 
 ```bash
-dopbase env create payment-service/staging
-dopbase import payment-service/staging .env.staging
+vault env create payment-service/staging
+vault import payment-service/staging .env.staging
 ```
 
 ## Update an existing environment
@@ -44,14 +44,14 @@ dopbase import payment-service/staging .env.staging
 Import merges by default:
 
 ```bash
-dopbase import payment-service/staging .env.staging
+vault import payment-service/staging .env.staging
 ```
 
 Keys in the file are created or updated. Existing remote keys that are absent
 from the file remain unchanged. Preview the operation without making changes:
 
 ```bash
-dopbase import payment-service/staging .env.staging --dry-run
+vault import payment-service/staging .env.staging --dry-run
 ```
 
 Use `--replace` only when the environment should exactly match the file.
@@ -70,10 +70,10 @@ filename, including `.env.production`, defaults to dotenv. Use `--format` to
 override the filename or when reading from stdin:
 
 ```bash
-dopbase import payment-service/staging secrets.data --format json
-cat secrets.yml | dopbase import payment-service/staging - --format yaml
-cat secrets.toml | dopbase import payment-service/staging - --format toml
-cat .env | dopbase init worker/development --from - --format dotenv
+vault import payment-service/staging secrets.data --format json
+cat secrets.yml | vault import payment-service/staging - --format yaml
+cat secrets.toml | vault import payment-service/staging - --format toml
+cat .env | vault init worker/development --from - --format dotenv
 ```
 
 Stdin imports need an existing valid login or `DOPBASE_TOKEN`. The CLI cannot
@@ -84,10 +84,10 @@ use the same stdin stream for both secret data and an interactive login.
 Export requires an explicit file or stdout destination:
 
 ```bash
-dopbase export payment-service/staging --output .env.staging
-dopbase export payment-service/staging --output secrets.json
-dopbase export payment-service/staging --output secrets.toml
-dopbase export payment-service/staging --stdout --format yaml
+vault export payment-service/staging --output .env.staging
+vault export payment-service/staging --output secrets.json
+vault export payment-service/staging --output secrets.toml
+vault export payment-service/staging --stdout --format yaml
 ```
 
 File output uses the filename rules above. Stdout defaults to dotenv. Pass
@@ -100,7 +100,7 @@ A named key that isn't stored stops the export before anything is written;
 `--allow-missing` warns and exports the rest:
 
 ```bash
-dopbase export payment-service/staging --output .env.ci --only API_KEY,DATABASE_URL
+vault export payment-service/staging --output .env.ci --only API_KEY,DATABASE_URL
 ```
 
 To load secrets into the current shell, use shell format. It writes
@@ -108,12 +108,12 @@ To load secrets into the current shell, use shell format. It writes
 stay as they are:
 
 ```bash
-secrets=$(dopbase export payment-service/staging --stdout --format shell) &&
+secrets=$(vault export payment-service/staging --stdout --format shell) &&
   eval "$secrets"
 ```
 
 Capturing the output first stops a script when the export fails. Like
-`dopbase run`, shell format leaves out names such as `PATH` and
+`vault run`, shell format leaves out names such as `PATH` and
 `PROMPT_COMMAND`.
 See [import and export](/cli/commands#import-and-export).
 
@@ -123,7 +123,7 @@ its double quotes.
 Use Docker format to inject secrets into an existing container:
 
 ```bash
-dopbase export payment-service/staging --stdout --format docker |
+vault export payment-service/staging --stdout --format docker |
   docker exec \
     --env-file=/dev/stdin \
     --user node \
@@ -135,7 +135,7 @@ dopbase export payment-service/staging --stdout --format docker |
 Docker reads raw `KEY=value` lines. Spaces and extra `=` characters stay in the
 value, and quotes stay literal, so Docker export does not add quotes. It rejects
 line breaks and NUL bytes. For a multiline certificate or private key, use
-[`dopbase run --mount`](./run-an-application#give-a-command-a-file), which
+[`vault run --mount`](./run-an-application#give-a-command-a-file), which
 hands the command a file.
 
 The example omits `-i` because Docker uses stdin for `--env-file`. A process
@@ -150,7 +150,7 @@ runner token exports its own environment without a prompt, and so does a
 [personal token](/reference/identity#personal-tokens) with read on the
 environment.
 
-Prefer [`dopbase run`](./run-an-application) when an application only needs
+Prefer [`vault run`](./run-an-application) when an application only needs
 secrets in its process environment.
 
 An import sets plain values. A [file secret](./projects-environments-secrets#files)

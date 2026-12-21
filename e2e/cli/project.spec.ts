@@ -14,7 +14,7 @@ test(
     const name = app.uniq("billing");
     const renamed = app.uniq("payments");
     const created = await step(
-      `dopbase --json project create ${name}`,
+      `vault --json project create ${name}`,
       async () => app.cli(["--json", "project", "create", name]).json(),
     );
     await step("It returns the new project with a prj_ id", async () => {
@@ -22,20 +22,20 @@ test(
       expect(created.id).toMatch(/^prj_/);
     });
     const second = app.uniq("audit");
-    const human = await step(`dopbase project create ${second}`, async () =>
+    const human = await step(`vault project create ${second}`, async () =>
       app.cli(["project", "create", second]).stdout(),
     );
     await step("It says Created project <name> (<id>)", async () => {
       expect(human).toMatch(/^Created project audit-[0-9a-f]+ \(prj_\w+\)\.$/);
     });
 
-    const list = await step("dopbase --json project list", async () =>
+    const list = await step("vault --json project list", async () =>
       app.cli(["--json", "project", "list"]).json<any[]>(),
     );
     await step("The list holds the project", async () => {
       expect(list.map((p) => p.id)).toContain(created.id);
     });
-    const table = await step("dopbase project list", async () =>
+    const table = await step("vault project list", async () =>
       app.cli(["project", "list"]).stdout(),
     );
     await step("The table has NAME, ID, UPDATED and a count", async () => {
@@ -44,7 +44,7 @@ test(
       expect(table).toMatch(/\d+ project\(s\)$/);
     });
 
-    const shown = await step(`dopbase project show ${name}`, async () =>
+    const shown = await step(`vault project show ${name}`, async () =>
       app.cli(["project", "show", name]).stdout(),
     );
     await step("It shows the name and id", async () => {
@@ -52,7 +52,7 @@ test(
       expect(shown).toMatch(new RegExp(`ID:\\s+${created.id}`));
     });
     const byId = await step(
-      `dopbase --json project show ${created.id}`,
+      `vault --json project show ${created.id}`,
       async () => app.cli(["--json", "project", "show", created.id]).json(),
     );
     await step("Showing by id finds the same project", async () => {
@@ -60,7 +60,7 @@ test(
     });
 
     const afterRename = await step(
-      `dopbase --json project rename ${name} ${renamed}`,
+      `vault --json project rename ${name} ${renamed}`,
       async () =>
         app.cli(["--json", "project", "rename", name, renamed]).json(),
     );
@@ -73,7 +73,7 @@ test(
 
     await app.make.environment({ project: { id: created.id, name: renamed } });
     const deleted = await step(
-      `dopbase project delete ${renamed} --yes`,
+      `vault project delete ${renamed} --yes`,
       async () => app.cli(["project", "delete", renamed, "--yes"]).stdout(),
     );
     await step(
@@ -100,7 +100,7 @@ test(
   async () => {
     const project = await app.make.project();
     const result = await step(
-      `dopbase project create ${project.name} again`,
+      `vault project create ${project.name} again`,
       async () => app.cli(["project", "create", project.name]).fails(1),
     );
     await step("It fails with a conflict error", async () => {
@@ -124,15 +124,14 @@ test(
   },
   async () => {
     const missing = app.uniq("ghost");
-    const show = await step(`dopbase project show ${missing}`, async () =>
+    const show = await step(`vault project show ${missing}`, async () =>
       app.cli(["project", "show", missing]).fails(1),
     );
     await step("It says the project was not found", async () => {
       expect(show.stderr).toContain("PROJECT_NOT_FOUND");
     });
-    const json = await step(
-      `dopbase --json project show ${missing}`,
-      async () => app.cli(["--json", "project", "show", missing]).fails(1),
+    const json = await step(`vault --json project show ${missing}`, async () =>
+      app.cli(["--json", "project", "show", missing]).fails(1),
     );
     await step("With --json the error is a JSON object", async () => {
       const body = JSON.parse(json.stderr);
@@ -140,7 +139,7 @@ test(
       expect(body.error.CLI_ERROR).toContain("PROJECT_NOT_FOUND");
     });
     const remove = await step(
-      `dopbase project delete ${missing} --yes`,
+      `vault project delete ${missing} --yes`,
       async () => app.cli(["project", "delete", missing, "--yes"]).fails(1),
     );
     await step("Delete fails the same way", async () => {
@@ -149,7 +148,7 @@ test(
 
     const project = await app.make.project();
     const unconfirmed = await step(
-      `dopbase project delete ${project.name} without --yes`,
+      `vault project delete ${project.name} without --yes`,
       async () => app.cli(["project", "delete", project.name]).fails(1),
     );
     await step("It asks for --yes and keeps the project", async () => {
@@ -173,19 +172,15 @@ test(
     const member = await app.make.user({ role: "Member" });
     const hidden = await app.make.project();
     const list = await step(
-      "dopbase --json project list as the member",
+      "vault --json project list as the member",
       async () =>
         app.cli(["--json", "project", "list"], { as: member }).json<any[]>(),
     );
     await step("Root's project is not in the list", async () => {
       expect(list.map((p) => p.id)).not.toContain(hidden.id);
     });
-    const created = await step(
-      "dopbase project create as the member",
-      async () =>
-        app
-          .cli(["project", "create", app.uniq("mine")], { as: member })
-          .fails(1),
+    const created = await step("vault project create as the member", async () =>
+      app.cli(["project", "create", app.uniq("mine")], { as: member }).fails(1),
     );
     await step("It is refused", async () => {
       expect(created.stderr).toMatch(/^Error: \w+: /);
@@ -205,14 +200,14 @@ test(
     const name = app.uniq("app");
     await app.cli(["project", "create", name]).ok();
     for (const reference of [`${name}#old`, `${name}?force=1`, `${name}/x`]) {
-      await step(`dopbase project delete '${reference}' --yes`, async () => {
+      await step(`vault project delete '${reference}' --yes`, async () => {
         const result = await app
           .cli(["project", "delete", reference, "--yes"])
           .fails();
         expect(result.stderr).toContain("PROJECT_NOT_FOUND");
       });
     }
-    await step("dopbase project delete .. --yes is refused", async () => {
+    await step("vault project delete .. --yes is refused", async () => {
       const result = await app
         .cli(["project", "delete", "..", "--yes"])
         .fails();

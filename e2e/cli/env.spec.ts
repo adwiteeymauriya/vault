@@ -22,7 +22,7 @@ test(
   async () => {
     const project = await app.make.project();
     const ref = `${project.name}/staging`;
-    const created = await step(`dopbase --json env create ${ref}`, async () =>
+    const created = await step(`vault --json env create ${ref}`, async () =>
       app.cli(["--json", "env", "create", ref]).json(),
     );
     await step("It returns the environment with an env_ id", async () => {
@@ -31,9 +31,8 @@ test(
       expect(created.id).toMatch(/^env_/);
       expect(created.protected).toBe(false);
     });
-    const human = await step(
-      `dopbase env create ${project.name}/qa`,
-      async () => app.cli(["env", "create", `${project.name}/qa`]).stdout(),
+    const human = await step(`vault env create ${project.name}/qa`, async () =>
+      app.cli(["env", "create", `${project.name}/qa`]).stdout(),
     );
     await step("It says Created environment <project>/qa (<id>)", async () => {
       expect(human).toMatch(
@@ -43,15 +42,13 @@ test(
       );
     });
 
-    const list = await step(
-      `dopbase --json env list ${project.name}`,
-      async () =>
-        app.cli(["--json", "env", "list", project.name]).json<any[]>(),
+    const list = await step(`vault --json env list ${project.name}`, async () =>
+      app.cli(["--json", "env", "list", project.name]).json<any[]>(),
     );
     await step("The project lists both environments", async () => {
       expect(list.map((e) => e.name).sort()).toEqual(["qa", "staging"]);
     });
-    const table = await step(`dopbase env list ${project.name}`, async () =>
+    const table = await step(`vault env list ${project.name}`, async () =>
       app.cli(["env", "list", project.name]).stdout(),
     );
     await step("The table shows project/name and a count", async () => {
@@ -59,7 +56,7 @@ test(
       expect(table).toContain(`${project.name}/staging`);
       expect(table).toMatch(/2 environment\(s\)$/);
     });
-    const everything = await step("dopbase --json env list", async () =>
+    const everything = await step("vault --json env list", async () =>
       app.cli(["--json", "env", "list"]).json<any[]>(),
     );
     await step(
@@ -70,7 +67,7 @@ test(
     );
 
     await app.make.secret({ ...created, ref }, "API_KEY");
-    const shown = await step(`dopbase env show ${ref}`, async () =>
+    const shown = await step(`vault env show ${ref}`, async () =>
       app.cli(["env", "show", ref]).stdout(),
     );
     await step("It shows project, name and id", async () => {
@@ -78,7 +75,7 @@ test(
       expect(shown).toMatch(/Environment:\s+staging/);
       expect(shown).toMatch(new RegExp(`ID:\\s+${created.id}`));
     });
-    const byId = await step(`dopbase --json env show ${created.id}`, async () =>
+    const byId = await step(`vault --json env show ${created.id}`, async () =>
       app.cli(["--json", "env", "show", created.id]).json(),
     );
     await step("Showing by id counts its one secret", async () => {
@@ -86,7 +83,7 @@ test(
     });
 
     const renamed = await step(
-      `dopbase --json env rename ${ref} prod`,
+      `vault --json env rename ${ref} prod`,
       async () => app.cli(["--json", "env", "rename", ref, "prod"]).json(),
     );
     await step("The id stays and the name changes", async () => {
@@ -95,7 +92,7 @@ test(
     });
 
     const unconfirmed = await step(
-      `dopbase env delete ${project.name}/prod without --yes`,
+      `vault env delete ${project.name}/prod without --yes`,
       async () => app.cli(["env", "delete", `${project.name}/prod`]).fails(1),
     );
     await step("It asks for --yes and deletes nothing", async () => {
@@ -105,7 +102,7 @@ test(
       );
     });
     const deleted = await step(
-      `dopbase env delete ${project.name}/prod --yes`,
+      `vault env delete ${project.name}/prod --yes`,
       async () =>
         app.cli(["env", "delete", `${project.name}/prod`, "--yes"]).stdout(),
     );
@@ -114,7 +111,7 @@ test(
       expect(deleted).toMatch(/Secrets:\s+1/);
     });
     const missing = await step(
-      `dopbase env show ${project.name}/prod`,
+      `vault env show ${project.name}/prod`,
       async () => app.cli(["env", "show", `${project.name}/prod`]).fails(1),
     );
     await step("It is gone", async () => {
@@ -134,13 +131,13 @@ test(
   async () => {
     const env = await app.make.environment();
     const ghost = app.uniq("ghost");
-    const noProject = await step(`dopbase env create ${ghost}/dev`, async () =>
+    const noProject = await step(`vault env create ${ghost}/dev`, async () =>
       app.cli(["env", "create", `${ghost}/dev`]).fails(1),
     );
     await step("It says the project was not found", async () => {
       expect(noProject.stderr).toContain("PROJECT_NOT_FOUND");
     });
-    const duplicate = await step(`dopbase env create ${env.ref}`, async () =>
+    const duplicate = await step(`vault env create ${env.ref}`, async () =>
       app.cli(["env", "create", env.ref]).fails(1),
     );
     await step(
@@ -153,7 +150,7 @@ test(
         expect(list.filter((e) => e.name === env.name)).toHaveLength(1);
       },
     );
-    const badRef = await step("dopbase env create no-slash", async () =>
+    const badRef = await step("vault env create no-slash", async () =>
       app.cli(["env", "create", "no-slash"]).fails(2),
     );
     await step("A reference without a slash is a usage error", async () => {
@@ -184,7 +181,7 @@ test(
       { record: false },
     );
     const result = await step(
-      `dopbase --json env clone ${source.ref} preview --yes`,
+      `vault --json env clone ${source.ref} preview --yes`,
       async () =>
         app.cli(["--json", "env", "clone", source.ref, "preview", "--yes"]),
     );
@@ -199,7 +196,7 @@ test(
       },
     );
     const ref = `${source.projectName}/preview`;
-    await step(`dopbase secret list ${ref} shows every key`, async () => {
+    await step(`vault secret list ${ref} shows every key`, async () => {
       const keys = await app
         .cli(["--json", "secret", "list", ref])
         .json<any[]>();
@@ -216,12 +213,12 @@ test(
       });
       expect(keys.find((s) => s.key === "API_KEY")).not.toHaveProperty("file");
     });
-    await step("dopbase run in the clone sees the same values", async () => {
+    await step("vault run in the clone sees the same values", async () => {
       expect(await injected(app, ref, "API_KEY")).toBe(apiKey);
       expect(await injected(app, ref, "DATABASE_URL")).toBe(dbUrl);
     });
     const human = await step(
-      `dopbase env clone ${source.ref} preview2 --yes`,
+      `vault env clone ${source.ref} preview2 --yes`,
       async () =>
         app.cli(["env", "clone", source.ref, "preview2", "--yes"]).stdout(),
     );
@@ -231,7 +228,7 @@ test(
       );
     });
     const again = await step(
-      `dopbase env clone ${source.ref} preview --yes again`,
+      `vault env clone ${source.ref} preview --yes again`,
       async () =>
         app.cli(["env", "clone", source.ref, "preview", "--yes"]).fails(1),
     );
@@ -252,9 +249,8 @@ test(
   async () => {
     const env = await app.make.environment();
     const value = await app.make.secret(env, "API_KEY");
-    const saved = await step(
-      `dopbase --json env default ${env.ref}`,
-      async () => app.cli(["--json", "env", "default", env.ref]).json(),
+    const saved = await step(`vault --json env default ${env.ref}`, async () =>
+      app.cli(["--json", "env", "default", env.ref]).json(),
     );
     try {
       await step("It saves the environment as the default", async () => {
@@ -262,7 +258,7 @@ test(
         expect(saved.environment.id).toBe(env.id);
       });
       await step(
-        "dopbase run -- sh -c … uses the default environment",
+        "vault run -- sh -c … uses the default environment",
         async () => {
           const result = await app
             .cli(["run", "--", "sh", "-c", 'printf %s "$API_KEY"'])
@@ -271,20 +267,20 @@ test(
         },
       );
     } finally {
-      const cleared = await step("dopbase env default --clear", async () =>
+      const cleared = await step("vault env default --clear", async () =>
         app.cli(["env", "default", "--clear"]).stdout(),
       );
       await step("It says Cleared the default environment", async () => {
         expect(cleared).toBe("Cleared the default environment.");
       });
     }
-    const again = await step("dopbase env default --clear again", async () =>
+    const again = await step("vault env default --clear again", async () =>
       app.cli(["env", "default", "--clear"]).stdout(),
     );
     await step("It says no default was set", async () => {
       expect(again).toBe("No default environment was set.");
     });
-    const run = await step("dopbase run -- true with no default", async () =>
+    const run = await step("vault run -- true with no default", async () =>
       app.cli(["run", "--", "true"]).fails(1),
     );
     await step("run asks for a default environment", async () => {
@@ -323,7 +319,7 @@ test(
       `printf 'NEW_KEY=%s\\n' '${added}' >> "$1"`,
     );
     const piped = await step(
-      `dopbase env edit ${env.ref} with piped input`,
+      `vault env edit ${env.ref} with piped input`,
       async () =>
         app.cli(["env", "edit", env.ref, "--editor", editor]).fails(1),
     );
@@ -339,7 +335,7 @@ test(
       { wait: "Password:", send: `${ROOT_PASSWORD}\r` },
     ];
     const dryRun = await step(
-      `dopbase env edit ${env.ref} --editor add-line.sh --dry-run`,
+      `vault env edit ${env.ref} --editor add-line.sh --dry-run`,
       async () =>
         pty(["env", "edit", env.ref, "--editor", editor, "--dry-run"], {
           env: clientEnv,
@@ -369,7 +365,7 @@ test(
     );
 
     const applied = await step(
-      `dopbase env edit ${env.ref} --editor add-line.sh, then a to apply`,
+      `vault env edit ${env.ref} --editor add-line.sh, then a to apply`,
       async () =>
         pty(["env", "edit", env.ref, "--editor", editor], {
           env: clientEnv,

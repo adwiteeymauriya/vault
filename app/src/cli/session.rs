@@ -91,7 +91,7 @@ pub fn load_slot(
   };
   let payload: SessionPayload = decrypt(directory, &stored, VERSION, AAD)?;
   if payload.token.is_empty() {
-    bail!("saved Vault session is invalid. Run dopbase logout and dopbase login");
+    bail!("saved Vault session is invalid. Run vault logout and vault login");
   }
   if payload.server != server.url {
     return Ok(None);
@@ -260,7 +260,7 @@ fn migrate_legacy(directory: &Path) -> Result<()> {
   };
   let legacy: LegacyPayload = decrypt(directory, &stored, LEGACY_VERSION, LEGACY_AAD)?;
   if legacy.token.is_empty() {
-    bail!("saved Vault session is invalid. Run dopbase logout and dopbase login");
+    bail!("saved Vault session is invalid. Run vault logout and vault login");
   }
   let login_path = slot_path(directory, &legacy.server_url, Slot::Login);
   if !login_path.exists() {
@@ -290,15 +290,15 @@ fn decrypt<T: for<'de> Deserialize<'de>>(
   aad: &[u8],
 ) -> Result<T> {
   if stored.len() <= HEADER_LENGTH || &stored[..MAGIC.len()] != MAGIC {
-    bail!("saved Vault session has an invalid format. Run dopbase logout and dopbase login");
+    bail!("saved Vault session has an invalid format. Run vault logout and vault login");
   }
   if stored[MAGIC.len()] != version {
-    bail!("saved Vault session uses an unsupported version. Run dopbase logout and dopbase login");
+    bail!("saved Vault session uses an unsupported version. Run vault logout and vault login");
   }
   let key_path = directory.join(SESSION_KEY_FILENAME);
   let key = read_key(&key_path).with_context(|| {
     format!(
-      "saved Vault session key is unavailable at {}. Run dopbase logout and dopbase login",
+      "saved Vault session key is unavailable at {}. Run vault logout and vault login",
       key_path.display()
     )
   })?;
@@ -315,10 +315,10 @@ fn decrypt<T: for<'de> Deserialize<'de>>(
     )
     .map(Zeroizing::new)
     .map_err(|_| {
-      anyhow::anyhow!("could not decrypt saved Vault session. Run dopbase logout and dopbase login")
+      anyhow::anyhow!("could not decrypt saved Vault session. Run vault logout and vault login")
     })?;
   serde_json::from_slice(&clear).map_err(|_| {
-    anyhow::anyhow!("saved Vault session is invalid. Run dopbase logout and dopbase login")
+    anyhow::anyhow!("saved Vault session is invalid. Run vault logout and vault login")
   })
 }
 
@@ -376,7 +376,7 @@ fn load_or_create_key(
     return read_key(path);
   }
   if any_saved(directory)? {
-    bail!("saved Vault session key is missing. Run dopbase logout and dopbase login");
+    bail!("saved Vault session key is missing. Run vault logout and vault login");
   }
   let mut generated = Zeroizing::new([0_u8; KEY_LENGTH]);
   getrandom::fill(generated.as_mut_slice())?;

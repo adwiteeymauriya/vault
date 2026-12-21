@@ -265,7 +265,7 @@ async fn prepare(
       .find(|entry| snapshot.hidden_files.contains(&entry.key))
     {
       output::print_warning(&format!(
-        "{} is a file secret. Change it with `dopbase secret set <ENVIRONMENT_REF> {} --file <PATH>`.",
+        "{} is a file secret. Change it with `vault secret set <ENVIRONMENT_REF> {} --file <PATH>`.",
         output::printable(&entry.key),
         output::printable(&entry.key)
       ));

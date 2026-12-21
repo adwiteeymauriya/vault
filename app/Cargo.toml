@@ -1,7 +1,8 @@
 [package]
 name = "app"
-version = "0.2.16"
+version = "0.2.17"
 edition = "2024"
+default-run = "vault"
 license = "Apache-2.0"
 
 [lib]
@@ -9,8 +10,12 @@ test = false
 doctest = false
 
 [[bin]]
-name = "dopbase"
+name = "vault"
 path = "src/main.rs"
+
+[[bin]]
+name = "dopbase"
+path = "src/bin/dopbase.rs"
 
 [dependencies]
 # Async runtime (required by axum / sqlx)

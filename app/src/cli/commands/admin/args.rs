@@ -66,24 +66,24 @@ pub enum AdminCommand {
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase admin reset-password admin@dopbase.com
-  dopbase admin passcode root@dopbase.com
-  dopbase admin factory-reset
+  vault admin reset-password admin@dopbase.com
+  vault admin passcode root@dopbase.com
+  vault admin factory-reset
 ";
 const RESET_PASSWORD_HELP: &str = "\
 Examples:
-  dopbase admin reset-password admin@dopbase.com
-  dopbase --json admin reset-password admin@dopbase.com
+  vault admin reset-password admin@dopbase.com
+  vault --json admin reset-password admin@dopbase.com
 ";
 const PASSCODE_HELP: &str = "\
 Examples:
-  dopbase admin passcode root@dopbase.com
-  dopbase admin passcode alice@dopbase.com --ttl 120
-  dopbase --json admin passcode root@dopbase.com
+  vault admin passcode root@dopbase.com
+  vault admin passcode alice@dopbase.com --ttl 120
+  vault --json admin passcode root@dopbase.com
 ";
 const FACTORY_RESET_HELP: &str = "\
 Examples:
-  dopbase admin factory-reset
-  dopbase admin factory-reset --no-backup
-  dopbase --data-dir /srv/dopbase admin factory-reset
+  vault admin factory-reset
+  vault admin factory-reset --no-backup
+  vault --data-dir /srv/dopbase admin factory-reset
 ";

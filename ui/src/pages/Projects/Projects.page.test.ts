@@ -257,7 +257,7 @@ describe("Projects page", () => {
     const host = mountPage();
 
     expect(host.textContent).toContain("Create your first project");
-    expect(host.textContent).toContain("dopbase project create payments");
+    expect(host.textContent).toContain("vault project create payments");
     expect(button("New project")).toBeDefined();
   });
 
@@ -312,7 +312,7 @@ describe("Projects page", () => {
     const host = mountPage();
 
     expect(host.textContent).toContain("No projects shared with you");
-    expect(host.textContent).not.toContain("dopbase project create");
+    expect(host.textContent).not.toContain("vault project create");
     expect(button("New project")).toBeUndefined();
   });
 });

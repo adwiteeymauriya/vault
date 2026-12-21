@@ -83,7 +83,7 @@ fn parse_time(value: &str) -> Result<DateTime<Utc>, HttpError> {
 fn invalid_code() -> HttpError {
   HttpError::bad_request(
     DEVICE_CODE_INVALID,
-    "This login request is invalid or was already used. Run `dopbase login` again.",
+    "This login request is invalid or was already used. Run `vault login` again.",
   )
 }
 
@@ -246,7 +246,7 @@ pub async fn poll(
     return Err(HttpError::new(
       StatusCode::GONE,
       DEVICE_CODE_EXPIRED,
-      "The login request expired before it was approved. Run `dopbase login` again.",
+      "The login request expired before it was approved. Run `vault login` again.",
     ));
   }
 

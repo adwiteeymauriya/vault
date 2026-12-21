@@ -12,4 +12,4 @@ case "$target" in
   x86_64-apple-darwin|aarch64-apple-darwin) ;;
   *) release_error "Unsupported target: $target" ;;
 esac
-cargo build --manifest-path app/Cargo.toml --locked --release --target "$target"
+cargo build --manifest-path app/Cargo.toml --locked --release --bin vault --target "$target"

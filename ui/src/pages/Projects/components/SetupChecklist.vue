@@ -29,7 +29,7 @@ const signInSentence = computed(() => {
     : `${sso.name} only.`;
 });
 
-const commands = ["dopbase login", "dopbase project create payments"];
+const commands = ["vault login", "vault project create payments"];
 </script>
 
 <template>

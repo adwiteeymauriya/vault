@@ -21,13 +21,13 @@ test(
   {
     tag: ["@smoke", "@server"],
     annotation: about(
-      "With the web UI off and no root email, `server start` exits 1, names `dopbase server setup` and creates no data dir. It runs in the terminal until it is stopped, so `--json` is refused.",
+      "With the web UI off and no root email, `server start` exits 1, names `vault server setup` and creates no data dir. It runs in the terminal until it is stopped, so `--json` is refused.",
     ),
   },
   async () => {
     const instance = await Instance.create(app, "fresh");
     const refused = await step(
-      "dopbase server start --no-web-ui on an empty data dir",
+      "vault server start --no-web-ui on an empty data dir",
       async () =>
         instance
           .cli(["server", "start", "--no-web-ui", ...instance.listen], {
@@ -39,13 +39,13 @@ test(
       expect(refused.stderr).toContain(
         "This instance needs setup before it can start.",
       );
-      expect(refused.stderr).toContain("dopbase server setup");
+      expect(refused.stderr).toContain("vault server setup");
     });
     await step("No data dir was created", async () => {
       expect(existsSync(instance.dataDir)).toBe(false);
     });
 
-    const json = await step("dopbase --json server start", async () =>
+    const json = await step("vault --json server start", async () =>
       instance
         .cli(["--json", "server", "start", ...instance.listen], {
           DOPBASE_ROOT_EMAIL: "",
@@ -56,7 +56,7 @@ test(
       "It says --json can't be used with server start and still creates nothing",
       async () => {
         expect(json.stderr).toContain(
-          "--json cannot be used with `dopbase server start`",
+          "--json cannot be used with `vault server start`",
         );
         expect(existsSync(instance.dataDir)).toBe(false);
       },
@@ -76,7 +76,7 @@ test(
     const instance = await Instance.create(app, "bootstrap");
     try {
       const server = await step(
-        "dopbase server start on an empty data dir",
+        "vault server start on an empty data dir",
         async () => instance.startForeground(),
       );
       const log = await step(
@@ -137,7 +137,7 @@ test(
     const instance = await Instance.create(app, "setup");
     try {
       const setup = await step(
-        "dopbase --json server setup --email owner@dopbase.com",
+        "vault --json server setup --email owner@dopbase.com",
         async () =>
           instance
             .cli(["--json", "server", "setup", "--email", "owner@dopbase.com"])
@@ -152,7 +152,7 @@ test(
           expect(setup.password).toMatch(/\S{16,}/);
         },
       );
-      const again = await step("dopbase server setup a second time", async () =>
+      const again = await step("vault server setup a second time", async () =>
         instance
           .cli(["server", "setup", "--email", "owner@dopbase.com"])
           .fails(1),
@@ -161,7 +161,7 @@ test(
         expect(again.stderr).toMatch(/already|initialized/i);
       });
 
-      await step("dopbase server start --docs (foreground)", async () => {
+      await step("vault server start --docs (foreground)", async () => {
         await instance.startForeground(["--docs"]);
       });
       await step("GET /api/v1/health answers success", async () => {
@@ -217,10 +217,10 @@ test(
   async () => {
     const instance = await Instance.create(app, "no-ui");
     try {
-      await step("dopbase server setup --email owner@dopbase.com", async () => {
+      await step("vault server setup --email owner@dopbase.com", async () => {
         await instance.setup();
       });
-      await step("dopbase server start --no-web-ui", async () => {
+      await step("vault server start --no-web-ui", async () => {
         await instance.startForeground(["--no-web-ui"]);
       });
       await step("GET /api/v1/health answers success", async () => {
@@ -251,7 +251,7 @@ test(
     const rootEmail = { DOPBASE_ROOT_EMAIL: "owner@dopbase.com" };
     try {
       const first = await step(
-        "DOPBASE_ROOT_EMAIL=owner@dopbase.com dopbase server start on an empty data dir",
+        "DOPBASE_ROOT_EMAIL=owner@dopbase.com vault server start on an empty data dir",
         async () => instance.serverStart(instance.listen, rootEmail),
       );
       const password = await step(
@@ -284,7 +284,7 @@ test(
       );
 
       const second = await step(
-        "DOPBASE_ROOT_EMAIL=owner@dopbase.com dopbase server start again",
+        "DOPBASE_ROOT_EMAIL=owner@dopbase.com vault server start again",
         async () => instance.startForeground([], rootEmail),
       );
       await step("The same password still signs in", async () => {
@@ -292,7 +292,7 @@ test(
           await passwordLogin(instance.url, "owner@dopbase.com", password),
         ).toBe(200);
       });
-      const running = await step("dopbase --json server status", async () =>
+      const running = await step("vault --json server status", async () =>
         instance.cli(["--json", "server", "status"]).json(),
       );
       await step(
@@ -305,7 +305,7 @@ test(
           });
         },
       );
-      const human = await step("dopbase server status", async () =>
+      const human = await step("vault server status", async () =>
         instance.cli(["server", "status"]).stdout(),
       );
       await step("It reads Server: running and the data dir", async () => {
@@ -330,7 +330,7 @@ test(
         expect(log).toContain("Vault server started");
         expect(log).not.toContain("Password (shown once)");
       });
-      const after = await step("dopbase --json server status", async () =>
+      const after = await step("vault --json server status", async () =>
         instance.cli(["--json", "server", "status"]).fails(1),
       );
       await step("Status reports stopped and exits 1", async () => {
@@ -340,7 +340,7 @@ test(
           data_dir: instance.dataDir,
         });
       });
-      const stopped = await step("dopbase server status", async () =>
+      const stopped = await step("vault server status", async () =>
         instance.cli(["server", "status"]).fails(1),
       );
       await step("It reads Server: stopped and the data dir", async () => {
@@ -370,7 +370,7 @@ test(
       ["--shutdown-grace-seconds", "5"],
     ]) {
       const refused = await step(
-        `dopbase server setup --email owner@dopbase.com ${flags.join(" ")}`,
+        `vault server setup --email owner@dopbase.com ${flags.join(" ")}`,
         async () =>
           instance
             .cli(["server", "setup", "--email", "owner@dopbase.com", ...flags])
@@ -378,16 +378,16 @@ test(
       );
       await step("It says listener options need --web", async () => {
         expect(refused.stderr).toContain(
-          "listener options require `dopbase server setup --web`",
+          "listener options require `vault server setup --web`",
         );
       });
     }
-    const json = await step("dopbase --json server setup --web", async () =>
+    const json = await step("vault --json server setup --web", async () =>
       instance.cli(["--json", "server", "setup", "--web"]).fails(1),
     );
     await step("It says --json can't be used with --web", async () => {
       expect(json.stderr).toContain(
-        "--json cannot be used with `dopbase server setup --web`",
+        "--json cannot be used with `vault server setup --web`",
       );
     });
     await step("No data dir was created", async () => {
@@ -436,7 +436,7 @@ test(
     );
     try {
       const link = await step(
-        "dopbase server setup --web --email owner@dopbase.com --no-docs --shutdown-grace-seconds 2",
+        "vault server setup --web --email owner@dopbase.com --no-docs --shutdown-grace-seconds 2",
         async () =>
           Promise.race([
             printed,
@@ -487,7 +487,7 @@ test(
       await run;
     }
     const again = await step(
-      "dopbase server setup --email owner@dopbase.com after the web setup",
+      "vault server setup --email owner@dopbase.com after the web setup",
       async () =>
         instance
           .cli(["server", "setup", "--email", "owner@dopbase.com"])
@@ -523,7 +523,7 @@ test(
     );
     try {
       await step(
-        "dopbase server setup --config server.toml --email owner@dopbase.com",
+        "vault server setup --config server.toml --email owner@dopbase.com",
         async () => {
           const setup = await instance
             .cli([
@@ -540,7 +540,7 @@ test(
         },
       );
       const fromFile = await step(
-        "dopbase server start --config server.toml",
+        "vault server start --config server.toml",
         async () => instance.serverStart(["--config", config]),
       );
       await step(
@@ -561,7 +561,7 @@ test(
       });
 
       const noDocs = await step(
-        "dopbase server start --config server.toml --no-docs",
+        "vault server start --config server.toml --no-docs",
         async () => instance.serverStart(["--config", config, "--no-docs"]),
       );
       await step(
@@ -579,7 +579,7 @@ test(
 
       for (const seconds of ["0", "301"]) {
         const refused = await step(
-          `dopbase server start --config server.toml --shutdown-grace-seconds ${seconds}`,
+          `vault server start --config server.toml --shutdown-grace-seconds ${seconds}`,
           async () =>
             instance
               .cli([
@@ -599,7 +599,7 @@ test(
         });
       }
       await step(
-        "dopbase server start --config server.toml --shutdown-grace-seconds 1 starts",
+        "vault server start --config server.toml --shutdown-grace-seconds 1 starts",
         async () => {
           await instance.serverStart([
             "--config",

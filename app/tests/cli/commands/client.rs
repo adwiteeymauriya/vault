@@ -138,7 +138,7 @@ async fn status_reports_the_role_and_how_the_cli_signed_in() {
   let human = fixture.run(&["status"]).await;
   assert!(human.status.success());
   let text = String::from_utf8_lossy(&human.stdout);
-  assert!(text.contains("dopbase login (saved session)"), "{text}");
+  assert!(text.contains("vault login (saved session)"), "{text}");
   assert!(text.contains("Role:") && text.contains("Member"), "{text}");
   assert!(!text.contains("Identity:"), "{text}");
 
@@ -152,7 +152,7 @@ async fn status_reports_the_role_and_how_the_cli_signed_in() {
   // Agent tokens share the personal prefix; the owner gives them away.
   assert!(text.contains("AI agent token (DOPBASE_TOKEN)"), "{text}");
   assert!(
-    text.contains("AI agent (the token may reach less, run dopbase access)"),
+    text.contains("AI agent (the token may reach less, run vault access)"),
     "{text}"
   );
   assert!(text.contains("metadata-agent"), "{text}");
@@ -302,7 +302,7 @@ async fn connect_without_a_terminal_or_yes_leaves_the_server_alone() {
 }
 
 /// Holds the instance lock for the client's data directory, the way a
-/// foreground `dopbase server start` would.
+/// foreground `vault server start` would.
 #[cfg(unix)]
 fn hold_foreground_lock(data_dir: &std::path::Path) -> app::server::InstanceLock {
   let config = app::config::ServerConfig::load(&app::config::ServerOverrides {
@@ -537,7 +537,7 @@ async fn connect_local_stays_put_when_the_default_already_reaches_it() {
   assert_eq!(config.server, None);
 }
 
-/// What `dopbase status` prints for a client directory pointed at
+/// What `vault status` prints for a client directory pointed at
 /// `url`, with `token` saved as its session and `environment_token` in
 /// `DOPBASE_TOKEN`.
 async fn human_status(
@@ -587,7 +587,7 @@ async fn human_status_of_a_saved_login_without_an_email_asks_to_log_in_again() {
   let stdout = human_status(&closed_url(), Some("dbc_saved-session"), None).await;
   assert_eq!(
     field(&stdout, "Email:"),
-    "unknown (run dopbase login again to refresh)"
+    "unknown (run vault login again to refresh)"
   );
 }
 
@@ -625,7 +625,7 @@ async fn human_status_of_a_personal_token_shows_the_account_behind_it() {
   assert_eq!(field(&stdout, "Email:"), "member@dopbase.com");
   assert_eq!(
     field(&stdout, "Role:"),
-    "Member (the token may reach less, run dopbase access)"
+    "Member (the token may reach less, run vault access)"
   );
   assert!(!stdout.contains("Owner:"), "{stdout}");
   fixture.stop().await;
@@ -644,10 +644,7 @@ async fn human_status_flags_an_unrecognized_environment_token() {
 #[tokio::test(flavor = "multi_thread")]
 async fn human_status_without_credentials_says_how_to_sign_in() {
   let stdout = human_status(&closed_url(), None, None).await;
-  assert_eq!(
-    field(&stdout, "Authentication:"),
-    "none (run dopbase login)"
-  );
+  assert_eq!(field(&stdout, "Authentication:"), "none (run vault login)");
   assert_eq!(field(&stdout, "Role:"), "none");
 }
 
@@ -657,7 +654,7 @@ async fn human_status_of_an_expired_session_asks_to_log_in_again() {
   let fixture = Fixture::new().await;
   let stdout = human_status(&fixture.url, Some("dbc_not-a-real-session"), None).await;
   assert_eq!(field(&stdout, "Server status:"), "connected (live)");
-  assert_eq!(field(&stdout, "Role:"), "unknown (run dopbase login again)");
+  assert_eq!(field(&stdout, "Role:"), "unknown (run vault login again)");
   fixture.stop().await;
 }
 
@@ -681,12 +678,12 @@ async fn human_status_names_the_default_environment() {
 /// is the bare group, which has no single replacement.
 const OLD_CLIENT_FORMS: [(&[&str], Option<&str>); 4] = [
   (&["client"], None),
-  (&["client", "connect"], Some("dopbase connect")),
+  (&["client", "connect"], Some("vault connect")),
   (
     &["client", "connect", "https://example.dopbase.dev"],
-    Some("dopbase connect"),
+    Some("vault connect"),
   ),
-  (&["client", "status"], Some("dopbase status")),
+  (&["client", "status"], Some("vault status")),
 ];
 
 #[tokio::test(flavor = "multi_thread")]
@@ -702,7 +699,7 @@ async fn old_client_commands_name_their_replacement_and_change_nothing() {
     assert!(result.stdout.is_empty(), "{arguments:?}");
     let notice = String::from_utf8(result.stderr).unwrap();
     assert!(notice.starts_with("Info:"), "{arguments:?}: {notice}");
-    let named = replacement.unwrap_or("dopbase connect <SERVER>");
+    let named = replacement.unwrap_or("vault connect <SERVER>");
     assert!(notice.contains(named), "{arguments:?}: {notice}");
     assert!(!data_dir.exists(), "{arguments:?} wrote state");
   }

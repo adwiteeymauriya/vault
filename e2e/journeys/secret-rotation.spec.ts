@@ -9,7 +9,7 @@ test(
   {
     tag: "@secrets",
     annotation: about(
-      "One secret changed from the CLI, the Admin UI and the API keeps a single version history, `dopbase run` always gets the current value, and the audit log records each change with who made it.",
+      "One secret changed from the CLI, the Admin UI and the API keeps a single version history, `vault run` always gets the current value, and the audit log records each change with who made it.",
     ),
   },
   async ({ page }) => {
@@ -28,7 +28,7 @@ test(
         .stdout();
 
     await step(
-      "An engineer with write access sets API_KEY with `dopbase secret set`",
+      "An engineer with write access sets API_KEY with `vault secret set`",
       async () => {
         await app
           .cli(["secret", "set", env.ref, "API_KEY", "--stdin"], {
@@ -39,7 +39,7 @@ test(
       },
     );
 
-    await step("`dopbase run` gets the first value", async () => {
+    await step("`vault run` gets the first value", async () => {
       expect(await runAsOps()).toBe(first);
     });
 
@@ -71,7 +71,7 @@ test(
       },
     );
 
-    await step("`dopbase secret history` lists the same two", async () => {
+    await step("`vault secret history` lists the same two", async () => {
       const out = await app
         .cli(["secret", "history", env.ref, "API_KEY"], { as: ops })
         .stdout();
@@ -79,13 +79,13 @@ test(
       expect(out).toMatch(new RegExp(`^v1\\s+created\\s+${ops.email}`, "m"));
     });
 
-    await step("`dopbase run` now gets the value set in the UI", async () => {
+    await step("`vault run` now gets the value set in the UI", async () => {
       expect(await runAsOps()).toBe(second);
     });
 
     let token = "";
     await step(
-      "The engineer makes a write token for a rotation script with `dopbase token personal create`",
+      "The engineer makes a write token for a rotation script with `vault token personal create`",
       async () => {
         const created = await app
           .cli(
@@ -129,7 +129,7 @@ test(
       },
     );
 
-    await step("`dopbase run` picks up the rolled-back value", async () => {
+    await step("`vault run` picks up the rolled-back value", async () => {
       expect(await runAsOps()).toBe(first);
     });
 
@@ -145,7 +145,7 @@ test(
     });
 
     await step(
-      "`dopbase audit list` has the CLI set, the UI change and the API rollback",
+      "`vault audit list` has the CLI set, the UI change and the API rollback",
       async () => {
         const listed = await app
           .cli([

@@ -1,4 +1,4 @@
-//! Upgrades a 0.1.x backup to the 0.2.0 schema, so `dopbase restore` takes
+//! Upgrades a 0.1.x backup to the 0.2.0 schema, so `vault restore` takes
 //! old and new backups alike. It runs on temporary copies only: the 0.1.x
 //! database is brought to its last 0.1.x shape with the legacy migrations,
 //! checked, and copied table by table into a fresh 0.2.0 database. The

@@ -70,7 +70,7 @@ pub const ENV_TOKEN: &str = "DOPBASE_TOKEN";
 /// stored secret.
 pub const ENV_SECRETS_PATH: &str = "DOPBASE_SECRETS_PATH";
 
-/// Control variables `dopbase run` never injects from stored secrets.
+/// Control variables `vault run` never injects from stored secrets.
 pub const RUN_RESERVED_NAMES: [&str; 6] = [
   ENV_TOKEN,
   ENV_SERVER,
@@ -79,12 +79,12 @@ pub const RUN_RESERVED_NAMES: [&str; 6] = [
   ENV_DATA_DIR,
   ENV_SECRETS_PATH,
 ];
-/// Shell variables `dopbase run` never injects from stored secrets: the
+/// Shell variables `vault run` never injects from stored secrets: the
 /// union of what Doppler and Infisical skip.
 pub const RUN_SHELL_RESERVED_NAMES: [&str; 4] = ["PATH", "HOME", "PS1", "PS2"];
 pub const RUN_SHELL_RESERVED_PREFIXES: [&str; 2] = ["XDG_", "LC_"];
 /// Names that make a program load extra code or run extra commands.
-/// `dopbase run` skips them unless `--only` names them, then warns. Some
+/// `vault run` skips them unless `--only` names them, then warns. Some
 /// run a command with no file on disk (`GIT_SSH_COMMAND`, `PAGER`), so a
 /// person who can write secrets could otherwise run commands wherever the
 /// environment is used.
@@ -131,7 +131,7 @@ pub const RUN_CODE_LOADING_NAMES: [&str; 32] = [
 /// with `GIT_CONFIG_KEY_n` and `GIT_CONFIG_VALUE_n` sets any Git option,
 /// `core.fsmonitor` and `core.sshCommand` included.
 pub const RUN_CODE_LOADING_PREFIXES: [&str; 1] = ["GIT_CONFIG_"];
-/// Names that change program behavior without loading code. `dopbase run`
+/// Names that change program behavior without loading code. `vault run`
 /// injects them and warns.
 pub const RUN_SENSITIVE_NAMES: [&str; 5] = [
   "NODE_VERSION",

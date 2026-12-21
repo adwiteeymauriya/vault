@@ -30,7 +30,7 @@ test(
   {
     tag: "@smoke",
     annotation: about(
-      "Walks `dopbase --help` and `dopbase help <command>` down to every leaf and fails on any command path that errors.",
+      "Walks `vault --help` and `vault help <command>` down to every leaf and fails on any command path that errors.",
     ),
   },
   async () => {
@@ -43,12 +43,12 @@ test(
       const viaHelp = await runCli(["help", ...path]);
       visited.push(path.join(" ") || "(root)");
       if (help.code !== 0) failures.push(`dopbase ${path.join(" ")} --help`);
-      if (viaHelp.code !== 0) failures.push(`dopbase help ${path.join(" ")}`);
+      if (viaHelp.code !== 0) failures.push(`vault help ${path.join(" ")}`);
       for (const name of subcommands(help.stdout)) {
         if (name === "help") {
           const nested = await runCli(["help", ...path, "help"]);
           if (nested.code !== 0)
-            failures.push(`dopbase help ${path.join(" ")} help`);
+            failures.push(`vault help ${path.join(" ")} help`);
           continue;
         }
         await walk([...path, name]);
@@ -56,7 +56,7 @@ test(
     };
 
     await step(
-      "dopbase --help, then dopbase <command> --help and dopbase help <command> for every command",
+      "vault --help, then dopbase <command> --help and vault help <command> for every command",
       async () => {
         await walk([]);
       },
@@ -85,14 +85,14 @@ test(
   {
     tag: "@smoke",
     annotation: about(
-      "`dopbase --version` and `-V` print v plus the version in package.json.",
+      "`vault --version` and `-V` print v plus the version in package.json.",
     ),
   },
   async () => {
-    await step("dopbase --version prints v" + pkg.version, async () => {
+    await step("vault --version prints v" + pkg.version, async () => {
       expect(await app.cliRaw(["--version"]).stdout()).toBe(`v${pkg.version}`);
     });
-    await step("dopbase -V prints the same", async () => {
+    await step("vault -V prints the same", async () => {
       expect(await app.cliRaw(["-V"]).stdout()).toBe(`v${pkg.version}`);
     });
   },
@@ -108,12 +108,10 @@ test(
   },
   async () => {
     const instance = await Instance.create(app, "removed");
-    const background = await step(
-      "dopbase server start --background",
-      async () =>
-        instance
-          .cli(["server", "start", "--background", ...instance.listen])
-          .fails(1),
+    const background = await step("vault server start --background", async () =>
+      instance
+        .cli(["server", "start", "--background", ...instance.listen])
+        .fails(1),
     );
     await step(
       "The notice on stderr says no server was started, and stdout is empty",
@@ -125,36 +123,36 @@ test(
         expect(background.stdout).toBe("");
       },
     );
-    const stop = await step("dopbase server stop --timeout 30", async () =>
+    const stop = await step("vault server stop --timeout 30", async () =>
       instance.cli(["server", "stop", "--timeout", "30"]).fails(1),
     );
     await step("The notice says no server was stopped", async () => {
       expect(stop.stderr).toMatch(
-        /^Info: `dopbase server stop` was removed with the background server\./,
+        /^Info: `vault server stop` was removed with the background server\./,
       );
       expect(stop.stderr.trimEnd()).toMatch(/No server was stopped\.$/);
       expect(stop.stdout).toBe("");
     });
 
-    const restart = await step("dopbase --json server restart", async () =>
+    const restart = await step("vault --json server restart", async () =>
       instance.cli(["--json", "server", "restart"]).fails(1),
     );
     await step(
-      "The JSON on stdout says COMMAND_REPLACED by dopbase server start",
+      "The JSON on stdout says COMMAND_REPLACED by vault server start",
       async () => {
         const body = JSON.parse(restart.stdout);
         expect(body.success).toBe(false);
         expect(body.info.code).toBe("COMMAND_REPLACED");
-        expect(body.info.replacement).toBe("dopbase server start");
+        expect(body.info.replacement).toBe("vault server start");
         expect(body.info.message).toMatch(
-          /^`dopbase server restart` was removed with the background server\./,
+          /^`vault server restart` was removed with the background server\./,
         );
         expect(body.info.message).toMatch(/No server was restarted\.$/);
         expect(restart.stderr).toBe("");
       },
     );
     const logs = await step(
-      "dopbase --json server logs --lines 50 --watch --clean",
+      "vault --json server logs --lines 50 --watch --clean",
       async () =>
         instance
           .cli([
@@ -176,7 +174,7 @@ test(
         expect(body.info.code).toBe("COMMAND_REMOVED");
         expect(body.info).not.toHaveProperty("replacement");
         expect(body.info.message).toMatch(
-          /^`dopbase server logs` was removed with the background server\./,
+          /^`vault server logs` was removed with the background server\./,
         );
         expect(logs.stderr).toBe("");
       },
@@ -187,7 +185,7 @@ test(
 
     // runCli, like the walk above: reading help is not a test of the command.
     await step(
-      "dopbase server --help lists only setup, start and status",
+      "vault server --help lists only setup, start and status",
       async () => {
         const help = await runCli(["server", "--help"]);
         expect(subcommands(help.stdout)).toEqual([
@@ -199,7 +197,7 @@ test(
       },
     );
     await step(
-      "dopbase server start --help has no --background, and dopbase --help no server stop or restart",
+      "vault server start --help has no --background, and vault --help no server stop or restart",
       async () => {
         const start = await runCli(["server", "start", "--help"]);
         expect(start.code).toBe(0);
@@ -222,7 +220,7 @@ test(
     ),
   },
   async () => {
-    const result = await step("dopbase secrets list", async () =>
+    const result = await step("vault secrets list", async () =>
       app.cliRaw(["secrets", "list"]).fails(2),
     );
     await step("The error names the unknown subcommand", async () => {

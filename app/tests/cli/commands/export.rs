@@ -400,7 +400,7 @@ async fn export_only_allow_missing_keeps_the_warning_off_stdout() {
   );
 }
 
-/// A runner token for an environment holding names `dopbase run` treats
+/// A runner token for an environment holding names `vault run` treats
 /// specially, next to an ordinary `API_KEY`.
 async fn run_names_fixture() -> (super::support::Fixture, String, String) {
   let fixture = super::support::Fixture::new().await;

@@ -56,11 +56,11 @@ const {
 );
 
 const createCommand = computed(() => [
-  `dopbase env create ${props.projectName}/${firstName.value}`,
+  `vault env create ${props.projectName}/${firstName.value}`,
 ]);
 const runCommands = computed(() => [
-  "dopbase login",
-  `dopbase run ${props.projectName}/${firstName.value} -- npm run dev`,
+  "vault login",
+  `vault run ${props.projectName}/${firstName.value} -- npm run dev`,
 ]);
 </script>
 

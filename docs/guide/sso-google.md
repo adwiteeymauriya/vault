@@ -166,7 +166,7 @@ Once Google sign-in works, you can:
   out;
 - create accounts without a password on the Users page. Those people sign in
   only with Google;
-- tell CLI users that `dopbase login` now opens a browser approval. Nobody types
+- tell CLI users that `vault login` now opens a browser approval. Nobody types
   a Google password into the terminal.
 
 These options behave the same for every provider. See

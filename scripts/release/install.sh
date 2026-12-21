@@ -48,10 +48,21 @@ fi
 [[ "${actual%% *}" == "$expected" ]] || { echo "Checksum mismatch" >&2; exit 1; }
 tar -xzf "$bundle/$archive" -C "$work" dopbase
 [[ -f "$work/dopbase" && ! -L "$work/dopbase" && "$("$work/dopbase" --version)" == "v$version" ]] || exit 1
+vault="$destination/vault"
+if [[ -e "$vault" || -L "$vault" ]]; then
+  if [[ ! -L "$vault" || "$(readlink "$vault")" != dopbase ]]; then
+    printf 'Vault install would replace an existing command at %s. Set DOPBASE_BIN_DIR to a different directory.\n' "$vault" >&2
+    exit 1
+  fi
+fi
+
 mkdir -p "$destination"
 [[ ! -d "$destination/dopbase" ]] || exit 1
 staged=$(mktemp "$destination/.dopbase.XXXXXXXX")
 install -m 755 "$work/dopbase" "$staged"
 mv -f "$staged" "$destination/dopbase"
 staged=
-printf 'Installed Vault v%s in %s/dopbase\n' "$version" "$destination"
+if [[ ! -L "$vault" ]]; then
+  ln -s dopbase "$vault"
+fi
+printf 'Installed Vault v%s in %s (also available as dopbase)\n' "$version" "$vault"

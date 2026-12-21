@@ -46,14 +46,14 @@ pub fn require_cli(
 }
 
 /// The refusal a CLI at `found` gets from a route that needs `min`. Every
-/// CLI has `dopbase update`, and it knows the steps for its own platform,
+/// CLI has `vault update`, and it knows the steps for its own platform,
 /// which this server can't tell from the request.
 pub fn upgrade_message(
   min: Version,
   found: Version,
 ) -> String {
   format!(
-    "This server needs Vault CLI {} or newer, and this one is {}. Run dopbase update to see how to update it.",
+    "This server needs Vault CLI {} or newer, and this one is {}. Run vault update to see how to update it.",
     version::display(min),
     version::display(found)
   )

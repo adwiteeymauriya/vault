@@ -57,7 +57,7 @@ pub(crate) async fn execute(
         output::print_table(
           &["NAME", "ID", "UPDATED"],
           &rows,
-          "No projects found. Create one with: dopbase project create <name>",
+          "No projects found. Create one with: vault project create <name>",
           &format!("{} project(s)", rows.len()),
         );
       }

@@ -26,7 +26,7 @@ export type ServerOptions = {
   docs?: boolean;
   /**
    * Serve the Admin UI. `false` passes --no-web-ui, which only boots a data
-   * dir that is already set up (a fresh one asks for `dopbase server setup`).
+   * dir that is already set up (a fresh one asks for `vault server setup`).
    */
   webUi?: boolean;
   /** Extra arguments for `server start`. */
@@ -63,7 +63,7 @@ export type CliResult = {
 const WINDOWS = process.platform === "win32";
 
 /** The release build's path, relative to the repository root. */
-export const RELEASE_BINARY = `app/target/release/dopbase${WINDOWS ? ".exe" : ""}`;
+export const RELEASE_BINARY = `app/target/release/vault${WINDOWS ? ".exe" : ""}`;
 
 /** The binary under test. Set DOPBASE_BIN to test a different build. */
 export function binaryPath(): string {
@@ -421,10 +421,10 @@ async function runCliIn(
   return { code, stdout, stderr };
 }
 
-/** What `dopbase login --browser` prints for the person to act on. */
+/** What `vault login --browser` prints for the person to act on. */
 export type LoginPrompt = { url: string; code: string };
 
-/** A `dopbase login --browser` that is running and waiting for the browser. */
+/** A `vault login --browser` that is running and waiting for the browser. */
 export type PendingLogin<R> = {
   /** The approval link and code; rejects if the CLI exits before both show. */
   prompt: Promise<LoginPrompt>;
@@ -435,7 +435,7 @@ export type PendingLogin<R> = {
 };
 
 /**
- * Starts `dopbase login --browser` through `start` (e.g. `runCli` or
+ * Starts `vault login --browser` through `start` (e.g. `runCli` or
  * `app.cliRaw` with these options merged in) and reads the approval link and
  * code off stderr. Stderr can split them across chunks, so each counts only
  * once the whitespace after it has arrived.
@@ -456,7 +456,7 @@ export function startBrowserLogin<R extends PromiseLike<CliResult>>(
   });
   const exited = Promise.resolve(run).then((result): never => {
     throw new Error(
-      `dopbase login --browser exited ${result.code} before printing the approval link:\n${result.stderr}`,
+      `vault login --browser exited ${result.code} before printing the approval link:\n${result.stderr}`,
     );
   });
   return {
@@ -466,7 +466,7 @@ export function startBrowserLogin<R extends PromiseLike<CliResult>>(
   };
 }
 
-/** Mints a one-time /launch link with `dopbase admin passcode`. */
+/** Mints a one-time /launch link with `vault admin passcode`. */
 export async function mintLaunchLink(
   dataDir: string,
   email = ROOT_EMAIL,

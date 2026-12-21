@@ -33,7 +33,7 @@ test(
     const env = { HOME: dir, DOPBASE_DATA_DIR: join(dir, "client") };
 
     const switched = await step(
-      `dopbase connect ${app.url}, answering y to "Continue?"`,
+      `vault connect ${app.url}, answering y to "Continue?"`,
       async () =>
         pty(["connect", app.url], {
           env,
@@ -47,7 +47,7 @@ test(
     });
 
     const again = await step(
-      `dopbase --json connect ${app.url} again`,
+      `vault --json connect ${app.url} again`,
       async () => app.cliRaw(["--json", "connect", app.url], { env }).json(),
     );
     await step(
@@ -58,7 +58,7 @@ test(
         expect(again.server_reachable).toBe(true);
       },
     );
-    const status = await step("dopbase --json status", async () =>
+    const status = await step("vault --json status", async () =>
       app.cliRaw(["--json", "status"], { env }).json(),
     );
     await step("Status shows the saved server from config", async () => {
@@ -69,7 +69,7 @@ test(
 
     const deadPort = await freePort();
     const unreachable = await step(
-      `dopbase connect http://127.0.0.1:${deadPort}`,
+      `vault connect http://127.0.0.1:${deadPort}`,
       async () =>
         app
           .cliRaw(["connect", `http://127.0.0.1:${deadPort}`], {
@@ -84,10 +84,8 @@ test(
       const after = await app.cliRaw(["--json", "status"], { env }).json();
       expect(after.server).toBe(app.url);
     });
-    const malformed = await step(
-      "dopbase connect ftp://dopbase.com",
-      async () =>
-        app.cliRaw(["connect", "ftp://dopbase.com"], { env }).fails(1),
+    const malformed = await step("vault connect ftp://dopbase.com", async () =>
+      app.cliRaw(["connect", "ftp://dopbase.com"], { env }).fails(1),
     );
     await step("It refuses the address", async () => {
       expect(malformed.stderr).toContain(
@@ -95,7 +93,7 @@ test(
       );
     });
     const withEnv = await step(
-      "dopbase connect while DOPBASE_SERVER is set",
+      "vault connect while DOPBASE_SERVER is set",
       async () =>
         app
           .cliRaw(["connect", app.url], {
@@ -129,7 +127,7 @@ test(
     // The same server under another name, so connect sees a different one.
     const other = app.url.replace("127.0.0.1", "localhost");
     const result = await step(
-      `dopbase connect ${other}, answering y to "Continue?"`,
+      `vault connect ${other}, answering y to "Continue?"`,
       async () =>
         pty(["connect", other], {
           env: { HOME: dir, DOPBASE_DATA_DIR: dataDir },
@@ -167,7 +165,7 @@ test(
     await writeFile(config, before);
     const other = app.url.replace("127.0.0.1", "localhost");
     const result = await step(
-      `dopbase connect ${other}, answering n to "Continue?"`,
+      `vault connect ${other}, answering n to "Continue?"`,
       async () =>
         pty(["connect", other], {
           env: { HOME: dir, DOPBASE_DATA_DIR: dataDir },
@@ -187,27 +185,27 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "`dopbase client connect` and `dopbase client status` were moved to the top level. They exit 1 naming the new command, and connect saves nothing.",
+      "`vault client connect` and `vault client status` were moved to the top level. They exit 1 naming the new command, and connect saves nothing.",
     ),
   },
   async () => {
     const dir = await tempDir(app, "old-forms");
     const env = { HOME: dir, DOPBASE_DATA_DIR: join(dir, "client") };
-    const connect = await step(`dopbase client connect ${app.url}`, async () =>
+    const connect = await step(`vault client connect ${app.url}`, async () =>
       app.cliRaw(["client", "connect", app.url], { env }).fails(1),
     );
-    await step("It names dopbase connect and saves no server", async () => {
+    await step("It names vault connect and saves no server", async () => {
       expect(connect.stderr).toContain(
-        "`dopbase client connect` is now `dopbase connect`.",
+        "`vault client connect` is now `vault connect`.",
       );
       expect(existsSync(join(dir, "client", "dopbase.toml"))).toBe(false);
     });
-    const status = await step("dopbase client status", async () =>
+    const status = await step("vault client status", async () =>
       app.cliRaw(["client", "status"], { env }).fails(1),
     );
-    await step("It names dopbase status", async () => {
+    await step("It names vault status", async () => {
       expect(status.stderr).toContain(
-        "`dopbase client status` is now `dopbase status`.",
+        "`vault client status` is now `vault status`.",
       );
     });
   },
@@ -223,7 +221,7 @@ test(
   },
   async () => {
     const env = await app.make.environment();
-    const status = await step("dopbase --json status", async () =>
+    const status = await step("vault --json status", async () =>
       app.cli(["--json", "status"]).json(),
     );
     await step("It shows the live server and the root session", async () => {
@@ -235,11 +233,11 @@ test(
       expect(status.role).toBe("Root");
       expect(status.email).toBe(ROOT_EMAIL);
     });
-    await step(`dopbase env default ${env.ref}`, async () => {
+    await step(`vault env default ${env.ref}`, async () => {
       await app.cli(["env", "default", env.ref]).ok();
     });
     try {
-      const human = await step("dopbase status", async () =>
+      const human = await step("vault status", async () =>
         app.cli(["status"]).stdout(),
       );
       await step(
@@ -256,7 +254,7 @@ test(
       await app.cli(["env", "default", "--clear"]).ok();
     }
     const anonymous = await step(
-      "dopbase --json status with no login",
+      "vault --json status with no login",
       async () => app.cli(["--json", "status"], { as: "anonymous" }).json(),
     );
     await step("A signed-out client shows authentication none", async () => {
@@ -272,14 +270,14 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "`dopbase login --browser` prints a link and a code; approving the code as the person signs the CLI in as them.",
+      "`vault login --browser` prints a link and a code; approving the code as the person signs the CLI in as them.",
     ),
   },
   async () => {
     const member = await app.make.user({ role: "Member" });
     const env = await freshClientEnv(app, "login");
     const result = await step(
-      "dopbase login --browser, approved by the member in the Admin UI",
+      "vault login --browser, approved by the member in the Admin UI",
       async () => browserLogin(app, env, { account: member }),
     );
     await step("It prints the approval link and says Logged in", async () => {
@@ -287,7 +285,7 @@ test(
       expect(result.stderr).toContain(`${app.url}/cli/approve`);
       expect(result.stdout).toContain(`Logged in to ${app.url}.`);
     });
-    const status = await step("dopbase --json status", async () =>
+    const status = await step("vault --json status", async () =>
       app.cliRaw(["--json", "status"], { env }).json(),
     );
     await step("Status shows the member's session", async () => {
@@ -310,7 +308,7 @@ test(
     test.setTimeout(60_000);
     const env = await freshClientEnv(app, "denied");
     const denied = await step(
-      "dopbase login --browser, denied in the Admin UI",
+      "vault login --browser, denied in the Admin UI",
       async () => browserLogin(app, env, { decision: "deny" }),
     );
     await step("It fails and says the request was denied", async () => {
@@ -319,13 +317,13 @@ test(
         "The login request was denied in the browser.",
       );
     });
-    await step("dopbase --json status shows no login", async () => {
+    await step("vault --json status shows no login", async () => {
       const status = await app.cliRaw(["--json", "status"], { env }).json();
       expect(status.authentication).toBe("none");
     });
 
     const cancelled = await step(
-      "dopbase login --browser, then Ctrl+C while it waits",
+      "vault login --browser, then Ctrl+C while it waits",
       async () =>
         pty(["login", "--browser"], {
           env,
@@ -348,7 +346,7 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "`dopbase login --token` reads a dbs_ token from piped input and saves it, so `run` works with no DOPBASE_TOKEN; an empty or malformed token is refused, and so is any login while DOPBASE_TOKEN is set.",
+      "`vault login --token` reads a dbs_ token from piped input and saves it, so `run` works with no DOPBASE_TOKEN; an empty or malformed token is refused, and so is any login while DOPBASE_TOKEN is set.",
     ),
   },
   async () => {
@@ -361,7 +359,7 @@ test(
       .json();
     const env = await freshClientEnv(app, "runner-login");
 
-    const saved = await step("printf dbs_… | dopbase login --token", async () =>
+    const saved = await step("printf dbs_… | vault login --token", async () =>
       app
         .cliRaw(["login", "--token"], { env, stdin: created.plaintextToken })
         .stdout(),
@@ -370,7 +368,7 @@ test(
       expect(saved).toBe(`Saved a runner token for ${app.url}.`);
     });
     await step(
-      "dopbase run -- … reads the secret with the saved token",
+      "vault run -- … reads the secret with the saved token",
       async () => {
         const result = await app
           .cliRaw(["run", target.ref, "--", ...printVar("API_KEY")], { env })
@@ -379,21 +377,19 @@ test(
       },
     );
 
-    const empty = await step(
-      "dopbase login --token with empty input",
-      async () =>
-        app
-          .cliRaw(["login", "--token"], {
-            env: await freshClientEnv(app, "empty"),
-            stdin: "",
-          })
-          .fails(1),
+    const empty = await step("vault login --token with empty input", async () =>
+      app
+        .cliRaw(["login", "--token"], {
+          env: await freshClientEnv(app, "empty"),
+          stdin: "",
+        })
+        .fails(1),
     );
     await step("It says the token can't be empty", async () => {
       expect(empty.stderr).toContain("The token cannot be empty.");
     });
     const malformed = await step(
-      "printf not-a-token | dopbase login --token",
+      "printf not-a-token | vault login --token",
       async () =>
         app
           .cliRaw(["login", "--token"], {
@@ -408,7 +404,7 @@ test(
       );
     });
     const shadowed = await step(
-      "dopbase login --token while DOPBASE_TOKEN is set",
+      "vault login --token while DOPBASE_TOKEN is set",
       async () =>
         app
           .cliRaw(["login", "--token"], {
@@ -428,7 +424,7 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "`dopbase login --browser-open` opens the approval link with the system browser (here a $BROWSER script that records it) and signs in once the code is approved. Linux only: on macOS it would open a real browser.",
+      "`vault login --browser-open` opens the approval link with the system browser (here a $BROWSER script that records it) and signs in once the code is approved. Linux only: on macOS it would open a real browser.",
     ),
   },
   async () => {
@@ -444,7 +440,7 @@ test(
     );
     const env = { ...(await freshClientEnv(app, "open")), BROWSER: browser };
     const result = await step(
-      "BROWSER=<recorder> dopbase login --browser-open, approved in the Admin UI",
+      "BROWSER=<recorder> vault login --browser-open, approved in the Admin UI",
       async () =>
         answerBrowserLogin(
           (run) =>
@@ -476,20 +472,20 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "`dopbase logout` ends the session on the server and removes it locally; commands then need a login, and a second logout has nothing to end.",
+      "`vault logout` ends the session on the server and removes it locally; commands then need a login, and a second logout has nothing to end.",
     ),
   },
   async () => {
     const env = await freshClientEnv(app, "logout");
-    await step("dopbase login --browser, approved", async () => {
+    await step("vault login --browser, approved", async () => {
       const login = await browserLogin(app, env);
       expect(login.code).toBe(0);
     });
-    await step("dopbase project list works while signed in", async () => {
+    await step("vault project list works while signed in", async () => {
       await app.cliRaw(["project", "list"], { env }).ok();
     });
     const refused = await step(
-      "dopbase logout with DOPBASE_TOKEN set",
+      "vault logout with DOPBASE_TOKEN set",
       async () =>
         app
           .cliRaw(["logout"], { env: { ...env, DOPBASE_TOKEN: "dbs_x" } })
@@ -501,12 +497,12 @@ test(
         expect(refused.stderr).toContain("DOPBASE_TOKEN is set");
         expect(refused.stderr).toContain(
           process.platform === "win32"
-            ? "Remove-Item Env:DOPBASE_TOKEN; dopbase logout"
+            ? "Remove-Item Env:DOPBASE_TOKEN; vault logout"
             : "env -u DOPBASE_TOKEN dopbase",
         );
       },
     );
-    const out = await step("dopbase logout", async () =>
+    const out = await step("vault logout", async () =>
       app.cliRaw(["logout"], { env }).stdout(),
     );
     await step("It says the session ended on the server", async () => {
@@ -514,17 +510,17 @@ test(
         `Logged out from ${app.url} and ended the session on the server.`,
       );
     });
-    await step("dopbase --json status shows no login", async () => {
+    await step("vault --json status shows no login", async () => {
       const status = await app.cliRaw(["--json", "status"], { env }).json();
       expect(status.authentication).toBe("none");
     });
-    const after = await step("dopbase project list after logout", async () =>
+    const after = await step("vault project list after logout", async () =>
       app.cliRaw(["project", "list"], { env }).fails(1),
     );
     await step("It needs a login again", async () => {
       expect(after.stderr).toContain("interactive login requires a terminal");
     });
-    const second = await step("dopbase --json logout again", async () =>
+    const second = await step("vault --json logout again", async () =>
       app.cliRaw(["--json", "logout"], { env }).json(),
     );
     await step("There was no session to end", async () => {
@@ -545,7 +541,7 @@ test(
   async () => {
     const deadUrl = `http://127.0.0.1:${await freePort()}`;
     const fromEnv = await step(
-      "dopbase --json status with DOPBASE_SERVER set",
+      "vault --json status with DOPBASE_SERVER set",
       async () => app.cli(["--json", "status"]).json(),
     );
     await step("The server comes from the environment", async () => {
@@ -553,7 +549,7 @@ test(
       expect(fromEnv.server_source).toBe("environment");
     });
     const fromFlag = await step(
-      `dopbase --json --server ${deadUrl} status`,
+      `vault --json --server ${deadUrl} status`,
       async () => app.cli(["--json", "--server", deadUrl, "status"]).json(),
     );
     await step("--server wins and that server is offline", async () => {
@@ -562,7 +558,7 @@ test(
       expect(fromFlag.server_status).toBe("offline");
     });
     const otherEnv = await step(
-      `DOPBASE_SERVER=${deadUrl} dopbase --json status`,
+      `DOPBASE_SERVER=${deadUrl} vault --json status`,
       async () =>
         app
           .cli(["--json", "status"], {
@@ -580,7 +576,7 @@ test(
       },
     );
     const back = await step(
-      `DOPBASE_SERVER=${deadUrl} dopbase --json --server ${app.url} project list`,
+      `DOPBASE_SERVER=${deadUrl} vault --json --server ${app.url} project list`,
       async () =>
         app
           .cli(["--json", "--server", app.url, "project", "list"], {
@@ -595,7 +591,7 @@ test(
       },
     );
     const renamed = await step(
-      `DOPBASE_URL=${app.url} dopbase status`,
+      `DOPBASE_URL=${app.url} vault status`,
       async () =>
         app
           .cliRaw(["status"], {
@@ -616,14 +612,14 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "With nothing listening, `dopbase login` says it could not connect instead of asking for an email and password, and a command with a saved session token says the same instead of calling the credential invalid.",
+      "With nothing listening, `vault login` says it could not connect instead of asking for an email and password, and a command with a saved session token says the same instead of calling the credential invalid.",
     ),
   },
   async () => {
     const dir = await tempDir(app, "down");
     const down = `http://127.0.0.1:${await freePort()}`;
     const env = { HOME: dir, DOPBASE_DATA_DIR: join(dir, "client") };
-    const login = await step(`dopbase --server ${down} login`, async () =>
+    const login = await step(`vault --server ${down} login`, async () =>
       pty(["--server", down, "login"], { env }),
     );
     await step("It says it could not connect and asks nothing", async () => {
@@ -632,7 +628,7 @@ test(
       expect(login.output).not.toContain("Email:");
     });
     const listed = await step(
-      `DOPBASE_TOKEN=dbc_… dopbase --server ${down} project list`,
+      `DOPBASE_TOKEN=dbc_… vault --server ${down} project list`,
       async () =>
         app
           .cliRaw(["--server", down, "project", "list"], {
@@ -645,7 +641,7 @@ test(
       expect(listed.stderr).not.toContain("the token in DOPBASE_TOKEN");
     });
     const refused = await step(
-      "DOPBASE_TOKEN=dbc_… dopbase project list against the running server",
+      "DOPBASE_TOKEN=dbc_… vault project list against the running server",
       async () =>
         app
           .cliRaw(["--server", app.url, "project", "list"], {

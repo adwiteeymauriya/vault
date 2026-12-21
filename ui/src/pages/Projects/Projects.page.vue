@@ -38,7 +38,7 @@ const {
   deleteError,
 } = controller;
 
-const CREATE_COMMAND = "dopbase project create payments";
+const CREATE_COMMAND = "vault project create payments";
 </script>
 
 <template>

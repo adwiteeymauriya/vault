@@ -15,22 +15,22 @@ the [CLI cheat sheet](./cheat-sheet).
 
 ## Connections and authentication
 
-| Command                                | Purpose                             |
-| -------------------------------------- | ----------------------------------- |
-| `dopbase server setup`                 | Initialize local storage and root   |
-| `dopbase server setup --web`           | Run existing browser setup          |
-| `dopbase server start`                 | Run the server in this terminal     |
-| `dopbase server status`                | Check the local server process      |
-| `dopbase connect <SERVER>`             | Validate and save another server    |
-| `dopbase connect local`                | Return to this machine's server     |
-| `dopbase login`                        | Sign in or save a runner token      |
-| `dopbase logout`                       | End and remove the saved login      |
-| `dopbase status`                       | Show safe effective client settings |
-| `dopbase access`                       | Show what you or a token can reach  |
-| `dopbase update`                       | Check GitHub for a newer release    |
-| `dopbase admin reset-password <email>` | Reset a user password on the server |
-| `dopbase admin passcode <email>`       | Sign an account in without password |
-| `dopbase admin factory-reset`          | Reset the local instance offline    |
+| Command                              | Purpose                             |
+| ------------------------------------ | ----------------------------------- |
+| `vault server setup`                 | Initialize local storage and root   |
+| `vault server setup --web`           | Run existing browser setup          |
+| `vault server start`                 | Run the server in this terminal     |
+| `vault server status`                | Check the local server process      |
+| `vault connect <SERVER>`             | Validate and save another server    |
+| `vault connect local`                | Return to this machine's server     |
+| `vault login`                        | Sign in or save a runner token      |
+| `vault logout`                       | End and remove the saved login      |
+| `vault status`                       | Show safe effective client settings |
+| `vault access`                       | Show what you or a token can reach  |
+| `vault update`                       | Check GitHub for a newer release    |
+| `vault admin reset-password <email>` | Reset a user password on the server |
+| `vault admin passcode <email>`       | Sign an account in without password |
+| `vault admin factory-reset`          | Reset the local instance offline    |
 
 When no server is configured, client commands use `http://localhost:8840`.
 `connect` validates a new server, asks for confirmation unless `--yes` is
@@ -43,7 +43,7 @@ environment, stop any server, or revoke browser sessions.
 
 ## Server setup
 
-Use `dopbase server setup` for optional standalone terminal initialization. It
+Use `vault server setup` for optional standalone terminal initialization. It
 prompts for the root email, a masked password of 12 to 128 characters, and
 confirmation when no email default is supplied. `--email EMAIL` or
 `DOPBASE_ROOT_EMAIL` generates a password and prints it once without prompting;
@@ -51,7 +51,7 @@ this mode also supports global `--json`. Explicit `--email` takes precedence.
 
 Setup accepts `--config` and `--master-key-file` with global `--data-dir`,
 rejects `--server`, and leaves the server stopped. It creates no client session
-and does not change the server the client uses. `dopbase init` remains the
+and does not change the server the client uses. `vault init` remains the
 project and environment workflow.
 
 `server setup --web` starts the existing web flow in the terminal, including backup
@@ -94,7 +94,7 @@ The old top-level `serve` and `stop` commands are not supported. Use
 
 ## Check for updates
 
-`dopbase update` compares the running version against the latest release tag on
+`vault update` compares the running version against the latest release tag on
 GitHub. It is informational only and never modifies the binary:
 
 ```text
@@ -108,10 +108,10 @@ The command exits with status 0 whether or not an update is available, and with
 status 1 when the release cannot be queried. Run it with `--json` for
 automation. No other command contacts GitHub.
 
-`dopbase update` asks GitHub every time you run it, whatever
+`vault update` asks GitHub every time you run it, whatever
 `DOPBASE_UPDATE_CHECK` says. That setting only controls whether the server
 checks for releases on its own for the Status page. To keep a machine off
-GitHub completely, don't run `dopbase update` there, or block
+GitHub completely, don't run `vault update` there, or block
 `api.github.com` at the network.
 
 The server resolution order is:
@@ -119,16 +119,16 @@ The server resolution order is:
 1. A global `--server <SERVER>` argument
 2. `DOPBASE_SERVER`
 3. `server` in the nearest [project file](./configuration#project-file)
-4. The server saved by `dopbase connect`
+4. The server saved by `vault connect`
 5. `http://localhost:8840`
 
-`dopbase login` asks for an email and password, or, when the server has single
+`vault login` asks for an email and password, or, when the server has single
 sign-on on, prints a link and a code to approve in the Admin UI. `--browser`
 always uses the Admin UI and prints the link for you to copy, `--browser-open`
 also opens it in this machine's browser, and `--password` always uses the
 prompt. See [browser login](/reference/identity#browser-login).
 
-Machine runners can save an encrypted credential with `dopbase login --token`.
+Machine runners can save an encrypted credential with `vault login --token`.
 CI systems and deployment platforms should inject `DOPBASE_TOKEN` from their
 secret store. Authentication uses `DOPBASE_TOKEN`, then a token saved for the
 project folder, then your login for the server. A saved credential is used
@@ -142,19 +142,19 @@ Before either sends anything to a server that only the project file names,
 Vault asks you to confirm that server once. See
 [Tokens for one folder](./configuration#tokens-for-one-folder).
 
-`dopbase login` and `dopbase logout` stop with exit code 1 while
+`vault login` and `vault logout` stop with exit code 1 while
 `DOPBASE_TOKEN` is set. The token takes priority over a saved login, so a new
 login would be ignored and a logout would leave you signed in. Unset the
 variable first. To remove a saved login while keeping the variable for other
-commands, run `env -u DOPBASE_TOKEN dopbase logout`. The error message prints
+commands, run `env -u DOPBASE_TOKEN vault logout`. The error message prints
 that command with any `--data-dir` or `--server` you passed, so you can copy
 it as is.
 
-`dopbase logout` ends a saved login on the server before it deletes the local
+`vault logout` ends a saved login on the server before it deletes the local
 files, so a copy of the session token stops working. If the server can't be
 reached, the files are still deleted and a warning says the session stays
 valid until it expires. A saved runner token is only removed from this machine;
-revoke it with `dopbase token revoke` or in the Admin UI. With `--json`,
+revoke it with `vault token revoke` or in the Admin UI. With `--json`,
 `server_session` is `revoked`, `already_ended`, `not_reached` (the server
 didn't answer), `unreadable` (the saved login was damaged) or
 `not_applicable`. When `--server` or
@@ -162,7 +162,7 @@ didn't answer), `unreadable` (the saved login was damaged) or
 login, logout ends it on the issuing server and never sends its token to the
 other one. The JSON then also has `session_server`.
 
-`dopbase status` displays the config path, resolved server and its source,
+`vault status` displays the config path, resolved server and its source,
 authentication source, locally identified credential type, login email, and
 the saved default environment. It performs a short health check and reports
 `connected (live)` or `offline (cache)` without failing when the server is
@@ -203,13 +203,13 @@ such as `staging` means an environment of that project.
 operation:
 
 ```bash
-dopbase init
-dopbase init payment-service/development --from .env
-dopbase init worker/development --from secrets.json
-cat secrets.yml | dopbase init storefront/development --from - --format yaml
+vault init
+vault init payment-service/development --from .env
+vault init worker/development --from secrets.json
+cat secrets.yml | vault init storefront/development --from - --format yaml
 ```
 
-Run `dopbase init` without arguments from a directory that contains `.env`.
+Run `vault init` without arguments from a directory that contains `.env`.
 The CLI checks the server and login, shows the number of variables it found,
 and asks for a new `project/environment` target. A key-name check estimates how
 many variables may be sensitive without using or printing their values. All
@@ -233,13 +233,13 @@ put in it. See [Project file](./configuration#project-file).
 
 ## Project commands
 
-| Command                                                   | Purpose                  |
-| --------------------------------------------------------- | ------------------------ |
-| `dopbase project create <PROJECT_NAME>`                   | Create an empty project  |
-| `dopbase project list`                                    | List accessible projects |
-| `dopbase project show <PROJECT_REF>`                      | Show project metadata    |
-| `dopbase project rename <PROJECT_REF> <NEW_PROJECT_NAME>` | Rename a project         |
-| `dopbase project delete <PROJECT_REF>`                    | Delete a project         |
+| Command                                                 | Purpose                  |
+| ------------------------------------------------------- | ------------------------ |
+| `vault project create <PROJECT_NAME>`                   | Create an empty project  |
+| `vault project list`                                    | List accessible projects |
+| `vault project show <PROJECT_REF>`                      | Show project metadata    |
+| `vault project rename <PROJECT_REF> <NEW_PROJECT_NAME>` | Rename a project         |
+| `vault project delete <PROJECT_REF>`                    | Delete a project         |
 
 `<PROJECT_REF>` accepts an immutable project ID or project name. Deleting a project
 also deletes its environments, secrets, and scoped tokens. Vault shows the
@@ -248,19 +248,19 @@ affected resource counts and requires confirmation. Automation must pass
 
 ## Environment commands
 
-| Command                                                                          | Purpose                                  |
-| -------------------------------------------------------------------------------- | ---------------------------------------- |
-| `dopbase env create <PROJECT_REF/ENVIRONMENT_NAME>`                              | Create an environment                    |
-| `dopbase env clone <PROJECT_REF/SOURCE_ENVIRONMENT_NAME> <NEW_ENVIRONMENT_NAME>` | Clone secrets to a new environment       |
-| `dopbase env edit <ENVIRONMENT_REF>`                                             | Edit an environment in a terminal editor |
-| `dopbase env default <ENVIRONMENT_REF>`                                          | Set the run default                      |
-| `dopbase env default --clear`                                                    | Clear the run default                    |
-| `dopbase env list [PROJECT_REF]`                                                 | List environments                        |
-| `dopbase env show <ENVIRONMENT_REF>`                                             | Show environment metadata                |
-| `dopbase env rename <ENVIRONMENT_REF> <NEW_ENVIRONMENT_NAME>`                    | Rename an environment                    |
-| `dopbase env delete <ENVIRONMENT_REF>`                                           | Delete an environment                    |
+| Command                                                                        | Purpose                                  |
+| ------------------------------------------------------------------------------ | ---------------------------------------- |
+| `vault env create <PROJECT_REF/ENVIRONMENT_NAME>`                              | Create an environment                    |
+| `vault env clone <PROJECT_REF/SOURCE_ENVIRONMENT_NAME> <NEW_ENVIRONMENT_NAME>` | Clone secrets to a new environment       |
+| `vault env edit <ENVIRONMENT_REF>`                                             | Edit an environment in a terminal editor |
+| `vault env default <ENVIRONMENT_REF>`                                          | Set the run default                      |
+| `vault env default --clear`                                                    | Clear the run default                    |
+| `vault env list [PROJECT_REF]`                                                 | List environments                        |
+| `vault env show <ENVIRONMENT_REF>`                                             | Show environment metadata                |
+| `vault env rename <ENVIRONMENT_REF> <NEW_ENVIRONMENT_NAME>`                    | Rename an environment                    |
+| `vault env delete <ENVIRONMENT_REF>`                                           | Delete an environment                    |
 
-`dopbase env list` shows `ENVIRONMENT`, `ID`, and `UPDATED` columns. Each
+`vault env list` shows `ENVIRONMENT`, `ID`, and `UPDATED` columns. Each
 `ENVIRONMENT` value uses the project and environment names, such as
 `payment-service/local`. Filtering by project name or ID keeps this format.
 `--json` returns the environment records with separate `projectName` and `name`
@@ -281,8 +281,8 @@ Clone an environment when a local, preview, or production environment should
 start with the same secrets as an existing environment:
 
 ```bash
-dopbase env clone payment-service/local production
-dopbase env clone storefront/staging preview-42 --yes
+vault env clone payment-service/local production
+vault env clone storefront/staging preview-42 --yes
 ```
 
 The source must use `PROJECT_REF/ENVIRONMENT_NAME`. The new environment is
@@ -300,7 +300,7 @@ succeeded. Secret values remain in memory and are not written to a temporary
 file.
 
 A successful clone prints every environment in the project. With `--json`, it
-returns the same environment array as `dopbase env list <PROJECT_REF> --json`.
+returns the same environment array as `vault env list <PROJECT_REF> --json`.
 The clone copies current secret key/value pairs, and a
 [file secret](/guide/projects-environments-secrets#files) stays a file. It
 does not copy editor layout, tokens, audit history, IDs, or timestamps, and it
@@ -309,9 +309,9 @@ does not keep the two environments synchronized.
 ## Edit a whole environment
 
 ```bash
-dopbase env edit payment-service/staging
-dopbase env edit payment-service/staging --editor hx
-dopbase env edit payment-service/staging --editor nvim --dry-run
+vault env edit payment-service/staging
+vault env edit payment-service/staging --editor hx
+vault env edit payment-service/staging --editor nvim --dry-run
 ```
 
 `env edit` requires a terminal. With an existing login, Vault first checks
@@ -339,7 +339,7 @@ Deleting every secret requires typing the environment reference. There is no
 [File secrets](/guide/projects-environments-secrets#files) are left out of the
 editor. Before it opens, Vault names the ones it is hiding, and saving
 leaves them as they were. A line that sets the key of a hidden file secret is
-refused. Change a file with `dopbase secret set <ENVIRONMENT_REF> <KEY> --file <PATH>`.
+refused. Change a file with `vault secret set <ENVIRONMENT_REF> <KEY> --file <PATH>`.
 
 Comments, blank lines, and key ordering survive later CLI and UI sessions.
 Comments are unencrypted metadata. Put credentials in values, never in
@@ -392,31 +392,31 @@ Every secret command takes an `ENVIRONMENT_REF` first. Leave it out and the
 command uses `DOPBASE_ENV`, the project file, or your saved default, in the
 order [client configuration](./configuration#resolution-order) gives. A key
 that isn't a valid secret key name stops the command before it contacts the
-server, so `dopbase secret get payment-service/staging` says that KEY is
+server, so `vault secret get payment-service/staging` says that KEY is
 missing instead of looking for a secret with that name.
 
-| Command                                                                  | Purpose                                                   |
-| ------------------------------------------------------------------------ | --------------------------------------------------------- |
-| `dopbase secret list <ENVIRONMENT_REF>`                                  | List keys and safe metadata                               |
-| `dopbase secret list <ENVIRONMENT_REF> --recursive`                      | List paths and keys including accessible subfolders       |
-| `dopbase secret search <ENVIRONMENT_REF> <QUERY>`                        | Find keys recursively by comma-separated substrings       |
-| `dopbase secret set <ENVIRONMENT_REF> <KEY>`                             | Create or update a value                                  |
-| `dopbase secret set <ENVIRONMENT_REF> <KEY> --file <PATH>`               | Store a file as the value                                 |
-| `dopbase secret set <ENVIRONMENT_REF> <KEY> --generate[=FORMAT[:BYTES]]` | Have the server make a random value                       |
-| `dopbase secret get <ENVIRONMENT_REF> <KEY>`                             | Read safe metadata                                        |
-| `dopbase secret get <ENVIRONMENT_REF> <KEY> --reveal`                    | Explicitly reveal a value                                 |
-| `dopbase secret get <ENVIRONMENT_REF> <KEY> --reveal --output <PATH>`    | Write the value, or the original file, to a file          |
-| `dopbase secret delete <ENVIRONMENT_REF> <KEY>`                          | Delete one secret                                         |
-| `dopbase secret history <ENVIRONMENT_REF> <KEY>`                         | List the stored versions of a secret                      |
-| `dopbase secret get <ENVIRONMENT_REF> <KEY> --version <N>`               | Read one version's metadata, or its value with `--reveal` |
-| `dopbase secret rollback <ENVIRONMENT_REF> <KEY> [VERSION]`              | Restore an earlier value as a new version                 |
+| Command                                                                | Purpose                                                   |
+| ---------------------------------------------------------------------- | --------------------------------------------------------- |
+| `vault secret list <ENVIRONMENT_REF>`                                  | List keys and safe metadata                               |
+| `vault secret list <ENVIRONMENT_REF> --recursive`                      | List paths and keys including accessible subfolders       |
+| `vault secret search <ENVIRONMENT_REF> <QUERY>`                        | Find keys recursively by comma-separated substrings       |
+| `vault secret set <ENVIRONMENT_REF> <KEY>`                             | Create or update a value                                  |
+| `vault secret set <ENVIRONMENT_REF> <KEY> --file <PATH>`               | Store a file as the value                                 |
+| `vault secret set <ENVIRONMENT_REF> <KEY> --generate[=FORMAT[:BYTES]]` | Have the server make a random value                       |
+| `vault secret get <ENVIRONMENT_REF> <KEY>`                             | Read safe metadata                                        |
+| `vault secret get <ENVIRONMENT_REF> <KEY> --reveal`                    | Explicitly reveal a value                                 |
+| `vault secret get <ENVIRONMENT_REF> <KEY> --reveal --output <PATH>`    | Write the value, or the original file, to a file          |
+| `vault secret delete <ENVIRONMENT_REF> <KEY>`                          | Delete one secret                                         |
+| `vault secret history <ENVIRONMENT_REF> <KEY>`                         | List the stored versions of a secret                      |
+| `vault secret get <ENVIRONMENT_REF> <KEY> --version <N>`               | Read one version's metadata, or its value with `--reveal` |
+| `vault secret rollback <ENVIRONMENT_REF> <KEY> [VERSION]`              | Restore an earlier value as a new version                 |
 
 `secret set` securely prompts for a value when attached to a terminal. Use
 `--stdin` for automation:
 
 ```bash
 printf '%s' "$NEW_DATABASE_URL" | \
-  dopbase secret set payment-service/staging DATABASE_URL --stdin
+  vault secret set payment-service/staging DATABASE_URL --stdin
 ```
 
 `--file` stores a file and remembers its name, in lower case with spaces
@@ -426,8 +426,8 @@ is, and a binary file as base64 text. `--file` cannot be combined with
 `--file`:
 
 ```bash
-dopbase secret set payment-service/production TLS_CERT --file ./server.pem
-dopbase secret set mobile/production ANDROID_KEYSTORE --file ./release.jks
+vault secret set payment-service/production TLS_CERT --file ./server.pem
+vault secret set mobile/production ANDROID_KEYSTORE --file ./release.jks
 ```
 
 `secret list` adds a `FILE` column when an environment holds a file, and
@@ -447,9 +447,9 @@ new version, which is how you rotate a value. `--generate` cannot be combined
 with `--stdin` or `--file`.
 
 ```bash
-dopbase secret set payment-service/production SESSION_SECRET --generate
-dopbase secret set payment-service/production WEBHOOK_SECRET --generate=hex
-dopbase secret set payment-service/production PAYLOAD_KEY --generate=base64:32
+vault secret set payment-service/production SESSION_SECRET --generate
+vault secret set payment-service/production WEBHOOK_SECRET --generate=hex
+vault secret set payment-service/production PAYLOAD_KEY --generate=base64:32
 ```
 
 | Kind           | `--generate`   | Value                              |
@@ -478,7 +478,7 @@ Every change to a secret is kept as a numbered version. `secret history` lists
 them newest first with the change, who made it, when, and a status:
 
 ```text
-$ dopbase secret history payment-service/production DATABASE_URL
+$ vault secret history payment-service/production DATABASE_URL
 VERSION   CHANGE                BY                SAVED                  STATUS
 v4        rolled back from v2   ana@dopbase.com   2026-10-23 10:02 UTC   current
 v3        updated               bob@dopbase.com   2026-10-22 18:40 UTC   available
@@ -505,9 +505,9 @@ So `secret rollback API_KEY 3` restores v3 in the default environment, and
 Leave out VERSION in a terminal to pick from the versions you can restore:
 
 ```bash
-dopbase secret rollback payment-service/production DATABASE_URL     # pick a version
-dopbase secret rollback payment-service/production DATABASE_URL 2   # roll back to v2
-dopbase secret rollback payment-service/production DATABASE_URL 2 --yes
+vault secret rollback payment-service/production DATABASE_URL     # pick a version
+vault secret rollback payment-service/production DATABASE_URL 2   # roll back to v2
+vault secret rollback payment-service/production DATABASE_URL 2 --yes
 ```
 
 Before asking for confirmation, the command shows the current version, the
@@ -517,10 +517,10 @@ meantime the server refuses the rollback instead of overwriting their change.
 Without a terminal, pass both VERSION and `--yes`.
 
 Apps read the new value the next time they fetch secrets. Processes already
-started by `dopbase run` keep the old value until they restart.
+started by `vault run` keep the old value until they restart.
 
 To check an old value before restoring it, use
-`dopbase secret get <ENVIRONMENT_REF> <KEY> --version <N> --reveal`. Like
+`vault secret get <ENVIRONMENT_REF> <KEY> --version <N> --reveal`. Like
 `--reveal` on the current value, it asks for your password and is audited.
 
 ## Import and export
@@ -528,10 +528,10 @@ To check an old value before restoring it, use
 Import into an existing environment with:
 
 ```bash
-dopbase import payment-service/staging .env.staging
-dopbase import payment-service/staging secrets.json
-dopbase import payment-service/staging secrets.toml
-cat secrets.yml | dopbase import payment-service/staging - --format yaml
+vault import payment-service/staging .env.staging
+vault import payment-service/staging secrets.json
+vault import payment-service/staging secrets.toml
+cat secrets.yml | vault import payment-service/staging - --format yaml
 ```
 
 Import merges by default: keys in the file are created or updated, while
@@ -558,10 +558,10 @@ never print its value.
 Export requires an explicit destination:
 
 ```bash
-dopbase export payment-service/staging --output .env.staging
-dopbase export payment-service/staging --output secrets.json
-dopbase export payment-service/staging --output secrets.toml
-dopbase export payment-service/staging --stdout --format yaml
+vault export payment-service/staging --output .env.staging
+vault export payment-service/staging --output secrets.json
+vault export payment-service/staging --output secrets.toml
+vault export payment-service/staging --stdout --format yaml
 ```
 
 When the server has [secret references](/guide/secret-references) on, export
@@ -570,14 +570,14 @@ values as stored, with the references left in place, for a backup or to move
 secrets to another environment:
 
 ```bash
-dopbase export payment-service/staging --stdout --raw
+vault export payment-service/staging --stdout --raw
 ```
 
 To export only some secrets, name them with `--only`. Repeat the flag or
-separate keys with commas, as with `dopbase run --only`:
+separate keys with commas, as with `vault run --only`:
 
 ```bash
-dopbase export payment-service/staging --output .env.ci --only API_KEY,DATABASE_URL
+vault export payment-service/staging --output .env.ci --only API_KEY,DATABASE_URL
 ```
 
 A named key that isn't stored stops the export before anything is written, and
@@ -592,11 +592,11 @@ records every secret as exported.
 To load secrets into the current shell, use shell format:
 
 ```bash
-secrets=$(dopbase export payment-service/staging --stdout --format shell) &&
+secrets=$(vault export payment-service/staging --stdout --format shell) &&
   eval "$secrets"
 ```
 
-Capture the output first, as above. `eval "$(dopbase export ...)"` succeeds even
+Capture the output first, as above. `eval "$(vault export ...)"` succeeds even
 when the export fails, so a script would carry on without its secrets.
 
 Shell format writes `export KEY='value'` lines with every value in single
@@ -606,7 +606,7 @@ the quotes. It refuses a value with a NUL byte or a key that isn't a shell
 variable name. Dotenv output isn't safe to source: a shell expands `$` and runs
 backticks inside its double quotes.
 
-Shell format follows the name rules of `dopbase run`, because whatever `eval`
+Shell format follows the name rules of `vault run`, because whatever `eval`
 sets stays in your shell. It always leaves out reserved names such as `PATH` and
 `HOME`. It leaves out names that load code, such as `PROMPT_COMMAND` and
 `LD_PRELOAD`, unless `--only` names them. A warning on stderr lists what was
@@ -618,7 +618,7 @@ name such as `UID`, or `status` in zsh, still stops `eval` partway.
 To inject secrets into an existing container, use Docker format:
 
 ```bash
-dopbase export payment-service/staging --stdout --format docker |
+vault export payment-service/staging --stdout --format docker |
   docker exec \
     --env-file=/dev/stdin \
     --user node \
@@ -640,7 +640,7 @@ part of the value, while quotes are also literal characters. Docker format
 therefore does not quote or escape values. It rejects secrets containing line
 breaks or NUL bytes because Docker env files cannot represent them safely. For
 a multiline certificate or private key, use
-[`dopbase run --mount`](/guide/run-an-application#give-a-command-a-file).
+[`vault run --mount`](/guide/run-an-application#give-a-command-a-file).
 
 Place Docker's `--env-file` option before the container name. The example does
 not use `-i` because Docker consumes stdin as the env file. If the program also
@@ -688,7 +688,7 @@ phases:
           set +x
           secrets_dir=$(mktemp -d)
           trap 'rm -rf "$secrets_dir"' EXIT
-          dopbase export env_482731 --output "$secrets_dir/.env"
+          vault export env_482731 --output "$secrets_dir/.env"
           ./deploy.sh "$secrets_dir/.env"
         )
 ```
@@ -697,7 +697,7 @@ Replace the environment ID and deployment command with your own. The build
 must be able to reach the Vault server. The shell exits if export fails and
 removes its temporary secrets directory when the block ends. Keep `.env` out of
 build logs, source control, container image layers, and ordinary build artifacts.
-No `dopbase login` step is needed.
+No `vault login` step is needed.
 
 AWS Systems Manager Parameter Store is another option, using
 `env.parameter-store` and the corresponding IAM permissions. See the
@@ -709,17 +709,17 @@ for both integrations and permissions, including KMS requirements.
 Create a different token for each deployed environment:
 
 ```bash
-dopbase token create payment-service/production \
+vault token create payment-service/production \
   --name production-server --role runner
-dopbase token create payment-service/production \
+vault token create payment-service/production \
   --name deploy-job --expires-in 12h
 ```
 
-| Command                                                                                          | Purpose               |
-| ------------------------------------------------------------------------------------------------ | --------------------- |
-| `dopbase token create <ENVIRONMENT_REF> [--name <NAME>] --role runner [--expires-in <DURATION>]` | Create a runner token |
-| `dopbase token list <ENVIRONMENT_REF>`                                                           | List token metadata   |
-| `dopbase token revoke <token-id>`                                                                | Revoke a token        |
+| Command                                                                                        | Purpose               |
+| ---------------------------------------------------------------------------------------------- | --------------------- |
+| `vault token create <ENVIRONMENT_REF> [--name <NAME>] --role runner [--expires-in <DURATION>]` | Create a runner token |
+| `vault token list <ENVIRONMENT_REF>`                                                           | List token metadata   |
+| `vault token revoke <token-id>`                                                                | Revoke a token        |
 
 Without `--name` the server picks a name such as `token-7kq2mx`. No two live
 tokens in an environment share a name; a revoked or expired token's name can be
@@ -732,7 +732,7 @@ asks you to confirm your password if you haven't signed in recently. The server
 rejects expired tokens even if the client's clock is wrong. The list shows each
 token's expiry and status. Tokens revoked or expired more than 30 days ago
 are left out; the audit log keeps them.
-A runner token can retrieve values for `dopbase run` and export them from its
+A runner token can retrieve values for `vault run` and export them from its
 assigned environment. It cannot modify secrets or access another environment.
 Export audit entries identify the runner token and secret count without storing
 values.
@@ -744,17 +744,17 @@ A personal token lets a script or an AI agent act as you through
 own project or environment and level, and always expires.
 
 ```bash
-dopbase token personal create --name laptop-agent --level metadata \
+vault token personal create --name laptop-agent --level metadata \
   --project payment-service --expires-in 7d
-dopbase token personal create --name siem --audit --expires-in 90d
+vault token personal create --name siem --audit --expires-in 90d
 ```
 
-| Command                                                                                                                                                | Purpose                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| `dopbase token personal create [--name <NAME>] [--level metadata\|read\|write] [--project <REF> \| --env <ENVIRONMENT_REF>] [--expires-in <DURATION>]` | Create one of your tokens |
-| `dopbase token personal create [--name <NAME>] --audit [--expires-in <DURATION>]`                                                                      | Create an audit token     |
-| `dopbase token personal list`                                                                                                                          | List your tokens          |
-| `dopbase token personal revoke <token-id>`                                                                                                             | Revoke one of your tokens |
+| Command                                                                                                                                              | Purpose                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `vault token personal create [--name <NAME>] [--level metadata\|read\|write] [--project <REF> \| --env <ENVIRONMENT_REF>] [--expires-in <DURATION>]` | Create one of your tokens |
+| `vault token personal create [--name <NAME>] --audit [--expires-in <DURATION>]`                                                                      | Create an audit token     |
+| `vault token personal list`                                                                                                                          | List your tokens          |
+| `vault token personal revoke <token-id>`                                                                                                             | Revoke one of your tokens |
 
 Without `--name` the server picks one such as `token-7kq2mx`. None of your
 live tokens can share a name, but a revoked or expired one's name is free again.
@@ -766,15 +766,15 @@ agent accounts are created on the [AI agents](/ui/ai-agents) page.
 
 ## Access
 
-`dopbase access` shows your role, groups, and every grant that reaches you.
+`vault access` shows your role, groups, and every grant that reaches you.
 With a personal token in `DOPBASE_TOKEN`, it also shows the token's own limit,
 so you can check what an agent will reach before handing it over.
 
-| Command                                  | Purpose                                         |
-| ---------------------------------------- | ----------------------------------------------- |
-| `dopbase access`                         | Show your access, or the token's                |
-| `dopbase access --project <PROJECT_REF>` | Show who reaches a project and its environments |
-| `dopbase access --user <USER_ID>`        | Show another account's access                   |
+| Command                                | Purpose                                         |
+| -------------------------------------- | ----------------------------------------------- |
+| `vault access`                         | Show your access, or the token's                |
+| `vault access --project <PROJECT_REF>` | Show who reaches a project and its environments |
+| `vault access --user <USER_ID>`        | Show another account's access                   |
 
 `--project` needs project manager on the project, or `access.report`.
 `--user` needs `users.view` for a person, and `agents.view_all` for an AI agent,
@@ -789,34 +789,34 @@ really gets, with the granted level in brackets.
 
 The audit log answers who performed a sensitive action, where it happened, and
 when. Administrators review it on the Audit page in the Admin UI or with
-`dopbase audit list`, verify its integrity from the terminal, and export it as
+`vault audit list`, verify its integrity from the terminal, and export it as
 JSON lines for external, write-once storage:
 
 ```bash
-dopbase audit list --action secret.updated
-dopbase audit verify
-dopbase audit verify --anchor 42:<HEAD_HASH>
-dopbase audit export --output audit-2026-10-17.jsonl
-dopbase --json audit verify
+vault audit list --action secret.updated
+vault audit verify
+vault audit verify --anchor 42:<HEAD_HASH>
+vault audit export --output audit-2026-10-17.jsonl
+vault --json audit verify
 ```
 
-| Command                | Purpose                               |
-| ---------------------- | ------------------------------------- |
-| `dopbase audit list`   | Show one page of events, newest first |
-| `dopbase audit verify` | Recompute the audit log's hash chain  |
-| `dopbase audit export` | Stream matching records as JSON lines |
+| Command              | Purpose                               |
+| -------------------- | ------------------------------------- |
+| `vault audit list`   | Show one page of events, newest first |
+| `vault audit verify` | Recompute the audit log's hash chain  |
+| `vault audit export` | Stream matching records as JSON lines |
 
-`dopbase audit list` prints a table of the newest events: time, chain
+`vault audit list` prints a table of the newest events: time, chain
 sequence, actor, action, resource, project ID, and environment ID. It takes
 the same `--action`, `--project`, `--environment`, and `--actor` filters as
 export, and project and environment names are resolved to IDs before the
 request. `--limit` sets the page size from 1 to 200 (default 50):
 
 ```bash
-dopbase audit list
-dopbase audit list --project storefront --environment storefront/production
-dopbase audit list --action secret.updated --actor admin@dopbase.com --limit 100
-dopbase --json audit list --cursor <CURSOR>
+vault audit list
+vault audit list --project storefront --environment storefront/production
+vault audit list --action secret.updated --actor admin@dopbase.com --limit 100
+vault --json audit list --cursor <CURSOR>
 ```
 
 When more events match, the command for the next page is printed to standard
@@ -827,7 +827,7 @@ filters. Standard output holds only the table, so it can be piped to `grep` or
 
 `--json` prints the API page unchanged, `{"items": [...], "nextCursor": ...}`,
 with nothing on standard error. `nextCursor` is `null` on the last page. To
-read every matching record in a script, use `dopbase audit export` instead of
+read every matching record in a script, use `vault audit export` instead of
 paging by hand.
 
 The table leaves out each event's metadata; `--json` includes it. You see the
@@ -861,16 +861,16 @@ verification continues from the pruning anchor and reports
 [audit events](/reference/audit-events#integrity-and-verification) for what the
 chain does and does not prove.
 
-`dopbase audit export` writes one JSON object per line to standard output, or
+`vault audit export` writes one JSON object per line to standard output, or
 to a file with `-o, --output <FILE>` (mode `0600`, never replacing an existing
 file without `--force`). Each line is the record exactly as the audit list API
 returns it, chain fields `seq`, `prevHash` and `recordHash` included, so any
 exported record can later serve as an `--anchor`:
 
 ```bash
-dopbase audit export > audit.jsonl
-dopbase audit export --action secret.updated --limit 500
-dopbase audit export --project production --environment production/main
+vault audit export > audit.jsonl
+vault audit export --action secret.updated --limit 500
+vault audit export --project production --environment production/main
 ```
 
 | Option                            | Purpose                                                     |
@@ -894,7 +894,7 @@ with `--output` and `--json` the summary is printed as
 Pass the environment directly:
 
 ```bash
-dopbase run payment-service/development -- npm run dev
+vault run payment-service/development -- npm run dev
 ```
 
 To use a secret inside the command line itself, pass the command as one string
@@ -902,8 +902,8 @@ with `--command`, or `-c`. It runs in your shell after the secrets are loaded,
 so `$NAME`, `&&` and pipes work. Use single quotes:
 
 ```bash
-dopbase run payment-service/development -c 'curl -H "Authorization: Bearer $API_TOKEN" https://api.internal/health'
-dopbase run payment-service/production -c 'npm run migrate && npm start'
+vault run payment-service/development -c 'curl -H "Authorization: Bearer $API_TOKEN" https://api.internal/health'
+vault run payment-service/production -c 'npm run migrate && npm start'
 ```
 
 See [Run a shell command](/guide/run-an-application#run-a-shell-command).
@@ -914,8 +914,8 @@ and in the variable, and deletes the file when the command ends. In a
 `--command` string, use `"$KEY"`:
 
 ```bash
-dopbase run ops/production --mount SSH_PRIVATE -- ssh -i {SSH_PRIVATE} root@203.0.113.10
-dopbase run payment-service/production --mount TLS_CERT,TLS_KEY -- curl --cert {TLS_CERT} --key {TLS_KEY} https://api.internal
+vault run ops/production --mount SSH_PRIVATE -- ssh -i {SSH_PRIVATE} root@203.0.113.10
+vault run payment-service/production --mount TLS_CERT,TLS_KEY -- curl --cert {TLS_CERT} --key {TLS_KEY} https://api.internal
 ```
 
 See [Give a command a file](/guide/run-an-application#give-a-command-a-file).
@@ -924,14 +924,14 @@ On an application server, save its runner token once. The token belongs to one
 environment, so `run` needs no reference:
 
 ```bash
-printf '%s' "$RUNNER_TOKEN" | dopbase login --token
-dopbase run -- npm start
+printf '%s' "$RUNNER_TOKEN" | vault login --token
+vault run -- npm start
 ```
 
 For CI jobs, inject `DOPBASE_TOKEN` through the pipeline's secret store:
 
 ```bash
-dopbase run -- npm start
+vault run -- npm start
 ```
 
 With a runner token, a positional reference or `DOPBASE_ENV` only checks the
@@ -941,19 +941,19 @@ The project file's environment and the saved default are ignored.
 Automation may set `DOPBASE_ENV` instead:
 
 ```bash
-DOPBASE_ENV=env_482731 dopbase run -- ./payment-service
+DOPBASE_ENV=env_482731 vault run -- ./payment-service
 ```
 
 Interactive users may save a server-scoped default:
 
 ```bash
-dopbase env default payment-service/development
-dopbase run -- npm run dev
+vault env default payment-service/development
+vault run -- npm run dev
 ```
 
 For other credentials, an explicit positional environment takes precedence over
 `DOPBASE_ENV`, then the project file's branch entry and `environment`, then the
-saved default. If none is available, `run` explains how to set the default. Use `dopbase env default --clear` to remove it. An empty
+saved default. If none is available, `run` explains how to set the default. Use `vault env default --clear` to remove it. An empty
 `DOPBASE_ENV` is an error and does not fall back.
 
 Before starting the child, Vault writes the resolved project, environment,
@@ -967,8 +967,8 @@ count and the source, because that output usually ends up in CI logs. With
 Choose which secrets reach the child and which inherited values win:
 
 ```bash
-dopbase run payment-service/production --only API_KEY,DATABASE_URL -- npm start
-dopbase run payment-service/development --preserve-env PORT,LOG_LEVEL -- npm run dev
+vault run payment-service/production --only API_KEY,DATABASE_URL -- npm start
+vault run payment-service/development --preserve-env PORT,LOG_LEVEL -- npm run dev
 ```
 
 | Flag                   | Effect                                                                                         |
@@ -1003,8 +1003,8 @@ the child's exit status is returned to the calling shell.
 Inspect safe metadata for the active server's encrypted runtime cache:
 
 ```bash
-dopbase cache list
-dopbase cache list --json
+vault cache list
+vault cache list --json
 ```
 
 The output includes the server URL, project and environment names, immutable
@@ -1014,8 +1014,8 @@ values, cache keys, nonces, or ciphertext.
 Remove entries older than 14 days:
 
 ```bash
-dopbase cache clean --dry-run
-dopbase cache clean --yes
+vault cache clean --dry-run
+vault cache clean --yes
 ```
 
 Set a different age with a positive whole number followed by `s`, `m`, `h`, or
@@ -1023,8 +1023,8 @@ Set a different age with a positive whole number followed by `s`, `m`, `h`, or
 days old is kept by the default cleanup.
 
 ```bash
-dopbase cache clean --older-than 30d --yes
-dopbase cache clean --all --yes
+vault cache clean --older-than 30d --yes
+vault cache clean --all --yes
 ```
 
 Only `--all` ignores age. Cleanup asks for confirmation unless `--yes` is
@@ -1039,13 +1039,13 @@ secrets, runner tokens, and administrator credentials.
 
 ```bash
 # Create a timestamped backup stored on the server
-dopbase backup
+vault backup
 
 # Create a named backup and save a copy locally
-dopbase backup pre-upgrade --output ./pre-upgrade.dop
+vault backup pre-upgrade --output ./pre-upgrade.dop
 
 # Run with structured JSON output
-dopbase backup pre-upgrade --json
+vault backup pre-upgrade --json
 ```
 
 | Argument / Flag       | Description                                                   |
@@ -1064,7 +1064,7 @@ dopbase backup pre-upgrade --json
 5. The CLI prints a confirmation and a security notice reminding you that the backup is encrypted with this instance's master key and that the master key will be required if restoring onto a new server.
 
 > [!IMPORTANT]
-> `dopbase backup` requires an active, reachable server (`server_status: connected (live)`).
+> `vault backup` requires an active, reachable server (`server_status: connected (live)`).
 > If the server is offline or disconnected, the command halts immediately.
 
 ## restore
@@ -1073,17 +1073,17 @@ Restore all database tables and instance configuration from a `.dop` backup arch
 
 ```bash
 # Restore on the same server (uses server's existing master key)
-dopbase restore ./pre-upgrade.dop
+vault restore ./pre-upgrade.dop
 
 # Restore on a new or different server (Dual-input restore with master.key file)
-dopbase restore ./pre-upgrade.dop --key /path/to/source/master.key
+vault restore ./pre-upgrade.dop --key /path/to/source/master.key
 
 # Restore on a new server using a 64-character hex master key
-dopbase restore ./pre-upgrade.dop --key 4a2f8b9c01234567...
+vault restore ./pre-upgrade.dop --key 4a2f8b9c01234567...
 
 # First run: start without DOPBASE_ROOT_EMAIL, or use `server setup --web`
 # Use the setup token printed by that target listener
-dopbase restore ./pre-upgrade.dop --setup-token setup_... --yes
+vault restore ./pre-upgrade.dop --setup-token setup_... --yes
 ```
 
 | Argument / Flag         | Description                                                                                         |
@@ -1111,7 +1111,7 @@ dopbase restore ./pre-upgrade.dop --setup-token setup_... --yes
   - Start with no bootstrap email, or use `server setup --web`; restoration requires the printed one-time setup token.
 
 > [!IMPORTANT]
-> `dopbase restore` strictly requires the server to be live and connected (`server_status: connected (live)`).
+> `vault restore` strictly requires the server to be live and connected (`server_status: connected (live)`).
 > Offline restores are rejected to prevent file system races and corruption.
 
 ## Server administration
@@ -1120,10 +1120,10 @@ Maintenance commands open the server's database directly. They never talk to
 a server over the network:
 
 ```bash
-dopbase admin reset-password admin@dopbase.com
-dopbase admin passcode root@dopbase.com
-dopbase admin factory-reset
-dopbase admin factory-reset --no-backup
+vault admin reset-password admin@dopbase.com
+vault admin passcode root@dopbase.com
+vault admin factory-reset
+vault admin factory-reset --no-backup
 ```
 
 They act on the instance in the local data directory (`--data-dir`,
@@ -1131,11 +1131,11 @@ They act on the instance in the local data directory (`--data-dir`,
 the server. For a server in a container, run them inside it:
 
 ```bash
-docker exec -it dopbase dopbase admin reset-password admin@dopbase.com
+docker exec -it dopbase vault admin reset-password admin@dopbase.com
 ```
 
 Each command prints the data directory it uses. All three refuse when this CLI
-is connected to a different server, through `dopbase connect` or
+is connected to a different server, through `vault connect` or
 `DOPBASE_SERVER`, and ask you to connect to the local instance. A connection
 counts as this instance when it is the instance's public URL, or `localhost`,
 `127.0.0.1`, or `::1` on the port the server listens on. If this instance is
@@ -1146,8 +1146,8 @@ commands run. To fix a refusal,
 connect to the local instance first, or set `DOPBASE_SERVER` to it for one run:
 
 ```bash
-dopbase connect http://localhost:8840
-DOPBASE_SERVER=http://localhost:8840 dopbase admin reset-password admin@dopbase.com
+vault connect http://localhost:8840
+DOPBASE_SERVER=http://localhost:8840 vault admin reset-password admin@dopbase.com
 ```
 
 `admin reset-password` sets a new password in the instance's database. It
@@ -1169,7 +1169,7 @@ script or in `docker exec` without `-it`. It sets a random password, revokes
 sessions the same way, and prints the password once on stdout:
 
 ```bash
-dopbase --json admin reset-password admin@dopbase.com
+vault --json admin reset-password admin@dopbase.com
 ```
 
 ```json
@@ -1191,9 +1191,9 @@ in to the Admin UI without a password. Run it on the server machine while the
 server is running, as a user who can write the server's data directory:
 
 ```bash
-dopbase admin passcode root@dopbase.com
-dopbase admin passcode alice@dopbase.com --ttl 120
-dopbase --json admin passcode root@dopbase.com
+vault admin passcode root@dopbase.com
+vault admin passcode alice@dopbase.com --ttl 120
+vault --json admin passcode root@dopbase.com
 ```
 
 ```text

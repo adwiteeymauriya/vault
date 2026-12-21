@@ -644,13 +644,13 @@ fn top_level_help_keeps_to_the_quickstart_and_common_options() {
   assert!(help.contains("Quickstart:"), "{help}");
   assert!(
     help.contains(
-      "dopbase secret set myapp/dev API_KEY     # prompts for the value, the web UI works too"
+      "vault secret set myapp/dev API_KEY     # prompts for the value, the web UI works too"
     ),
     "{help}"
   );
   // Environment variables are documented in the guides, not in --help.
   assert!(!help.contains("Environment variables:"), "{help}");
-  assert!(help.contains("Run 'dopbase help <command>'"), "{help}");
+  assert!(help.contains("Run 'vault help <command>'"), "{help}");
 }
 
 #[test]
@@ -705,27 +705,27 @@ fn every_visible_argument_has_a_description() {
 fn missing_subcommands_show_contextual_help() {
   let cases: &[(&[&str], &str)] = &[
     (&["dopbase"], "Quickstart:"),
-    (&["dopbase", "server"], "dopbase server start --port 9000"),
+    (&["dopbase", "server"], "vault server start --port 9000"),
     (
       &["dopbase", "project"],
-      "dopbase project create payment-service",
+      "vault project create payment-service",
     ),
     (
       &["dopbase", "env"],
-      "dopbase env show payment-service/production",
+      "vault env show payment-service/production",
     ),
     (
       &["dopbase", "secret"],
-      "dopbase secret list payment-service/production",
+      "vault secret list payment-service/production",
     ),
     (
       &["dopbase", "token"],
-      "dopbase token create payment-service/production --name deploy",
+      "vault token create payment-service/production --name deploy",
     ),
-    (&["dopbase", "cache"], "dopbase cache clean --all --yes"),
+    (&["dopbase", "cache"], "vault cache clean --all --yes"),
     (
       &["dopbase", "admin"],
-      "dopbase admin reset-password admin@dopbase.com",
+      "vault admin reset-password admin@dopbase.com",
     ),
   ];
 
@@ -1072,37 +1072,37 @@ fn incomplete_secret_commands_show_examples_and_environment_help() {
     (
       &["dopbase", "secret", "set"],
       &[
-        "Usage: dopbase secret set",
-        "dopbase secret set payment-service/production API_KEY",
+        "Usage: vault secret set",
+        "vault secret set payment-service/production API_KEY",
         "uses a masked prompt and displays * for each character",
       ],
     ),
     (
       &["dopbase", "secret", "get"],
       &[
-        "Usage: dopbase secret get",
-        "dopbase secret get payment-service/production API_KEY --reveal",
+        "Usage: vault secret get",
+        "vault secret get payment-service/production API_KEY --reveal",
       ],
     ),
     (
       &["dopbase", "secret", "delete"],
       &[
-        "Usage: dopbase secret delete",
-        "dopbase secret delete payment-service/production API_KEY --yes",
+        "Usage: vault secret delete",
+        "vault secret delete payment-service/production API_KEY --yes",
       ],
     ),
     (
       &["dopbase", "secret", "history"],
       &[
-        "Usage: dopbase secret history",
-        "dopbase secret history payment-service/production API_KEY --before 41",
+        "Usage: vault secret history",
+        "vault secret history payment-service/production API_KEY --before 41",
       ],
     ),
     (
       &["dopbase", "secret", "rollback"],
       &[
-        "Usage: dopbase secret rollback",
-        "dopbase secret rollback payment-service/production API_KEY 3 --yes",
+        "Usage: vault secret rollback",
+        "vault secret rollback payment-service/production API_KEY 3 --yes",
       ],
     ),
   ];
@@ -1296,9 +1296,9 @@ fn binary_prints_contextual_help_and_keeps_the_usage_error_exit_code() {
 
   assert_eq!(output.status.code(), Some(2));
   let help = String::from_utf8(output.stdout).unwrap();
-  assert!(help.contains("Usage: dopbase secret get"), "{help}");
+  assert!(help.contains("Usage: vault secret get"), "{help}");
   assert!(
-    help.contains("dopbase secret get payment-service/production API_KEY"),
+    help.contains("vault secret get payment-service/production API_KEY"),
     "{help}"
   );
   assert!(output.stderr.is_empty());

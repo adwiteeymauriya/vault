@@ -49,9 +49,9 @@ describe("useRunDialogController", () => {
     const { controller: c } = dialog();
 
     expect(c.command.value).toBe(
-      "dopbase login\ndopbase run payments/prod -- npm start",
+      "vault login\nvault run payments/prod -- npm start",
     );
-    expect(c.defaultCommand.value).toBe("dopbase env default payments/prod");
+    expect(c.defaultCommand.value).toBe("vault env default payments/prod");
   });
 
   it("runs Docker and GitHub Actions by the environment id and a token", async () => {
@@ -61,13 +61,11 @@ describe("useRunDialogController", () => {
     c.target.value = "docker";
     await nextTick();
     expect(c.command.value).toContain(`-e DOPBASE_SERVER=${origin}`);
-    expect(c.command.value).toContain("dopbase run env_482731 -- npm start");
+    expect(c.command.value).toContain("vault run env_482731 -- npm start");
 
     c.target.value = "github";
     await nextTick();
-    expect(c.command.value).toContain(
-      "run: dopbase run env_482731 -- npm test",
-    );
+    expect(c.command.value).toContain("run: vault run env_482731 -- npm test");
     expect(c.command.value).toContain(`DOPBASE_SERVER: ${origin}`);
     expect(c.command.value).toContain(
       "DOPBASE_TOKEN: ${{ secrets.DOPBASE_TOKEN }}",
@@ -99,7 +97,7 @@ describe("useRunDialogController", () => {
 
   it.each([
     ["cli", /Nothing is written to disk/],
-    ["docker", /image needs the dopbase CLI/],
+    ["docker", /image needs the Vault CLI/],
     ["github", /repository secret/],
   ] as const)("hints what the %s target needs", async (target, hint) => {
     const { controller: c } = dialog();

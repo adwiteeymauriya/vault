@@ -97,7 +97,7 @@ describe("EmptyEnvironmentStart", () => {
   it("shows the import command for this environment", () => {
     const { host } = mount([readable]);
 
-    expect(host.textContent).toContain("dopbase import payments/dev .env");
+    expect(host.textContent).toContain("vault import payments/dev .env");
   });
 
   it("says values start empty when the source's values are out of reach", async () => {

@@ -4,7 +4,7 @@ use app::services::passcodes::{self, PasscodePurpose};
 
 const ROOT: &str = "admin@dopbase.com";
 
-/// Mint a launch passcode the way `dopbase admin passcode` does, straight
+/// Mint a launch passcode the way `vault admin passcode` does, straight
 /// into the database. Returns the code as the CLI prints it.
 async fn mint(
   state: &app::state::AppState,

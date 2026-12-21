@@ -1,4 +1,4 @@
-//! Sign in with a launch passcode from `dopbase admin passcode`. Someone on
+//! Sign in with a launch passcode from `vault admin passcode`. Someone on
 //! the server machine mints the passcode; the Admin UI's `/launch` page
 //! trades it here for a browser session. The passcode is the only proof, so
 //! every way it can fail gets the same answer.
@@ -30,7 +30,7 @@ pub struct LaunchResult {
 fn invalid() -> HttpError {
   HttpError::unauthorized(
     PASSCODE_INVALID,
-    "This launch link is invalid or has expired. Run `dopbase admin passcode` again on the server.",
+    "This launch link is invalid or has expired. Run `vault admin passcode` again on the server.",
   )
 }
 

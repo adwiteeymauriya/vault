@@ -1,7 +1,7 @@
 {
   "name": "dopbase",
   "private": true,
-  "version": "0.2.16",
+  "version": "0.2.17",
   "license": "Apache-2.0",
   "type": "module",
   "workspaces": [
@@ -17,7 +17,7 @@
     "prepare:app": "test -f ui/dist/index.html || bun run build:ui",
     "build": "bun run build:ui && bun run build:app && bun run build:docs",
     "build:ui": "bun run --cwd ui build",
-    "build:app": "cargo build --manifest-path app/Cargo.toml --release",
+    "build:app": "cargo build --manifest-path app/Cargo.toml --release --bin vault",
     "build:docs": "bun run --cwd docs build",
     "build:docs:all": "bun run --cwd docs build:all",
     "test": "bun ./scripts/test-all.ts",

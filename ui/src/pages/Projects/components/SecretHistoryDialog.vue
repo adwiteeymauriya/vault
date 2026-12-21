@@ -131,7 +131,7 @@ function close(): void {
           <p class="text-xs text-ink-muted">
             Nothing in the history changes. Apps get the new value the next time
             they fetch secrets. Running
-            <code class="font-mono">dopbase run</code>
+            <code class="font-mono">vault run</code>
             processes keep the old value until they restart.
           </p>
           <DbExpand gap="0.75rem">

@@ -12,16 +12,16 @@ Both server and client commands ship in the same `dopbase` executable:
 
 ```bash
 # Server role
-dopbase server start
+vault server start
 
 # Client role
-dopbase status
-dopbase login
-dopbase init
-dopbase env create payment-service/staging
-dopbase env clone payment-service/staging preview-42
-dopbase import payment-service/staging .env.staging
-dopbase run payment-service/development -- npm start
+vault status
+vault login
+vault init
+vault env create payment-service/staging
+vault env clone payment-service/staging preview-42
+vault import payment-service/staging .env.staging
+vault run payment-service/development -- npm start
 ```
 
 Fresh `server start` automatically enters web setup. Supplying `DOPBASE_ROOT_EMAIL`
@@ -51,10 +51,10 @@ See [environment variables](./environment-variables) for every supported
 
 ## Typical sequence
 
-1. Run `dopbase server start` and complete first-run setup, or use another Vault server.
-2. Use implicit localhost or select another server with `dopbase connect`.
-3. Authenticate with `dopbase login` or a scoped runner token.
-4. Run `dopbase init` from a directory with a `.env`, or pass a target and file explicitly.
+1. Run `vault server start` and complete first-run setup, or use another Vault server.
+2. Use implicit localhost or select another server with `vault connect`.
+3. Authenticate with `vault login` or a scoped runner token.
+4. Run `vault init` from a directory with a `.env`, or pass a target and file explicitly.
 5. Pass an environment reference to secret, import, export, or run commands.
 
 ## Output and secrets
@@ -72,5 +72,5 @@ decrypted values.
 
 Client commands return a nonzero status for invalid configuration, connection
 failures, authentication failures, authorization failures, and rejected server
-operations. `dopbase run` returns the child process exit status after the child
+operations. `vault run` returns the child process exit status after the child
 has started.

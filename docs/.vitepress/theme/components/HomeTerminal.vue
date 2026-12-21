@@ -8,7 +8,7 @@ import { documentationVersion } from "../../version";
       <span class="dopbase-terminal__light"></span>
       local secrets workflow
     </div>
-    <pre><span class="prompt">$</span> dopbase server start
+    <pre><span class="prompt">$</span> vault server start
 <span class="success">Dopbase {{ documentationVersion }}</span>
 Keep control of what they can access.
 
@@ -16,13 +16,13 @@ Keep control of what they can access.
 <span class="quiet">API:</span>        http://localhost:8840/api/v1
 <span class="quiet">Config:</span>     /Users/venobi/.dopbase
 
-<span class="prompt">$</span> dopbase status
+<span class="prompt">$</span> vault status
 <span class="success">Server: http://localhost:8840 (default)</span>
 
-<span class="prompt">$</span> dopbase init storefront development --from .env
+<span class="prompt">$</span> vault init storefront development --from .env
 <span class="success">Created storefront/development (env_1000)</span>
 
-<span class="prompt">$</span> dopbase run storefront/development -- npm start
+<span class="prompt">$</span> vault run storefront/development -- npm start
 <span class="quiet">Loaded 17 secrets into the application process.</span></pre>
   </div>
 </template>

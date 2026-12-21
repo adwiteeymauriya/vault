@@ -94,10 +94,10 @@ fn parse_anchor(value: &str) -> Result<(i64, String), String> {
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase audit list
-  dopbase audit verify
-  dopbase audit export --output audit-2026-10-17.jsonl
-  dopbase --json audit verify
+  vault audit list
+  vault audit verify
+  vault audit export --output audit-2026-10-17.jsonl
+  vault --json audit verify
 
 The audit log is a hash chain: every record stores the hash of the record
 before it, so a record that was modified, removed, or inserted after the
@@ -105,10 +105,10 @@ fact stands out. Administrators can also review events in the UI.
 ";
 const LIST_HELP: &str = "\
 Examples:
-  dopbase audit list
-  dopbase audit list --project storefront --environment storefront/production
-  dopbase audit list --action secret.updated --actor admin@dopbase.com --limit 100
-  dopbase --json audit list --cursor <CURSOR>
+  vault audit list
+  vault audit list --project storefront --environment storefront/production
+  vault audit list --action secret.updated --actor admin@dopbase.com --limit 100
+  vault --json audit list --cursor <CURSOR>
 
 Requires an administrator account. Events are shown newest first. When more
 events match, the command for the next page is printed to standard error
@@ -116,13 +116,13 @@ with the same filters, so the table on standard output stays clean for
 pipes. --json prints the API page unchanged, including nextCursor.
 
 Metadata is left out of the table; use --json to see it. No secret values
-are read or printed. To save every matching event, use dopbase audit export.
+are read or printed. To save every matching event, use vault audit export.
 ";
 const VERIFY_HELP: &str = "\
 Examples:
-  dopbase audit verify
-  dopbase --json audit verify
-  dopbase audit verify --anchor 42:<HEAD_HASH>
+  vault audit verify
+  vault --json audit verify
+  vault audit verify --anchor 42:<HEAD_HASH>
 
 Requires an administrator account. Verification walks the records in
 sequence order and stops at the first break, reporting how many records
@@ -135,9 +135,9 @@ fails if that record changed or no longer exists.
 ";
 const EXPORT_HELP: &str = "\
 Examples:
-  dopbase audit export --output audit.jsonl
-  dopbase audit export --action secret.updated --limit 500
-  dopbase audit export --project production | jq 'select(.resourceType==\"secret\")'
+  vault audit export --output audit.jsonl
+  vault audit export --action secret.updated --limit 500
+  vault audit export --project production | jq 'select(.resourceType==\"secret\")'
 
 Requires an administrator account. Each line is one JSON object exactly as
 the audit list API returns it, including the chain fields seq, prevHash and

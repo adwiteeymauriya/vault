@@ -17,14 +17,14 @@ use std::{
 };
 
 const LOGIN_WITH_ENV_TOKEN: &str = "DOPBASE_TOKEN is set, so Vault would ignore a saved login. \
-Unset DOPBASE_TOKEN, then run dopbase login again.";
+Unset DOPBASE_TOKEN, then run vault login again.";
 const LOGOUT_WITH_ENV_TOKEN: &str = "DOPBASE_TOKEN is set, so Vault signs in with that token, \
 not a saved login. Unset DOPBASE_TOKEN to stop using it.";
 /// Logout can't tell whether a saved token was already revoked, so these
 /// notes only say how to revoke it, never that it still works.
-const REVOKE_RUNNER_TOKEN: &str = "Revoke the runner token with dopbase token revoke \
+const REVOKE_RUNNER_TOKEN: &str = "Revoke the runner token with vault token revoke \
 or in the Admin UI when you no longer need it.";
-const REVOKE_PERSONAL_TOKEN: &str = "Revoke the personal token with dopbase token personal \
+const REVOKE_PERSONAL_TOKEN: &str = "Revoke the personal token with vault token personal \
 revoke or in the Admin UI when you no longer need it.";
 /// How long logout waits for the server before deleting the files anyway.
 const LOGOUT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -243,7 +243,7 @@ pub(crate) async fn logout(
   Ok(0)
 }
 
-/// `dopbase logout` with DOPBASE_TOKEN hidden for that one command, keeping
+/// `vault logout` with DOPBASE_TOKEN hidden for that one command, keeping
 /// the --data-dir and --server this logout was given. PowerShell, which
 /// Windows hints are written for, can only drop it for the whole session.
 fn logout_without_token(flags: &LogoutFlags<'_>) -> String {

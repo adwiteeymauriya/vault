@@ -19,7 +19,7 @@ const app = useServer({
 const secretsUrl = (env: Environment) =>
   `/projects/${env.projectName}/${env.name}/secrets`;
 
-/** What `dopbase run` puts in `key`, as root. */
+/** What `vault run` puts in `key`, as root. */
 function runValue(env: Environment, key: string): Promise<string> {
   return app.cli(["run", env.ref, "--", ...printVar(key)]).stdout();
 }
@@ -45,7 +45,7 @@ test(
   {
     tag: "@secrets",
     annotation: about(
-      "In Add secret, typing ${ lists this environment's keys and Enter inserts one. A name that matches no secret gets a note with the closest key, which fixes it in one click, and never blocks Save. The hint shows how to write a fallback. Hovering the dots says what a click does. Reveal shows the value as written with its references coloured, turning Show references on shows it filled in, and `dopbase run` gets it filled in.",
+      "In Add secret, typing ${ lists this environment's keys and Enter inserts one. A name that matches no secret gets a note with the closest key, which fixes it in one click, and never blocks Save. The hint shows how to write a fallback. Hovering the dots says what a click does. Reveal shows the value as written with its references coloured, turning Show references on shows it filled in, and `vault run` gets it filled in.",
     ),
   },
   async ({ page }) => {
@@ -175,7 +175,7 @@ test(
         page.getByRole("button", { name: "Reveal DB_URL" }),
       ).toBeVisible();
     });
-    await step(`dopbase run ${env.ref} gets DB_URL filled in`, async () => {
+    await step(`vault run ${env.ref} gets DB_URL filled in`, async () => {
       expect(await runValue(env, "DB_URL")).toBe(
         `pgsql://${user}:${pass}@db:5432/app`,
       );
@@ -188,7 +188,7 @@ test(
   {
     tag: "@secrets",
     annotation: about(
-      "In the Editor view, a reference to a key in the draft is coloured, ${ offers the draft's keys, and a name that matches none gets a note with a one-click fix. Saving keeps the text as written, and `dopbase run` fills it in.",
+      "In the Editor view, a reference to a key in the draft is coloured, ${ offers the draft's keys, and a name that matches none gets a note with a one-click fix. Saving keeps the text as written, and `vault run` fills it in.",
     ),
   },
   async ({ page }) => {
@@ -241,7 +241,7 @@ test(
       await page.getByTestId("env-editor-apply").click();
       await expect(page.getByText("saved", { exact: true })).toBeVisible();
     });
-    await step(`dopbase run ${env.ref} fills in both new values`, async () => {
+    await step(`vault run ${env.ref} fills in both new values`, async () => {
       expect(await runValue(env, "REPLICA_URL")).toBe(
         `pgsql://${user}:${pass}@replica`,
       );

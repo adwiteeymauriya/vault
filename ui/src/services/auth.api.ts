@@ -123,7 +123,7 @@ export interface AuthMethods {
   cliBrowser: boolean;
 }
 
-/** Where a pending `dopbase login --browser` request came from. */
+/** Where a pending `vault login --browser` request came from. */
 export interface CliLoginRequest {
   hostname: string | null;
   ipAddress: string | null;
@@ -208,7 +208,7 @@ export async function exchangeSso(code: string): Promise<SsoExchangeResponse> {
 }
 
 /**
- * Trades a launch passcode from `dopbase admin passcode` for a browser
+ * Trades a launch passcode from `vault admin passcode` for a browser
  * session. Answers like `login`.
  */
 export async function launch(

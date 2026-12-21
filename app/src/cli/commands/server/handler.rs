@@ -16,13 +16,13 @@ pub(crate) async fn execute(
       if args.background {
         return removed_notice(
           args::BACKGROUND_REMOVED,
-          Some("dopbase server start"),
+          Some("vault server start"),
           None,
           json_output,
         );
       }
       if json_output {
-        bail!("--json cannot be used with `dopbase server start`");
+        bail!("--json cannot be used with `vault server start`");
       }
       let mut overrides = launch_overrides(args.launch, data_dir);
       overrides.web_ui = args.no_web_ui.then_some(false);
@@ -31,7 +31,7 @@ pub(crate) async fn execute(
     }
     ServerCommand::Up(_) => removed_notice(
       args::BACKGROUND_REMOVED,
-      Some("dopbase server start"),
+      Some("vault server start"),
       None,
       json_output,
     ),
@@ -43,7 +43,7 @@ pub(crate) async fn execute(
     ),
     ServerCommand::Restart(_) => removed_notice(
       args::RESTART_REMOVED,
-      Some("dopbase server start"),
+      Some("vault server start"),
       still_running(data_dir.as_deref()),
       json_output,
     ),

@@ -36,7 +36,7 @@ pub(super) async fn execute(
   json_output: bool,
 ) -> Result<i32> {
   if args.web && json_output {
-    bail!("--json cannot be used with `dopbase server setup --web`");
+    bail!("--json cannot be used with `vault server setup --web`");
   }
   if !args.web
     && (args.launch.port.is_some()
@@ -46,7 +46,7 @@ pub(super) async fn execute(
       || args.launch.docs
       || args.launch.no_docs)
   {
-    bail!("listener options require `dopbase server setup --web`");
+    bail!("listener options require `vault server setup --web`");
   }
   let email = resolve_email(args.email)?;
   if !args.web && email.is_none() {
@@ -130,7 +130,7 @@ pub(super) async fn execute(
         text.push_str(password.as_str());
         text.push_str("\nSave this password before closing the terminal.\n");
       }
-      text.push_str("\nStart this instance with `dopbase server start` using the same --data-dir and --config options.\nThen run `dopbase login` to sign in.\n");
+      text.push_str("\nStart this instance with `vault server start` using the same --data-dir and --config options.\nThen run `vault login` to sign in.\n");
       text
     });
     if json_output {

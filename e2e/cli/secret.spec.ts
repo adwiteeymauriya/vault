@@ -26,7 +26,7 @@ test(
     const env = await app.make.environment();
     const first = app.value();
     const saved = await step(
-      `printf … | dopbase --json secret set ${env.ref} API_KEY --stdin`,
+      `printf … | vault --json secret set ${env.ref} API_KEY --stdin`,
       async () =>
         app
           .cli(["--json", "secret", "set", env.ref, "API_KEY", "--stdin"], {
@@ -38,12 +38,12 @@ test(
       expect(saved.key).toBe("API_KEY");
       expect(saved.version).toBe(1);
     });
-    await step("dopbase run sees the exact value", async () => {
+    await step("vault run sees the exact value", async () => {
       expect(await injected(app, env.ref, "API_KEY")).toBe(first);
     });
     const second = app.value();
     const human = await step(
-      `printf … | dopbase secret set ${env.ref} API_KEY --stdin`,
+      `printf … | vault secret set ${env.ref} API_KEY --stdin`,
       async () =>
         app
           .cli(["secret", "set", env.ref, "API_KEY", "--stdin"], {
@@ -57,7 +57,7 @@ test(
       expect(human).not.toContain(second);
     });
     const refused = await step(
-      `dopbase secret set ${env.ref} OTHER without --stdin`,
+      `vault secret set ${env.ref} OTHER without --stdin`,
       async () =>
         app
           .cli(["secret", "set", env.ref, "OTHER"], { stdin: app.value() })
@@ -73,7 +73,7 @@ test(
       expect(keys.map((s) => s.key)).toEqual(["API_KEY"]);
     });
     const missing = await step(
-      `dopbase secret set ${env.projectName}/nope API_KEY --stdin`,
+      `vault secret set ${env.projectName}/nope API_KEY --stdin`,
       async () =>
         app
           .cli(
@@ -102,7 +102,7 @@ test(
     const env = await app.make.environment();
     await app.make.secret(env, "API_KEY");
     await app.make.secret(env, "DATABASE_URL");
-    const json = await step(`dopbase --json secret list ${env.ref}`, async () =>
+    const json = await step(`vault --json secret list ${env.ref}`, async () =>
       app.cli(["--json", "secret", "list", env.ref]).json<any[]>(),
     );
     await step(
@@ -118,7 +118,7 @@ test(
         }
       },
     );
-    const table = await step(`dopbase secret list ${env.ref}`, async () =>
+    const table = await step(`vault secret list ${env.ref}`, async () =>
       app.cli(["secret", "list", env.ref]).stdout(),
     );
     await step(
@@ -130,7 +130,7 @@ test(
       },
     );
     const empty = await app.make.environment();
-    const none = await step(`dopbase secret list ${empty.ref}`, async () =>
+    const none = await step(`vault secret list ${empty.ref}`, async () =>
       app.cli(["secret", "list", empty.ref]).stdout(),
     );
     await step("An empty environment says so", async () => {
@@ -152,7 +152,7 @@ test(
     const v1 = await app.make.secret(env, "API_KEY");
     const v2 = await app.make.secret(env, "API_KEY");
     const meta = await step(
-      `dopbase --json secret get ${env.ref} API_KEY`,
+      `vault --json secret get ${env.ref} API_KEY`,
       async () =>
         app.cli(["--json", "secret", "get", env.ref, "API_KEY"]).json(),
     );
@@ -161,9 +161,8 @@ test(
       expect(meta.version).toBe(2);
       expect(meta).not.toHaveProperty("value");
     });
-    const human = await step(
-      `dopbase secret get ${env.ref} API_KEY`,
-      async () => app.cli(["secret", "get", env.ref, "API_KEY"]).stdout(),
+    const human = await step(`vault secret get ${env.ref} API_KEY`, async () =>
+      app.cli(["secret", "get", env.ref, "API_KEY"]).stdout(),
     );
     await step("It reads Key: API_KEY and Version: 2", async () => {
       expect(human).toMatch(/Key:\s+API_KEY/);
@@ -171,7 +170,7 @@ test(
       expect(human).not.toContain(v2);
     });
     const old = await step(
-      `dopbase --json secret get ${env.ref} API_KEY --version 1`,
+      `vault --json secret get ${env.ref} API_KEY --version 1`,
       async () =>
         app
           .cli([
@@ -192,7 +191,7 @@ test(
     });
 
     const piped = await step(
-      `dopbase secret get ${env.ref} API_KEY --reveal with piped input`,
+      `vault secret get ${env.ref} API_KEY --reveal with piped input`,
       async () =>
         app.cli(["secret", "get", env.ref, "API_KEY", "--reveal"]).fails(1),
     );
@@ -207,7 +206,7 @@ test(
     );
     const clientEnv = await signedInEnv(app);
     const revealed = await step(
-      `dopbase secret get ${env.ref} API_KEY --reveal, typing the password`,
+      `vault secret get ${env.ref} API_KEY --reveal, typing the password`,
       async () =>
         pty(["secret", "get", env.ref, "API_KEY", "--reveal"], {
           env: clientEnv,
@@ -220,7 +219,7 @@ test(
       expect(revealed.output).not.toContain(v1);
     });
     const revealedOld = await step(
-      `dopbase secret get ${env.ref} API_KEY --version 1 --reveal`,
+      `vault secret get ${env.ref} API_KEY --version 1 --reveal`,
       async () =>
         pty(
           ["secret", "get", env.ref, "API_KEY", "--version", "1", "--reveal"],
@@ -235,7 +234,7 @@ test(
       expect(revealedOld.output).toContain(v1);
     });
     const wrong = await step(
-      `dopbase secret get ${env.ref} API_KEY --reveal with a wrong password`,
+      `vault secret get ${env.ref} API_KEY --reveal with a wrong password`,
       async () =>
         pty(["secret", "get", env.ref, "API_KEY", "--reveal"], {
           env: clientEnv,
@@ -265,7 +264,7 @@ test(
       await app.make.secret(env, "API_KEY"),
     ];
     const page = await step(
-      `dopbase --json secret history ${env.ref} API_KEY`,
+      `vault --json secret history ${env.ref} API_KEY`,
       async () =>
         app.cli(["--json", "secret", "history", env.ref, "API_KEY"]).json(),
     );
@@ -277,7 +276,7 @@ test(
       for (const item of page.items) expect(item).not.toHaveProperty("value");
     });
     const table = await step(
-      `dopbase secret history ${env.ref} API_KEY`,
+      `vault secret history ${env.ref} API_KEY`,
       async () => app.cli(["secret", "history", env.ref, "API_KEY"]).stdout(),
     );
     await step(
@@ -291,18 +290,18 @@ test(
       },
     );
     const first = await step(
-      `dopbase secret history ${env.ref} API_KEY --limit 2`,
+      `vault secret history ${env.ref} API_KEY --limit 2`,
       async () =>
         app.cli(["secret", "history", env.ref, "API_KEY", "--limit", "2"]).ok(),
     );
     await step("It prints two versions and the next-page command", async () => {
       expect(first.stdout).toMatch(/2 version\(s\)/);
       expect(first.stderr).toContain(
-        `More versions exist. Next page: dopbase secret history ${env.ref} API_KEY --limit 2 --before 2`,
+        `More versions exist. Next page: vault secret history ${env.ref} API_KEY --limit 2 --before 2`,
       );
     });
     const next = await step(
-      `dopbase --json secret history ${env.ref} API_KEY --limit 2 --before 2`,
+      `vault --json secret history ${env.ref} API_KEY --limit 2 --before 2`,
       async () =>
         app
           .cli([
@@ -337,7 +336,7 @@ test(
     const v1 = await app.make.secret(env, "API_KEY");
     await app.make.secret(env, "API_KEY");
     const noVersion = await step(
-      `dopbase secret rollback ${env.ref} API_KEY --yes`,
+      `vault secret rollback ${env.ref} API_KEY --yes`,
       async () =>
         app.cli(["secret", "rollback", env.ref, "API_KEY", "--yes"]).fails(1),
     );
@@ -345,7 +344,7 @@ test(
       expect(noVersion.stderr).toContain("--yes needs a VERSION");
     });
     const piped = await step(
-      `dopbase secret rollback ${env.ref} API_KEY with piped input`,
+      `vault secret rollback ${env.ref} API_KEY with piped input`,
       async () => app.cli(["secret", "rollback", env.ref, "API_KEY"]).fails(1),
     );
     await step("Without a terminal it asks for VERSION", async () => {
@@ -354,7 +353,7 @@ test(
       );
     });
     const current = await step(
-      `dopbase secret rollback ${env.ref} API_KEY 2 --yes`,
+      `vault secret rollback ${env.ref} API_KEY 2 --yes`,
       async () =>
         app
           .cli(["secret", "rollback", env.ref, "API_KEY", "2", "--yes"])
@@ -367,7 +366,7 @@ test(
     });
 
     const rolled = await step(
-      `dopbase secret rollback ${env.ref} API_KEY 1 --yes`,
+      `vault secret rollback ${env.ref} API_KEY 1 --yes`,
       async () =>
         app
           .cli(["secret", "rollback", env.ref, "API_KEY", "1", "--yes"])
@@ -379,7 +378,7 @@ test(
       );
       expect(rolled).toMatch(/Result:\s+saved as v3 with the value from v1/);
     });
-    await step("dopbase run sees v1's value again", async () => {
+    await step("vault run sees v1's value again", async () => {
       expect(await injected(app, env.ref, "API_KEY")).toBe(v1);
     });
     await step("History lists 3 versions; v3 rolled back from v1", async () => {
@@ -391,7 +390,7 @@ test(
       expect(page.items[0].sourceVersion).toBe(1);
     });
     const missing = await step(
-      `dopbase secret rollback ${env.ref} API_KEY 9 --yes`,
+      `vault secret rollback ${env.ref} API_KEY 9 --yes`,
       async () =>
         app
           .cli(["secret", "rollback", env.ref, "API_KEY", "9", "--yes"])
@@ -418,14 +417,14 @@ test(
     await app.make.secret(env, "API_KEY");
     await app.make.secret(env, "KEEP_ME");
     const unconfirmed = await step(
-      `dopbase secret delete ${env.ref} API_KEY without --yes`,
+      `vault secret delete ${env.ref} API_KEY without --yes`,
       async () => app.cli(["secret", "delete", env.ref, "API_KEY"]).fails(1),
     );
     await step("It asks for --yes", async () => {
       expect(unconfirmed.stderr).toContain("Pass --yes");
     });
     const deleted = await step(
-      `dopbase secret delete ${env.ref} API_KEY --yes`,
+      `vault secret delete ${env.ref} API_KEY --yes`,
       async () =>
         app.cli(["secret", "delete", env.ref, "API_KEY", "--yes"]).stdout(),
     );
@@ -438,14 +437,14 @@ test(
         .json<any[]>();
       expect(keys.map((s) => s.key)).toEqual(["KEEP_ME"]);
     });
-    const gone = await step(`dopbase secret get ${env.ref} API_KEY`, async () =>
+    const gone = await step(`vault secret get ${env.ref} API_KEY`, async () =>
       app.cli(["secret", "get", env.ref, "API_KEY"]).fails(1),
     );
     await step("Getting it exits 1 with SECRET_NOT_FOUND", async () => {
       expect(gone.stderr).toContain("SECRET_NOT_FOUND");
     });
     const again = await step(
-      `dopbase secret delete ${env.ref} API_KEY --yes again`,
+      `vault secret delete ${env.ref} API_KEY --yes again`,
       async () =>
         app.cli(["secret", "delete", env.ref, "API_KEY", "--yes"]).fails(1),
     );
@@ -475,7 +474,7 @@ test(
     await writeFile(keystorePath, new Uint8Array(keystore));
 
     const text = await step(
-      `dopbase secret set ${env.ref} TLS_CERT --file server.pem`,
+      `vault secret set ${env.ref} TLS_CERT --file server.pem`,
       async () =>
         app
           .cli(["secret", "set", env.ref, "TLS_CERT", "--file", pemPath])
@@ -487,7 +486,7 @@ test(
       expect(text).not.toContain("BEGIN CERTIFICATE");
     });
     const binary = await step(
-      `dopbase --json secret set ${env.ref} ANDROID_KEYSTORE --file release.jks`,
+      `vault --json secret set ${env.ref} ANDROID_KEYSTORE --file release.jks`,
       async () =>
         app
           .cli([
@@ -511,7 +510,7 @@ test(
         });
       },
     );
-    const listed = await step(`dopbase secret list ${env.ref}`, async () =>
+    const listed = await step(`vault secret list ${env.ref}`, async () =>
       app.cli(["secret", "list", env.ref]).stdout(),
     );
     await step("The FILE column names both files", async () => {
@@ -520,14 +519,14 @@ test(
       expect(listed).toMatch(/server\.pem \(\d+ B, text\)/);
     });
     const meta = await step(
-      `dopbase secret get ${env.ref} ANDROID_KEYSTORE`,
+      `vault secret get ${env.ref} ANDROID_KEYSTORE`,
       async () =>
         app.cli(["secret", "get", env.ref, "ANDROID_KEYSTORE"]).stdout(),
     );
     await step("It shows the file and no value", async () => {
       expect(meta).toMatch(/File:\s+release\.jks \(256 B, base64\)/);
     });
-    await step("dopbase run still passes the stored text", async () => {
+    await step("vault run still passes the stored text", async () => {
       expect(await injected(app, env.ref, "TLS_CERT")).toBe(pem);
       expect(await injected(app, env.ref, "ANDROID_KEYSTORE")).toBe(
         keystore.toString("base64"),
@@ -536,7 +535,7 @@ test(
 
     const outKeystore = join(dir, "out.jks");
     const piped = await step(
-      `dopbase secret get ${env.ref} ANDROID_KEYSTORE --reveal --output out.jks with piped input`,
+      `vault secret get ${env.ref} ANDROID_KEYSTORE --reveal --output out.jks with piped input`,
       async () =>
         app
           .cli([
@@ -633,14 +632,14 @@ test(
     await writeFile(emptyPath, "");
     await writeFile(bigPath, new Uint8Array(60 * 1024).fill(0xff));
     const empty = await step(
-      `dopbase secret set ${env.ref} REFUSED --file empty.pem`,
+      `vault secret set ${env.ref} REFUSED --file empty.pem`,
       async () =>
         app
           .cli(["secret", "set", env.ref, "REFUSED", "--file", emptyPath])
           .fails(1),
     );
     const big = await step(
-      `dopbase secret set ${env.ref} REFUSED --file cacerts.jks (60 KB)`,
+      `vault secret set ${env.ref} REFUSED --file cacerts.jks (60 KB)`,
       async () =>
         app
           .cli(["secret", "set", env.ref, "REFUSED", "--file", bigPath])

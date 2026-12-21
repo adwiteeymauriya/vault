@@ -287,7 +287,7 @@ pub fn inspect(
     });
   }
   let credential = credential.context(
-    "Vault authentication is required to unlock the encrypted runtime cache. Run `dopbase login` first or set DOPBASE_TOKEN.",
+    "Vault authentication is required to unlock the encrypted runtime cache. Run `vault login` first or set DOPBASE_TOKEN.",
   )?;
   let local_key =
     read_key_read_only(&paths.key).map_err(|error| recovery_error(&paths.cache, error))?;
@@ -438,7 +438,7 @@ fn recovery_error(
   // The whole chain, so the cause is named, such as "Permission denied".
   // None of its messages quotes the cache's contents.
   anyhow::anyhow!(
-    "encrypted runtime cache at {} could not be read: {:#}. The file was not changed. Retry with the credential that created it. If the file is damaged or no longer needed, move it out of the run-cache directory and run `dopbase run` while the server is available",
+    "encrypted runtime cache at {} could not be read: {:#}. The file was not changed. Retry with the credential that created it. If the file is damaged or no longer needed, move it out of the run-cache directory and run `vault run` while the server is available",
     path.display(),
     error
   )

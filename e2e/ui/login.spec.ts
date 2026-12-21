@@ -138,12 +138,12 @@ test(
   {
     tag: "@auth",
     annotation: about(
-      "A one-time link from `dopbase admin passcode` signs root in and lands on Projects; opening it again says it was already used.",
+      "A one-time link from `vault admin passcode` signs root in and lands on Projects; opening it again says it was already used.",
     ),
   },
   async ({ page, browser }) => {
     const link = await app.launchLink();
-    await step("Open a launch link from dopbase admin passcode", async () => {
+    await step("Open a launch link from vault admin passcode", async () => {
       await page.goto(link);
     });
     await step("Projects is shown, signed in", async () => {
@@ -190,7 +190,7 @@ test(
         page.getByRole("heading", { name: "Reset your password" }),
       ).toBeVisible();
       await expect(
-        page.getByText("dopbase admin reset-password root@dopbase.com"),
+        page.getByText("vault admin reset-password root@dopbase.com"),
       ).toBeVisible();
     });
     await step("Click Back to sign in", async () => {

@@ -45,7 +45,7 @@ pub(crate) async fn execute(
   let api = client::export_client(server).await?;
   let collection = environment::collection_id(&api, &environment).await?;
   let id = collection.as_str();
-  // Final values, as `dopbase run` gets them, unless asked for the stored text.
+  // Final values, as `vault run` gets them, unless asked for the stored text.
   let path = api::secrets::export_for(id, raw, &only);
   let data = api.request(Method::POST, &path, None).await?;
   let mut entries = pick(parse_entries(&data)?, &only, allow_missing)?;
@@ -121,7 +121,7 @@ fn pick(
 
 /// Shell output is made for `eval`, which sets every name in the caller's
 /// own shell, where it stays after the command ends. So it follows the name
-/// rules of `dopbase run`: reserved names such as `PATH` are always left
+/// rules of `vault run`: reserved names such as `PATH` are always left
 /// out, names that load code such as `PROMPT_COMMAND` only come out when
 /// `--only` names them, and names that change how programs run get a
 /// warning. `pick` has already reported the missing `--only` keys.

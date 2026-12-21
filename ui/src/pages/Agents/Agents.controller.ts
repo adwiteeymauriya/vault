@@ -66,7 +66,7 @@ export function agentTokenUsage(created: CreatedPersonalToken): string {
     token.scopeType === "environment"
       ? token.scopeLabel
       : `${token.scopeLabel || "<project>"}/<environment>`;
-  return `export DOPBASE_TOKEN=${created.plaintextToken}\ndopbase run ${target} -- <command>`;
+  return `export DOPBASE_TOKEN=${created.plaintextToken}\nvault run ${target} -- <command>`;
 }
 
 function daysUntil(iso: string, now: number): number {

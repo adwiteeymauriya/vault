@@ -4,7 +4,7 @@ import DbExpand from "./DbExpand.vue";
 
 /**
  * DbCodeInput — one box per character for a short code read off another
- * screen, like the code `dopbase login` prints. The boxes share the full
+ * screen, like the code `vault login` prints. The boxes share the full
  * width of the row, with a dash after every `groupSize` so the code reads
  * as the terminal prints it. Typing moves to the next box, Backspace and
  * the arrow keys move back, and pasting the whole code (with or without its

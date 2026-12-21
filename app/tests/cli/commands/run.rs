@@ -2599,7 +2599,7 @@ async fn a_run_says_how_to_replace_a_saved_default_that_is_gone() {
   let result = fixture.run(&["run", "--", "true"]).await;
   failure(
     &result,
-    "Saved default environment fixture/local is unavailable. Set a new one with `dopbase env default",
+    "Saved default environment fixture/local is unavailable. Set a new one with `vault env default",
   );
 }
 

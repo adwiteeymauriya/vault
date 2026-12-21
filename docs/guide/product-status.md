@@ -13,7 +13,7 @@ documentation, and SQLite storage in one executable.
 
 - Projects, environments, and individually managed secrets
 - Encryption before persistence with separate master-key material
-- Guided project and environment creation from `./.env` through `dopbase init`
+- Guided project and environment creation from `./.env` through `vault init`
 - dotenv, JSON, YAML, and TOML import and export through the CLI, plus Docker
   env-file and shell export, with `--only` to send just the keys you name
 - A committed `dopbase.json` or `dopbase.toml` that picks the server, project
@@ -22,12 +22,12 @@ documentation, and SQLite storage in one executable.
 - An embedded browser Admin UI covering setup, sign-in, project and
   environment management, secret management with a `.env` editor, runner
   tokens, audit events, and instance status
-- Process injection through `dopbase run`, with `--only` and `--preserve-env`
+- Process injection through `vault run`, with `--only` and `--preserve-env`
   to choose which secrets reach the process
 - Secret version history and rollback in the CLI and the Admin UI
-- File secrets, such as `.pem` or `.jks` keys, that `dopbase run --mount`
+- File secrets, such as `.pem` or `.jks` keys, that `vault run --mount`
   hands to a command as temporary files
-- `dopbase run --command` to run a shell string, with pipes and `&&`, under
+- `vault run --command` to run a shell string, with pipes and `&&`, under
   the secrets
 - Secret references such as `${DB_PASS}`, filled in when a process starts,
   off until `DOPBASE_SECRET_REFERENCES=true`
@@ -35,7 +35,7 @@ documentation, and SQLite storage in one executable.
 - A password check before revealing secrets, minting tokens and backups, at an
   interval set with `DOPBASE_REAUTH_INTERVAL_MINUTES`, off by default
 - Single sign-on for the Admin UI through one OpenID Connect provider, and
-  browser approval for `dopbase login`
+  browser approval for `vault login`
 - Roles that are data: Admin, Member, Auditor, and AI agent built in, and
   custom roles that root creates
 - Access granted per project and per environment, to people and to groups,
@@ -47,7 +47,7 @@ documentation, and SQLite storage in one executable.
 - User and AI agent management, account metadata, and last-sign-in details
 - Instance status, resource health, and a root-only factory reset
 - Root-only full-instance encrypted backups with account-aware restore
-- Audit records in a hash chain, with `dopbase audit verify`, `list`, and
+- Audit records in a hash chain, with `vault audit verify`, `list`, and
   `export`, and configurable retention
 - Self-hosted binaries for macOS and Linux on AMD64 and ARM64, and for
   Windows on AMD64
@@ -75,9 +75,9 @@ upgrades, and incident response.
 Windows has no Unix file modes. A folder Vault creates there for its data or
 for mounted secrets can only be opened by you, SYSTEM and Administrators; a
 folder that already exists keeps the access it has.
-`dopbase run --command` runs its string with `cmd /C`, and Ctrl+C or
+`vault run --command` runs its string with `cmd /C`, and Ctrl+C or
 Ctrl+Break stops the server where macOS and Linux use signals.
-`dopbase env edit` isn't available on Windows yet.
+`vault env edit` isn't available on Windows yet.
 
 The source is public so anyone can inspect the implementation and report
 security problems privately. Public source makes review possible, but it is not

@@ -28,12 +28,12 @@ test(
   {
     tag: "@admin",
     annotation: about(
-      "`dopbase admin passcode` on the running server's data dir prints a /launch link whose passcode signs root in once; the second use is refused.",
+      "`vault admin passcode` on the running server's data dir prints a /launch link whose passcode signs root in once; the second use is refused.",
     ),
   },
   async () => {
     const issued = await step(
-      `dopbase --json admin passcode ${ROOT_EMAIL}`,
+      `vault --json admin passcode ${ROOT_EMAIL}`,
       async () =>
         app
           .cliRaw([
@@ -72,7 +72,7 @@ test(
       );
     });
     const human = await step(
-      `dopbase admin passcode ${ROOT_EMAIL} --ttl 60`,
+      `vault admin passcode ${ROOT_EMAIL} --ttl 60`,
       async () =>
         app
           .cliRaw([
@@ -107,7 +107,7 @@ test(
   },
   async () => {
     const unknown = await step(
-      "dopbase admin passcode nobody@dopbase.com",
+      "vault admin passcode nobody@dopbase.com",
       async () =>
         app
           .cliRaw([
@@ -124,11 +124,11 @@ test(
     });
 
     const instance = await Instance.create(app, "passcode");
-    await step("dopbase server setup --email owner@dopbase.com", async () => {
+    await step("vault server setup --email owner@dopbase.com", async () => {
       await instance.setup();
     });
     const stopped = await step(
-      "dopbase admin passcode owner@dopbase.com with the server stopped",
+      "vault admin passcode owner@dopbase.com with the server stopped",
       async () =>
         instance.cli(["admin", "passcode", "owner@dopbase.com"]).fails(1),
     );
@@ -151,11 +151,11 @@ test(
     const instance = await Instance.create(app, "reset");
     try {
       const oldPassword = await step(
-        "dopbase server setup --email owner@dopbase.com",
+        "vault server setup --email owner@dopbase.com",
         async () => instance.setup(),
       );
       const piped = await step(
-        "dopbase admin reset-password owner@dopbase.com with piped input",
+        "vault admin reset-password owner@dopbase.com with piped input",
         async () =>
           instance
             .cli(["admin", "reset-password", "owner@dopbase.com"])
@@ -167,7 +167,7 @@ test(
         );
       });
       const missing = await step(
-        "dopbase admin reset-password nobody@dopbase.com in a terminal",
+        "vault admin reset-password nobody@dopbase.com in a terminal",
         async () =>
           pty(
             [
@@ -189,7 +189,7 @@ test(
 
       const newPassword = `new-${instance.port}-password-long`;
       const reset = await step(
-        "dopbase admin reset-password owner@dopbase.com, typing the new password twice",
+        "vault admin reset-password owner@dopbase.com, typing the new password twice",
         async () =>
           pty(
             [
@@ -221,7 +221,7 @@ test(
         },
       );
 
-      await step("dopbase server start", async () => {
+      await step("vault server start", async () => {
         await instance.startForeground();
       });
       await step("The new password signs in", async () => {
@@ -253,11 +253,11 @@ test(
     const instance = await Instance.create(app, "reset-json");
     try {
       const oldPassword = await step(
-        "dopbase server setup --email owner@dopbase.com",
+        "vault server setup --email owner@dopbase.com",
         async () => instance.setup(),
       );
       const reset = await step(
-        "dopbase --json admin reset-password owner@dopbase.com with piped input",
+        "vault --json admin reset-password owner@dopbase.com with piped input",
         async () =>
           instance
             .cli(["--json", "admin", "reset-password", "owner@dopbase.com"])
@@ -269,7 +269,7 @@ test(
         expect(reset.password).not.toBe(oldPassword);
       });
 
-      await step("dopbase server start", async () => {
+      await step("vault server start", async () => {
         await instance.startForeground();
       });
       await step("The printed password signs in", async () => {
@@ -304,11 +304,11 @@ test(
     test.setTimeout(60_000);
     const instance = await Instance.create(app, "factory");
     const password = await step(
-      "dopbase server setup --email owner@dopbase.com",
+      "vault server setup --email owner@dopbase.com",
       async () => instance.setup(),
     );
     const piped = await step(
-      "dopbase admin factory-reset with piped input",
+      "vault admin factory-reset with piped input",
       async () => instance.cli(["admin", "factory-reset"]).fails(1),
     );
     await step("It refuses without an interactive terminal", async () => {
@@ -318,7 +318,7 @@ test(
     });
 
     const wrongPhrase = await step(
-      "dopbase admin factory-reset, typing the wrong confirmation phrase",
+      "vault admin factory-reset, typing the wrong confirmation phrase",
       async () =>
         pty(["--data-dir", instance.dataDir, "admin", "factory-reset"], {
           env: instance.env,
@@ -339,7 +339,7 @@ test(
     });
 
     const wrongPassword = await step(
-      "dopbase admin factory-reset with the wrong root password",
+      "vault admin factory-reset with the wrong root password",
       async () =>
         pty(["--data-dir", instance.dataDir, "admin", "factory-reset"], {
           env: instance.env,
@@ -359,7 +359,7 @@ test(
     });
 
     const reset = await step(
-      "dopbase admin factory-reset, typing the phrase and the root password",
+      "vault admin factory-reset, typing the phrase and the root password",
       async () =>
         pty(["--data-dir", instance.dataDir, "admin", "factory-reset"], {
           env: instance.env,
@@ -392,7 +392,7 @@ test(
       },
     );
     const start = await step(
-      "dopbase server start --no-web-ui after the reset",
+      "vault server start --no-web-ui after the reset",
       async () =>
         instance
           .cli(["server", "start", "--no-web-ui", ...instance.listen], {
@@ -400,8 +400,8 @@ test(
           })
           .fails(1),
     );
-    await step("It asks for dopbase server setup again", async () => {
-      expect(start.stderr).toContain("dopbase server setup");
+    await step("It asks for vault server setup again", async () => {
+      expect(start.stderr).toContain("vault server setup");
     });
   },
 );
@@ -416,7 +416,7 @@ test(
   },
   async () => {
     const result = await step(
-      `dopbase --server ${app.url} admin passcode ${ROOT_EMAIL}`,
+      `vault --server ${app.url} admin passcode ${ROOT_EMAIL}`,
       async () =>
         app
           .cliRaw([
@@ -432,7 +432,7 @@ test(
     );
     await step("It says --server can't be used with admin", async () => {
       expect(result.stderr).toContain(
-        "--server cannot be used with local `dopbase admin` commands",
+        "--server cannot be used with local `vault admin` commands",
       );
     });
   },
@@ -454,7 +454,7 @@ test(
       `public_url = "${publicUrl}"\n`,
     );
     const issued = await step(
-      `dopbase --json admin passcode ${ROOT_EMAIL} --config server.toml`,
+      `vault --json admin passcode ${ROOT_EMAIL} --config server.toml`,
       async () =>
         app
           .cliRaw([
@@ -480,7 +480,7 @@ test(
 
     const noUi = await writeTemp(app, "server.toml", "web_ui = false\n");
     const refused = await step(
-      `dopbase admin passcode ${ROOT_EMAIL} --config <web_ui = false>`,
+      `vault admin passcode ${ROOT_EMAIL} --config <web_ui = false>`,
       async () =>
         app
           .cliRaw([
@@ -521,7 +521,7 @@ test(
     );
     try {
       await step(
-        "dopbase server setup --email owner@dopbase.com --master-key-file <keys>/master.key",
+        "vault server setup --email owner@dopbase.com --master-key-file <keys>/master.key",
         async () => {
           const setup = await instance
             .cli([
@@ -546,7 +546,7 @@ test(
       );
 
       const missing = await step(
-        "dopbase server start without --master-key-file",
+        "vault server start without --master-key-file",
         async () =>
           instance.cli(["server", "start", ...instance.listen]).fails(1),
       );
@@ -554,7 +554,7 @@ test(
         expect(missing.stderr).toMatch(/master key/i);
       });
       await step(
-        "dopbase server start --master-key-file <keys>/master.key",
+        "vault server start --master-key-file <keys>/master.key",
         async () => {
           await instance.startForeground(["--master-key-file", keyFile]);
           expect((await fetch(`${instance.url}/api/v1/health`)).status).toBe(
@@ -564,7 +564,7 @@ test(
       );
 
       const piped = await step(
-        "dopbase admin reset-password owner@dopbase.com --master-key-file <keys>/master.key with piped input",
+        "vault admin reset-password owner@dopbase.com --master-key-file <keys>/master.key with piped input",
         async () =>
           instance
             .cli([
@@ -582,7 +582,7 @@ test(
         );
       });
       const noKey = await step(
-        "dopbase admin reset-password owner@dopbase.com in a terminal, without the key",
+        "vault admin reset-password owner@dopbase.com in a terminal, without the key",
         async () =>
           pty(
             [
@@ -606,7 +606,7 @@ test(
 
       const withFlag = `flag-${instance.port}-password-long`;
       const viaFlag = await step(
-        "dopbase admin reset-password owner@dopbase.com --master-key-file <keys>/master.key in a terminal",
+        "vault admin reset-password owner@dopbase.com --master-key-file <keys>/master.key in a terminal",
         async () =>
           pty(
             [
@@ -639,7 +639,7 @@ test(
 
       const withConfig = `config-${instance.port}-password-long`;
       const viaConfig = await step(
-        "dopbase admin reset-password owner@dopbase.com --config <[master_key] path> in a terminal",
+        "vault admin reset-password owner@dopbase.com --config <[master_key] path> in a terminal",
         async () =>
           pty(
             [
@@ -690,7 +690,7 @@ test(
     test.setTimeout(60_000);
     const instance = await Instance.create(app, "no-backup");
     const password = await step(
-      "dopbase server setup --email owner@dopbase.com",
+      "vault server setup --email owner@dopbase.com",
       async () => instance.setup(),
     );
     const badConfig = await writeTemp(
@@ -699,7 +699,7 @@ test(
       "shutdown_grace_seconds = 0\n",
     );
     const invalid = await step(
-      "dopbase admin factory-reset --config <invalid server.toml> in a terminal",
+      "vault admin factory-reset --config <invalid server.toml> in a terminal",
       async () =>
         pty(
           [
@@ -725,7 +725,7 @@ test(
     );
 
     const piped = await step(
-      "dopbase admin factory-reset --no-backup with piped input",
+      "vault admin factory-reset --no-backup with piped input",
       async () =>
         instance.cli(["admin", "factory-reset", "--no-backup"]).fails(1),
     );
@@ -736,7 +736,7 @@ test(
     });
 
     const reset = await step(
-      "dopbase admin factory-reset --no-backup, typing the phrase and the root password",
+      "vault admin factory-reset --no-backup, typing the phrase and the root password",
       async () =>
         pty(
           [

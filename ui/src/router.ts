@@ -49,7 +49,7 @@ export const router = createRouter({
       meta: { public: true },
     },
     {
-      // `dopbase admin passcode` links here with the passcode in the
+      // `vault admin passcode` links here with the passcode in the
       // fragment. Signed-in browsers may use it too, to switch accounts.
       path: "/launch",
       name: "launch",

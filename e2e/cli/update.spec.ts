@@ -6,7 +6,7 @@ const app = useServer();
 
 /**
  * A local HTTPS proxy that refuses every CONNECT and records it. Pointing
- * HTTPS_PROXY at it keeps `dopbase update` off the network while showing
+ * HTTPS_PROXY at it keeps `vault update` off the network while showing
  * whether it tried to reach GitHub.
  */
 async function refusingProxy(): Promise<{
@@ -37,14 +37,14 @@ test(
   "update fails with a clear message when GitHub can't be reached",
   {
     annotation: about(
-      "`dopbase update` behind a proxy that refuses the connection exits 1 and says the release check failed; the run never leaves this machine.",
+      "`vault update` behind a proxy that refuses the connection exits 1 and says the release check failed; the run never leaves this machine.",
     ),
   },
   async () => {
     const proxy = await refusingProxy();
     try {
       const result = await step(
-        "HTTPS_PROXY=<local refusing proxy> dopbase update",
+        "HTTPS_PROXY=<local refusing proxy> vault update",
         async () =>
           app
             .cliRaw(["update"], {
@@ -79,14 +79,14 @@ test(
   "update checks GitHub even with DOPBASE_UPDATE_CHECK off",
   {
     annotation: about(
-      "DOPBASE_UPDATE_CHECK only controls the server's own release check for the Status page. `dopbase update` is a check you ask for, so it still goes to api.github.com with the setting off (docs/cli/commands.md).",
+      "DOPBASE_UPDATE_CHECK only controls the server's own release check for the Status page. `vault update` is a check you ask for, so it still goes to api.github.com with the setting off (docs/cli/commands.md).",
     ),
   },
   async () => {
     const proxy = await refusingProxy();
     try {
       const result = await step(
-        "DOPBASE_UPDATE_CHECK=false HTTPS_PROXY=<local refusing proxy> dopbase update",
+        "DOPBASE_UPDATE_CHECK=false HTTPS_PROXY=<local refusing proxy> vault update",
         async () =>
           app
             .cliRaw(["update"], {

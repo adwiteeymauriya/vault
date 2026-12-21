@@ -45,7 +45,7 @@ pub async fn login(
 
 /// Sign in with a launch passcode
 ///
-/// Trade a passcode from `dopbase admin passcode` for a browser session.
+/// Trade a passcode from `vault admin passcode` for a browser session.
 /// The response matches password login: a session cookie and a CSRF token.
 /// A passcode works once. Wrong, expired, used, and unknown passcodes all get
 /// the same reply, and each failure removes expired passcodes. A browser
@@ -209,7 +209,7 @@ pub async fn change_password(
 /// List sign-in methods
 ///
 /// Report which ways of signing in this server accepts. The login page and
-/// `dopbase login` use it to choose a default. No authentication required.
+/// `vault login` use it to choose a default. No authentication required.
 #[utoipa::path(
   get,
   path = crate::constants::api::auth::METHODS,

@@ -50,7 +50,7 @@ pub(crate) async fn execute(
     && client::is_authentication_error(error)
   {
     eprintln!(
-      "Vault warning: this project's token was refused, so your login is used instead. Run `dopbase login` to replace it."
+      "Vault warning: this project's token was refused, so your login is used instead. Run `vault login` to replace it."
     );
     let api = ApiClient::for_credential(
       server,
@@ -84,7 +84,7 @@ pub(crate) async fn execute(
           ) =>
         {
           bail!(
-            "Saved default environment {} is unavailable. Set a new one with `dopbase env default <ENVIRONMENT_REF>` or clear it with `dopbase env default --clear`.",
+            "Saved default environment {} is unavailable. Set a new one with `vault env default <ENVIRONMENT_REF>` or clear it with `vault env default --clear`.",
             selection.reference
           )
         }

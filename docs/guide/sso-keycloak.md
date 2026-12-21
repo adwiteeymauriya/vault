@@ -80,7 +80,7 @@ one:
 
 ```bash
 DOPBASE_ROOT_EMAIL=root@dopbase.com DOPBASE_SSO=true DOPBASE_RBAC=true \
-  dopbase server start \
+  vault server start \
   --data-dir ./dopbase-sso-demo \
   --port 7480 \
   --public-url http://localhost:7480
@@ -150,7 +150,7 @@ URIs**. Leave the other fields empty and select **Save**.
 Keycloak opens the new client. Select the **Credentials** tab and copy the
 **Client Secret** with the copy button next to it.
 
-![The Credentials tab of the dopbase client, showing the masked client secret and its copy button](../assets/sso-keycloak/client-secret.png)
+![The Credentials tab of the vault client, showing the masked client secret and its copy button](../assets/sso-keycloak/client-secret.png)
 
 ## 7. Create users in Keycloak
 

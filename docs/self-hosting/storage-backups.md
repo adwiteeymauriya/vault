@@ -62,10 +62,10 @@ Backups are packaged as `.dop` files. Every `.dop` archive is:
 - **Via CLI**:
   ```bash
   # Generate a backup on the server with an automatic timestamp
-  dopbase backup
+  vault backup
 
   # Name the backup and download a local copy
-  dopbase backup pre-deploy --output ./pre-deploy.dop
+  vault backup pre-deploy --output ./pre-deploy.dop
   ```
 
 ### Restoring backups
@@ -74,24 +74,24 @@ Restoring replaces current database tables with the snapshot contents, verifies
 database integrity, and runs any outstanding schema migrations.
 
 - **On a running server (Admin UI)**: On the **Backups** page, click the restore icon next to any listed backup or upload a `.dop` file with **Upload Backup**. You will be prompted to confirm the restoration.
-- **During first-run setup (Admin UI)**: If you are setting up a new Vault server or disaster recovery host, run `dopbase server start` without `DOPBASE_ROOT_EMAIL` and open its printed setup link. Use explicit `server setup --web` if the UI is disabled. Switch to the **Restore from Backup** tab, choose your `.dop` file, and click **Restore & initialize server**. The server decrypts and verifies the archive using its master key, populates the database, closes the initial setup window, and redirects you to sign in with the administrator credentials restored from the backup.
+- **During first-run setup (Admin UI)**: If you are setting up a new Vault server or disaster recovery host, run `vault server start` without `DOPBASE_ROOT_EMAIL` and open its printed setup link. Use explicit `server setup --web` if the UI is disabled. Switch to the **Restore from Backup** tab, choose your `.dop` file, and click **Restore & initialize server**. The server decrypts and verifies the archive using its master key, populates the database, closes the initial setup window, and redirects you to sign in with the administrator credentials restored from the backup.
 - **Via CLI**:
   ```bash
   # Interactive restore (prompts for confirmation and admin password)
-  dopbase restore ./pre-deploy.dop
+  vault restore ./pre-deploy.dop
 
   # Non-interactive restore (for CI or automated disaster recovery)
-  dopbase restore ./pre-deploy.dop --yes
+  vault restore ./pre-deploy.dop --yes
   ```
 
 ### Server status requirement
 
-On fresh storage, `dopbase server start` without `DOPBASE_ROOT_EMAIL` opens
+On fresh storage, `vault server start` without `DOPBASE_ROOT_EMAIL` opens
 the same protected setup flow. Explicit `server setup --web` remains useful
 when an email is set or the web UI is disabled. During restoration, avoid
 automatic root creation so the backup supplies the original accounts.
 
-Backups and restorations require a live, connected server. Before initiating `dopbase backup` or `dopbase restore`, the CLI verifies that the server endpoint is reachable and responsive (`server_status: connected (live)`). If the server is offline or stopped, the operation aborts. Start an initialized instance with `dopbase server start`; for first-run restoration, start without a root email or use explicit `dopbase server setup --web`.
+Backups and restorations require a live, connected server. Before initiating `vault backup` or `vault restore`, the CLI verifies that the server endpoint is reachable and responsive (`server_status: connected (live)`). If the server is offline or stopped, the operation aborts. Start an initialized instance with `vault server start`; for first-run restoration, start without a root email or use explicit `vault server setup --web`.
 
 ## Backup principles
 

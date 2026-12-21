@@ -62,20 +62,20 @@ export function useRunDialogController(
           "docker run \\",
           `  -e DOPBASE_SERVER=${serverUrl} \\`,
           "  -e DOPBASE_TOKEN \\",
-          `  your-image dopbase run ${env.id} -- npm start`,
+          `  your-image vault run ${env.id} -- npm start`,
         ].join("\n");
       case "github":
         return [
           "- name: Run with Vault",
-          `  run: dopbase run ${env.id} -- npm test`,
+          `  run: vault run ${env.id} -- npm test`,
           "  env:",
           `    DOPBASE_SERVER: ${serverUrl}`,
           "    DOPBASE_TOKEN: ${{ secrets.DOPBASE_TOKEN }}",
         ].join("\n");
       default:
         return [
-          "dopbase login",
-          `dopbase run ${reference.value} -- npm start`,
+          "vault login",
+          `vault run ${reference.value} -- npm start`,
         ].join("\n");
     }
   });
@@ -83,7 +83,7 @@ export function useRunDialogController(
   const hint = computed(() => {
     switch (target.value) {
       case "docker":
-        return "The image needs the dopbase CLI. Pass a runner token for this environment as DOPBASE_TOKEN; the id never changes, even if the environment is renamed.";
+        return "The image needs the Vault CLI. Pass a runner token for this environment as DOPBASE_TOKEN; the id never changes, even if the environment is renamed.";
       case "github":
         return "Save a runner token for this environment as the DOPBASE_TOKEN repository secret. The id never changes, even if the environment is renamed.";
       default:
@@ -92,9 +92,7 @@ export function useRunDialogController(
   });
 
   /** The CLI tip: set the default once, then run without naming it. */
-  const defaultCommand = computed(
-    () => `dopbase env default ${reference.value}`,
-  );
+  const defaultCommand = computed(() => `vault env default ${reference.value}`);
 
   /** The active token used most recently, to show as the deploy token. */
   const deployToken = computed(() => {

@@ -26,7 +26,7 @@ test(
   {
     tag: "@sso",
     annotation: about(
-      "Root sets up an OpenID Connect provider in the Admin UI and a teammate links their identity; once SSO is required, the teammate's password stops working and both the browser and `dopbase login --browser` go through the provider.",
+      "Root sets up an OpenID Connect provider in the Admin UI and a teammate links their identity; once SSO is required, the teammate's password stops working and both the browser and `vault login --browser` go through the provider.",
     ),
   },
   async ({ newContext, page }) => {
@@ -176,7 +176,7 @@ test(
 
       await stepOn(
         memberPage,
-        "`dopbase login --browser` is approved in the SSO session",
+        "`vault login --browser` is approved in the SSO session",
         async () => {
           const login = startBrowserLogin((run) =>
             app.cliRaw(["login", "--browser"], {

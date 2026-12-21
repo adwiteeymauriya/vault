@@ -14,7 +14,7 @@ http://localhost:8840
 ```
 
 The UI and CLI use the same REST API and server data. Changes made in the
-browser are available to `dopbase run`, `dopbase export`, and other client
+browser are available to `vault run`, `vault export`, and other client
 commands. CLI changes appear in the UI.
 
 ## What you can do in the browser

@@ -60,7 +60,7 @@ Authorized users may need to reveal or export a value. These operations should b
 
 Password sign-in allows 5 failed attempts per email and client address in 5 minutes, and 50 for the email from all addresses together. Five wrong passwords from one address pause that address only, so someone who knows an email can't keep its owner from signing in somewhere else. IPv6 clients share a budget across their /64. The window starts at the first failure, and a correct password clears the count. A paused sign-in answers `429` with a `Retry-After` header. Confirming your password for a sensitive action, changing it, and factory reset share one budget per account. The setup wizard allows 5 wrong setup tokens per client address in 5 minutes, and 50 from all addresses together, so one caller can't keep setup closed for everyone. Behind a reverse proxy, list the proxy in [trusted proxies](../self-hosting/operations.md#network-and-tls); otherwise every client arrives as the proxy and they share one budget. CLI login codes and single sign-on callbacks have budgets of their own.
 
-Each attempt holds its place in the budget before the password is checked, so sending many attempts at once doesn't get more than 5 through. Launch passcodes from `dopbase admin passcode` have their own budget per email and client address, and tries with no live passcode count against the address. IPv6 clients share that budget across their /64.
+Each attempt holds its place in the budget before the password is checked, so sending many attempts at once doesn't get more than 5 through. Launch passcodes from `vault admin passcode` have their own budget per email and client address, and tries with no live passcode count against the address. IPv6 clients share that budget across their /64.
 
 Restoring a backup during setup checks the setup token before it reads the upload. Send the token in the `X-Dopbase-Setup-Token` header or as the first form field, ahead of the file.
 
@@ -68,13 +68,13 @@ The counts live in server memory, so restarting the server clears every lockout.
 
 ## Audit integrity
 
-Audit records form a hash chain: each record stores its position, the hash of the record before it, and the hash of its own contents. Editing a record, removing one, or inserting one out of order breaks the chain at that point, which `dopbase audit verify` and `GET /api/v1/audit-events/verify` report.
+Audit records form a hash chain: each record stores its position, the hash of the record before it, and the hash of its own contents. Editing a record, removing one, or inserting one out of order breaks the chain at that point, which `vault audit verify` and `GET /api/v1/audit-events/verify` report.
 
-The chain is tamper evidence, not access control. Someone who can write the database file can rewrite every hash or delete the newest records, and the chain alone still verifies. That is detected only against a copy of the head kept outside the server: verify with `--anchor SEQ:HASH`, ship the `audit checkpoint` lines the server logs, or stream `dopbase audit export` to write-once storage. Records written before the chain existed are reported as legacy and are not protected. A restore archives the current log before replacing it. See [audit events](/reference/audit-events#integrity-and-verification) for the full threat model and what to do when verification fails.
+The chain is tamper evidence, not access control. Someone who can write the database file can rewrite every hash or delete the newest records, and the chain alone still verifies. That is detected only against a copy of the head kept outside the server: verify with `--anchor SEQ:HASH`, ship the `audit checkpoint` lines the server logs, or stream `vault audit export` to write-once storage. Records written before the chain existed are reported as legacy and are not protected. A restore archives the current log before replacing it. See [audit events](/reference/audit-events#integrity-and-verification) for the full threat model and what to do when verification fails.
 
 ## Terminal editor sessions
 
-`dopbase env edit` checks environment and secret metadata before password
+`vault env edit` checks environment and secret metadata before password
 confirmation. Missing targets and declined empty environments do not export
 values.
 
@@ -82,7 +82,7 @@ Existing sessions require confirmation on every invocation, a login
 completed during the command counts as confirmation. Plaintext export follows
 that confirmation.
 
-`dopbase restore` asks you to confirm your password on every run too. With a
+`vault restore` asks you to confirm your password on every run too. With a
 [re-authentication interval](/self-hosting/operations#re-authentication-interval)
 set, the server also holds CLI sessions to a recent sign-in for the actions
 that hand out or replace everything: downloading the master key and restoring
@@ -120,7 +120,7 @@ credentials.
 
 ## Offline runtime cache
 
-Successful `dopbase run` operations cache their runtime payload locally using
+Successful `vault run` operations cache their runtime payload locally using
 XChaCha20-Poly1305 with a fresh nonce. A separate local cache key and the exact
 credential that fetched the payload are both required to derive the decryption
 key.
@@ -128,7 +128,7 @@ key.
 Cache files, metadata, key names, and values are encrypted. Logs expose
 only safe runtime metadata, cache source, fetch time, age, and key count.
 
-After unlocking the local document, `dopbase cache list` and `dopbase cache
+After unlocking the local document, `vault cache list` and `vault cache
 clean --dry-run` parse only the server, environment metadata, fetch time, age,
 and aliases.
 

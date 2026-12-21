@@ -35,8 +35,8 @@ development.
 Set the public URL in one of these ways, then restart the server:
 
 ```bash
-dopbase server start --public-url https://example.dopbase.dev
-DOPBASE_PUBLIC_URL=https://example.dopbase.dev dopbase server start
+vault server start --public-url https://example.dopbase.dev
+DOPBASE_PUBLIC_URL=https://example.dopbase.dev vault server start
 ```
 
 or `public_url = "https://example.dopbase.dev"` in `server.toml`. Behind a
@@ -204,9 +204,9 @@ which rejects it.
 
 ## The CLI
 
-The CLI never talks to the identity provider. `dopbase login --browser` prints a
+The CLI never talks to the identity provider. `vault login --browser` prints a
 code that you approve in the Admin UI, where single sign-on works. Once single
-sign-on is on, plain `dopbase login` uses the browser on its own. See
+sign-on is on, plain `vault login` uses the browser on its own. See
 [browser login](/reference/identity#browser-login).
 
 When an account cannot confirm with a password, because it has none or single

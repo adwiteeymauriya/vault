@@ -5,52 +5,52 @@ use std::path::PathBuf;
 pub(crate) const BACKGROUND_REMOVED: &str = "\
 Vault no longer runs the server in the background.
 
-Run `dopbase server start` in a terminal, or let Docker or systemd keep it running.
+Run `vault server start` in a terminal, or let Docker or systemd keep it running.
 
 No server was started.";
 /// For `server stop` and the older `server down`.
 pub(crate) const STOP_REMOVED: &str = "\
-`dopbase server stop` was removed with the background server.
+`vault server stop` was removed with the background server.
 
 Stop the server with Ctrl+C in its terminal, or with `docker stop` or `systemctl stop`.
 
 No server was stopped.";
 pub(crate) const RESTART_REMOVED: &str = "\
-`dopbase server restart` was removed with the background server.
+`vault server restart` was removed with the background server.
 
-Stop the server, then run `dopbase server start` again. Docker and systemd have their own restart.
+Stop the server, then run `vault server start` again. Docker and systemd have their own restart.
 
 No server was restarted.";
 pub(crate) const LOGS_REMOVED: &str = "\
-`dopbase server logs` was removed with the background server.
+`vault server logs` was removed with the background server.
 
 The server writes its log to the terminal it runs in. Under Docker or systemd, read it with `docker logs` or `journalctl`.";
 
 pub(crate) const HELP: &str = "\
 Examples:
-  dopbase server setup
-  dopbase server start
-  dopbase server start --port 9000
-  dopbase server status
+  vault server setup
+  vault server start
+  vault server start --port 9000
+  vault server status
 ";
 
 const START_HELP: &str = "\
 Fresh instances use web setup. Set DOPBASE_ROOT_EMAIL to create root with a generated password shown once.
 Initialized instances start normally and ignore DOPBASE_ROOT_EMAIL.
-With the web UI disabled, supply a root email or run `dopbase server setup` first.
+With the web UI disabled, supply a root email or run `vault server setup` first.
 Pending factory resets require explicit setup.
 The server runs until you stop it with Ctrl+C. To keep it running, use Docker or systemd.
 
 Examples:
-  dopbase server start
-  dopbase server start --port 9000
-  dopbase server start --no-web-ui
-  dopbase server start --host 0.0.0.0 --public-url https://example.dopbase.dev
+  vault server start
+  vault server start --port 9000
+  vault server start --no-web-ui
+  vault server start --host 0.0.0.0 --public-url https://example.dopbase.dev
 ";
 const STATUS_HELP: &str = "\
 Examples:
-  dopbase server status
-  dopbase --data-dir /srv/dopbase server status
+  vault server status
+  vault --data-dir /srv/dopbase server status
 ";
 
 #[derive(Subcommand, Debug)]
@@ -155,13 +155,13 @@ impl ServerLaunchArgs {
 
 const SETUP_HELP: &str = "\
 Examples:
-  dopbase server setup
-  dopbase server setup --email admin@dopbase.com
-  dopbase --data-dir /srv/dopbase --json server setup --email admin@dopbase.com
-  dopbase server setup --web
-  dopbase server setup --web --port 9000
-  dopbase server setup --web --email admin@dopbase.com
-  DOPBASE_ROOT_EMAIL=admin@dopbase.com dopbase server setup
+  vault server setup
+  vault server setup --email admin@dopbase.com
+  vault --data-dir /srv/dopbase --json server setup --email admin@dopbase.com
+  vault server setup --web
+  vault server setup --web --port 9000
+  vault server setup --web --email admin@dopbase.com
+  DOPBASE_ROOT_EMAIL=admin@dopbase.com vault server setup
 
 CLI setup creates the root account and exits without starting a server.
 --email or DOPBASE_ROOT_EMAIL generates a password and prints it once in CLI mode.

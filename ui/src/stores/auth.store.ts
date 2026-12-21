@@ -212,7 +212,7 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   /**
-   * Signs in with a launch passcode from `dopbase admin passcode`. Any
+   * Signs in with a launch passcode from `vault admin passcode`. Any
    * account this browser was signed in as is replaced.
    */
   async function completeLaunch(

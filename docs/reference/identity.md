@@ -41,7 +41,7 @@ always keeps its password, because it alone holds `password.breakglass`. See
 
 ### Browser login
 
-`dopbase login --browser` signs the CLI in through the Admin UI, so you never
+`vault login --browser` signs the CLI in through the Admin UI, so you never
 type your password in the terminal. The CLI prints a link and a short code such
 as `WDJB-MJHT`, then waits. Copy the link into a browser on any device, sign
 in, check that the page shows the same code and the machine you expect, and
@@ -63,7 +63,7 @@ the device before approving, and deny any link someone else sent you.
 
 Approving gives that terminal a session for up to 90 days. A code expires after
 10 minutes and works once, and one client can have at most 20 requests waiting.
-When single sign-on is on, plain `dopbase login` uses this flow too;
+When single sign-on is on, plain `vault login` uses this flow too;
 `--password` forces the prompt. The CLI token goes straight from the server to
 the CLI and never reaches the browser. If you did not start a request, deny it;
 the waiting CLI stops with an error.
@@ -74,14 +74,14 @@ CI jobs, servers, containers, deployment systems, and automation use
 environment-scoped runner tokens.
 
 ```bash
-dopbase login --token
-dopbase run env_482731 -- npm start
+vault login --token
+vault run env_482731 -- npm start
 ```
 
 The prompt does not echo the token. A provisioning script can pipe it instead:
 
 ```bash
-printf '%s' "$RUNNER_TOKEN" | dopbase login --token
+printf '%s' "$RUNNER_TOKEN" | vault login --token
 ```
 
 CI and deployment platforms should inject `DOPBASE_TOKEN` from their secret
@@ -90,7 +90,7 @@ folder, then your saved login for the server. An invalid environment
 credential stops the command; Vault does not fall back to a saved
 credential.
 
-`dopbase login` and `dopbase login --token` encrypt their credential in a
+`vault login` and `vault login --token` encrypt their credential in a
 file under `logins/` in the Vault data directory, one per server. Inside a
 folder with a project file, `login` can save it under `folders/` for that
 folder only. The separate `session-key` file holds the random local encryption
@@ -99,7 +99,7 @@ token. A saved credential is used only for its matching server. Saving another
 credential for the same server, or the same folder, replaces it.
 
 The encrypted payload also caches the administrator email for offline
-`dopbase status` output. The password is never stored.
+`vault status` output. The password is never stored.
 
 Human `secret get --reveal` and `export` operations in the official CLI require
 interactive password confirmation every time. An account that cannot use a
@@ -114,7 +114,7 @@ sign-on, and a valid CSRF header.
 For application servers, create a runner token scoped to one environment:
 
 ```bash
-dopbase token create payment-service/production \
+vault token create payment-service/production \
   --name production-server --role runner
 ```
 
@@ -268,8 +268,8 @@ stop when its owner is turned off or their role no longer holds
 revokes the account's personal tokens along with its sessions.
 
 Create your own on the [Account](/ui/account) page or with
-`dopbase token personal create`, then pass it as `DOPBASE_TOKEN`.
-`dopbase access` shows what it reaches. Root has no personal tokens.
+`vault token personal create`, then pass it as `DOPBASE_TOKEN`.
+`vault access` shows what it reaches. Root has no personal tokens.
 
 You can revoke your own tokens and those of AI agents you own. People with
 `tokens.revoke_others` revoke anyone's whose access is within theirs.
@@ -365,7 +365,7 @@ agents), all projects, environments, secrets, runner tokens, personal tokens,
 grants, groups, custom roles, audit history, and server-held backups. It preserves deployment configuration
 and the master key, then reopens first-run setup. The Admin UI requires the
 root password, an explicit acknowledgment, and `FACTORY RESET`. The offline
-`dopbase admin factory-reset` command requires the server to be stopped, the
+`vault admin factory-reset` command requires the server to be stopped, the
 root password, and `please-wipe-out-system`. It saves the whole data directory
 as a timestamped ZIP before removing it. Pass `--no-backup` to remove the data
 without creating the ZIP. The next `server start` enters automatic setup on
@@ -378,7 +378,7 @@ See
 
 Tokens must be scoped, revocable, and hidden from logs. Operators should use the narrowest permissions available and rotate a token immediately if it may have been exposed.
 
-`dopbase run` removes `DOPBASE_TOKEN` before starting the child process. Use a
+`vault run` removes `DOPBASE_TOKEN` before starting the child process. Use a
 saved runner credential on a persistent server, or let your deployment platform
 inject `DOPBASE_TOKEN`. Environment variables still need protection from logs
 and processes that can inspect the runner.

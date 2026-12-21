@@ -16,7 +16,7 @@ use url::{Host, Url};
 /// How long to wait for a server at the connected address to answer.
 const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
 
-/// Refuse `dopbase admin <command>` unless the CLI's saved connection
+/// Refuse `vault admin <command>` unless the CLI's saved connection
 /// (client config or `DOPBASE_SERVER`) points at the instance in `config`.
 /// With no saved connection there is nothing to contradict, so it passes.
 ///

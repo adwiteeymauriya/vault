@@ -3,7 +3,17 @@ title: "Sharing secrets through MCP"
 description: "Open a secret in the Vault Admin UI or create a time-limited public link that reveals a text secret once."
 ---
 
-# Sharing secrets through MCP
+# Sharing secrets through Vault
+
+## Create a public link in the Admin UI
+
+Open **Integrations → Public sharing**. Enter temporary secret text, or choose a saved text secret from an environment and folder where you have Write access. Set a local expiration date and time up to 7 days away and a limit from 1 to 100 views. A view is used when the recipient clicks Reveal. Vault counts concurrent views atomically.
+
+Copy the link when you create it. The **Your active links** list shows its expiration and remaining views and lets you revoke it. Vault stores manually entered text encrypted for sharing, separate from the project's secrets. A link to a saved secret stops working if its source changes or its creator loses access. Browser creation requires a signed-in session, CSRF protection and recent confirmation.
+
+## Connect through MCP
+
+Open **Integrations → MCP setup** for the server URL, token guidance and a copyable Codex configuration. MCP-created public links still have one view.
 
 Connect your MCP client to `https://vault.example.com/api/v1/mcp` with a scoped Vault personal bearer token.
 

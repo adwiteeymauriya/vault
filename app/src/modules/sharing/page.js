@@ -21,7 +21,7 @@ function prepare() {
   reveal.hidden = !valid;
   reveal.disabled = !valid;
   status.textContent = valid
-    ? "You can reveal this secret once. Keep this page open until you’ve saved it."
+    ? "Revealing this secret uses one of the link’s available views."
     : unavailable;
 }
 
@@ -56,7 +56,10 @@ reveal.addEventListener("click", async () => {
     token = "";
     reveal.hidden = true;
     result.hidden = false;
-    status.textContent = "Link used. This page is your only view of the secret.";
+    const remaining = data.remainingViews ?? 0;
+    status.textContent = remaining > 0
+      ? `Secret revealed. ${remaining} ${remaining === 1 ? "view remains" : "views remain"} on this link.`
+      : "Secret revealed. This link has no views left.";
     value.focus();
   } catch {
     if (generation !== requestGeneration) return;

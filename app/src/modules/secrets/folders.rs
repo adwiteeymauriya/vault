@@ -95,19 +95,47 @@ async fn effective(
     AuthIdentity::Runner { token_id, .. } => subjects.push(format!("runner:{token_id}")),
   }
   for subject in subjects {
-    let cap: Option<String> =
-      sqlx::query_scalar("SELECT level FROM folder_access WHERE folder_id=? AND subject=?")
-        .bind(id)
-        .bind(subject)
-        .fetch_optional(&mut *conn)
-        .await?;
-    if let Some(value) = cap {
-      result = result.min(Level::parse(&value).unwrap_or_default())
-    } else if nested {
-      return Ok(Level::None);
-    }
+    result = result.min(subject_cap(conn, id, &subject, nested).await?);
   }
   Ok(result)
+}
+
+async fn subject_cap(
+  conn: &mut SqliteConnection,
+  id: &str,
+  subject: &str,
+  nested: bool,
+) -> Result<Level, HttpError> {
+  let cap: Option<String> =
+    sqlx::query_scalar("SELECT level FROM folder_access WHERE folder_id=? AND subject=?")
+      .bind(id)
+      .bind(subject)
+      .fetch_optional(conn)
+      .await?;
+  Ok(match cap {
+    Some(value) => Level::parse(&value).unwrap_or_default(),
+    None if nested => Level::None,
+    None => Level::ProjectManager,
+  })
+}
+
+pub(crate) async fn account_level(
+  conn: &mut SqliteConnection,
+  account_id: &str,
+  id: &str,
+  level: Level,
+) -> Result<Level, HttpError> {
+  if level >= Level::Manage {
+    return Ok(level);
+  }
+  let cap = subject_cap(
+    conn,
+    id,
+    &format!("account:{account_id}"),
+    id.starts_with("fld_"),
+  )
+  .await?;
+  Ok(level.min(cap))
 }
 
 pub async fn authorize(

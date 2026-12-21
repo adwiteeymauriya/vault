@@ -56,3 +56,91 @@ test(
     });
   },
 );
+
+test(
+  "Admin UI creates and revokes a public link and shows MCP setup",
+  {
+    tag: "@secrets",
+    annotation: about(
+      "The Integrations pages expose client setup and let a signed-in user create a multi-view link without MCP.",
+    ),
+  },
+  async ({ page }) => {
+    const env = await app.make.environment();
+    await app.make.secret(env, "SAVED_KEY");
+    await app.signIn(page);
+    await step("Open MCP setup from the sidebar", async () => {
+      await page.getByRole("link", { name: "MCP setup", exact: true }).click();
+      await expect(
+        page.getByRole("heading", { name: "MCP setup", exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("bearer_token_env_var", { exact: false }),
+      ).toBeVisible();
+      await page.getByLabel("MCP client").selectOption("generic");
+      await expect(
+        page.getByText("Transport: Streamable HTTP", { exact: false }),
+      ).toBeVisible();
+    });
+    await step(
+      "Enter a secret, set an expiration time and allow two views",
+      async () => {
+        await page
+          .getByRole("link", { name: "Public sharing", exact: true })
+          .click();
+        await page.getByLabel("Title", { exact: true }).fill("Fixture link");
+        await page
+          .getByLabel("Secret text", { exact: true })
+          .fill("fixture text");
+        const expiry = new Date(Date.now() + 60 * 60_000);
+        expiry.setMinutes(expiry.getMinutes() - expiry.getTimezoneOffset());
+        await page
+          .getByLabel("Expiration date and time")
+          .fill(expiry.toISOString().slice(0, 16));
+        await page.getByLabel("Maximum views").fill("2");
+        await page
+          .getByLabel(
+            "I understand anyone with this link can reveal the secret.",
+          )
+          .check();
+        await page.getByRole("button", { name: "Create public link" }).click();
+        await expect(
+          page.getByRole("heading", { name: "Your public link is ready" }),
+        ).toBeVisible();
+        await expect(
+          page.getByLabel("Public link", { exact: true }),
+        ).toHaveValue(/\/share\/secret#dpshare_/);
+        await expect(page.getByText("2 of 2 views left")).toBeVisible();
+      },
+    );
+    await step("Revoke the link from the active links list", async () => {
+      await page.getByRole("button", { name: "Revoke Fixture link" }).click();
+      await expect(page.getByText("Public link revoked.")).toBeVisible();
+      await expect(page.getByText("You have no active links.")).toBeVisible();
+    });
+    await step(
+      "Choose an existing text secret without revealing its value",
+      async () => {
+        await page
+          .getByRole("radio", { name: "Choose a saved secret" })
+          .check();
+        await page
+          .getByLabel("Environment", { exact: true })
+          .selectOption(env.id);
+        await page.getByLabel("Folder", { exact: true }).selectOption(env.id);
+        await page
+          .getByLabel("Secret key", { exact: true })
+          .selectOption("SAVED_KEY");
+        await page
+          .getByLabel(
+            "I understand anyone with this link can reveal the secret.",
+          )
+          .check();
+        await page.getByRole("button", { name: "Create public link" }).click();
+        await expect(
+          page.getByRole("button", { name: "Revoke SAVED_KEY" }),
+        ).toBeVisible();
+      },
+    );
+  },
+);

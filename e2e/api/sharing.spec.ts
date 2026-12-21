@@ -143,3 +143,93 @@ test(
     );
   },
 );
+
+test(
+  "browser sharing enforces expiration, view budgets and owner revocation",
+  {
+    tag: "@secrets",
+    annotation: about(
+      "The Admin UI can create and revoke typed or saved shares with a bounded number of successful reveals.",
+    ),
+  },
+  async () => {
+    const anonymous = await app.anonymousApi();
+    const base = "/secret-shares";
+    const expiry = new Date(Date.now() + 3_600_000).toISOString();
+    const source = {
+      kind: "text",
+      title: "Test note",
+      value: "synthetic typed secret",
+    };
+    const redeem = (url: string) =>
+      anonymous.post(`${base}/redeem`, { token: new URL(url).hash.slice(1) });
+    await step("Validate dates, authentication and view limits", async () => {
+      expect((await anonymous.get(base)).status).toBe(401);
+      expect((await app.api.must("GET", base)).enabled).toBe(true);
+      expect(
+        (
+          await app.api.post(base, {
+            source,
+            expiresAt: new Date(0).toISOString(),
+            views: 2,
+          })
+        ).status,
+      ).toBe(400);
+      expect(
+        (await app.api.post(base, { source, expiresAt: expiry, views: 101 }))
+          .status,
+      ).toBe(400);
+    });
+    await step(
+      "Exactly two simultaneous requests can consume a two-view share",
+      async () => {
+        const created = await app.api.must("POST", base, {
+          source,
+          expiresAt: expiry,
+          views: 2,
+        });
+        expect(JSON.stringify(created)).not.toContain(source.value);
+        const replies = await Promise.all(
+          Array.from({ length: 4 }, () => redeem(created.url)),
+        );
+        expect(replies.map((reply) => reply.status).sort()).toEqual([
+          200, 200, 404, 404,
+        ]);
+        expect(
+          replies
+            .filter((reply) => reply.ok)
+            .map((reply) => reply.data.remainingViews)
+            .sort(),
+        ).toEqual([0, 1]);
+        expect(replies.find((reply) => reply.ok)?.data.value).toBe(
+          source.value,
+        );
+      },
+    );
+    await step(
+      "Saved shares follow the original version and only the owner can revoke",
+      async () => {
+        const env = await app.make.environment();
+        await app.make.secret(env, "DEMO");
+        const saved = await app.api.must("POST", base, {
+          source: { kind: "saved", collectionId: env.id, key: "DEMO" },
+          expiresAt: expiry,
+          views: 1,
+        });
+        await app.make.secret(env, "DEMO");
+        expect((await redeem(saved.url)).status).toBe(404);
+        const created = await app.api.must("POST", base, {
+          source,
+          expiresAt: expiry,
+          views: 1,
+        });
+        const stranger = await app.apiAs(await app.make.user());
+        expect(
+          (await stranger.delete(`${base}/${created.share.id}`)).status,
+        ).toBe(404);
+        await app.api.must("DELETE", `${base}/${created.share.id}`);
+        expect((await redeem(created.url)).status).toBe(404);
+      },
+    );
+  },
+);

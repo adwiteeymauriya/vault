@@ -297,7 +297,7 @@ pub fn resolve_in(
     .and_then(|file| file.ignored.as_ref().map(|ignored| (ignored, &file.path)))
   {
     eprintln!(
-      "Dopbase warning: ignoring {} because {} is in the same folder.",
+      "Vault warning: ignoring {} because {} is in the same folder.",
       ignored.0.display(),
       ignored.1.display()
     );

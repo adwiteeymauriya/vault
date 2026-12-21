@@ -1,11 +1,11 @@
 ---
 title: "Reference: security, API, and identity"
-description: "Technical specifications, API documentation, security architecture, and operational details for Dopbase."
+description: "Technical specifications, API documentation, security architecture, and operational details for Vault."
 ---
 
 # Reference
 
-Technical reference documentation for Dopbase operators, developers, and administrators.
+Technical reference documentation for Vault operators, developers, and administrators.
 
 ## Architecture and security
 

@@ -66,7 +66,7 @@ export function useRunDialogController(
         ].join("\n");
       case "github":
         return [
-          "- name: Run with Dopbase",
+          "- name: Run with Vault",
           `  run: dopbase run ${env.id} -- npm test`,
           "  env:",
           `    DOPBASE_SERVER: ${serverUrl}`,

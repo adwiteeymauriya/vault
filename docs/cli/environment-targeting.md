@@ -1,6 +1,6 @@
 ---
 title: "Target projects and environments"
-description: "Target a Dopbase project and environment explicitly or save a server-scoped default for dopbase run."
+description: "Target a Vault project and environment explicitly or save a server-scoped default for the dopbase run command."
 ---
 
 # Target projects and environments
@@ -22,7 +22,7 @@ not a credential. Secret access still requires an authenticated administrator
 or a runner token scoped to that environment.
 
 The server connection is separate machine-global state. With no configured
-server, Dopbase uses `http://localhost:8840`. `connect` can select another
+server, Vault uses `http://localhost:8840`. `connect` can select another
 server. See [client configuration](./configuration).
 
 This keeps the selected environment visible at the point where secrets are
@@ -59,7 +59,7 @@ dopbase secret get staging API_KEY    # storefront/staging
 
 `dopbase init` writes this file for you. See
 [Project file](./configuration#project-file) for every key, branch matching,
-and the one-time question Dopbase asks before it sends credentials to a
+and the one-time question Vault asks before it sends credentials to a
 server a project file names.
 
 ## Save a default
@@ -127,7 +127,7 @@ file instead.
 
 ## Run the same project on two servers
 
-Assume both application servers connect to the same Dopbase server. Create a
+Assume both application servers connect to the same Vault server. Create a
 runner token scoped to each environment:
 
 ```bash
@@ -158,7 +158,7 @@ dopbase run env_<staging-id> -- ./storefront
 The application artifact can be identical on both servers. The environment ID
 and scoped runner token determine which values reach each process. If the
 staging server is accidentally given the production environment ID, its
-staging token cannot access that environment and Dopbase stops before starting
+staging token cannot access that environment and Vault stops before starting
 the application.
 
 For a service definition that keeps runtime settings in environment variables,
@@ -172,9 +172,9 @@ dopbase run -- ./storefront
 This is explicit deployment configuration and takes precedence over any saved
 default.
 
-## Different Dopbase servers
+## Different Vault servers
 
-Environment IDs are local to the Dopbase server that created them. If two
-application servers use different Dopbase instances, each deployment must set
-its own `DOPBASE_SERVER`, token, and environment ID. Dopbase never silently falls
+Environment IDs are local to the Vault server that created them. If two
+application servers use different Vault instances, each deployment must set
+its own `DOPBASE_SERVER`, token, and environment ID. Vault never silently falls
 back to another server or maps IDs between servers.

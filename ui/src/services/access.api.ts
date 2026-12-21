@@ -48,7 +48,7 @@ export type Capability =
   | "password.breakglass";
 
 /**
- * A part of Dopbase the server can turn off. The session lists the ones
+ * A part of Vault the server can turn off. The session lists the ones
  * that are on.
  */
 export type Feature =

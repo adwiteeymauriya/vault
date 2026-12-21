@@ -263,9 +263,9 @@ const rowClass =
               <div class="flex flex-col gap-1 text-sm">
                 <h3 class="font-semibold text-ink-strong">Connection</h3>
                 <p class="text-ink-muted">
-                  Dopbase checks the issuer when you save. A first sign-in
-                  matches an existing account by verified email, so you still
-                  create accounts on the Users page.
+                  Vault checks the issuer when you save. A first sign-in matches
+                  an existing account by verified email, so you still create
+                  accounts on the Users page.
                 </p>
               </div>
               <div class="flex min-w-0 flex-col gap-3">

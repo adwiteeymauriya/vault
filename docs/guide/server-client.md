@@ -1,19 +1,19 @@
 ---
 title: "Server and client architecture"
-description: "One executable, two roles: how the Dopbase server protects and serves secrets while the client tells it what to do over the REST API."
+description: "One executable, two roles: how the Vault server protects and serves secrets while the client tells it what to do over the REST API."
 ---
 
 # Server and client
 
-Dopbase uses one executable in two roles. The server protects and serves data. The client tells a server what you want to do.
+Vault uses one executable in two roles. The server protects and serves data. The client tells a server what you want to do.
 
 ```mermaid
 flowchart LR
-    accTitle: How Dopbase clients and servers work together
-    accDescr: A developer or deployment uses the Dopbase CLI to send authenticated REST API requests to a Dopbase server. The server authenticates each request and reads or writes encrypted data. The CLI can inject allowed secrets into an application process. The Admin UI uses the same REST API.
+    accTitle: How Vault clients and servers work together
+    accDescr: A developer or deployment uses the Vault CLI to send authenticated REST API requests to a Vault server. The server authenticates each request and reads or writes encrypted data. The CLI can inject allowed secrets into an application process. The Admin UI uses the same REST API.
 
-    USER["Developer or deployment"] -->|"Runs commands"| CLI["Dopbase CLI"]
-    CLI -->|"Authenticated REST API request"| SERVER["Dopbase server"]
+    USER["Developer or deployment"] -->|"Runs commands"| CLI["Vault CLI"]
+    CLI -->|"Authenticated REST API request"| SERVER["Vault server"]
     SERVER -->|"Allowed data"| CLI
     SERVER <-->|"Encrypts and decrypts"| STORAGE[("Encrypted data")]
     CLI -->|"Injects environment variables"| APP["Application process"]

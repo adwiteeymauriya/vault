@@ -52,7 +52,7 @@ fn run_client_requires_existing_authentication_without_prompting() {
   .to_string();
   assert_eq!(
     error,
-    "Dopbase authentication is required. Run `dopbase login` first or set DOPBASE_TOKEN."
+    "Vault authentication is required. Run `dopbase login` first or set DOPBASE_TOKEN."
   );
 }
 
@@ -362,7 +362,7 @@ async fn connection_failure_is_concise_and_actionable() {
 
   assert_eq!(
     message,
-    "Could not connect to Dopbase at http://127.0.0.1:1.\n\
+    "Could not connect to Vault at http://127.0.0.1:1.\n\
 Check that the server is running and verify the active server with `dopbase status`."
   );
   assert!(!message.contains("GET /api/v1/environments"));
@@ -808,7 +808,7 @@ async fn an_ordinary_request_past_its_limit_says_which_limit() {
   assert_eq!(
     format!("{error:#}"),
     format!(
-      "Dopbase at {} did not respond within 1 second.\n\
+      "Vault at {} did not respond within 1 second.\n\
 Check the network connection and that the server is running, then try again.",
       server.url
     )
@@ -839,7 +839,7 @@ async fn a_connect_timeout_is_reported_as_a_failed_connection() {
 
   assert_eq!(
     format!("{error:#}"),
-    "Could not connect to Dopbase at http://10.255.255.1:9.\n\
+    "Could not connect to Vault at http://10.255.255.1:9.\n\
 Check that the server is running and verify the active server with `dopbase status`."
   );
 }

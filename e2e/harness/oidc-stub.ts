@@ -1,6 +1,6 @@
 // A small OpenID Connect provider for SSO tests, modelled on the mock in
 // app/tests/modules/sso/login.rs. It listens on a free loopback port, which
-// Dopbase accepts over plain http, and signs ES256 ID tokens.
+// Vault accepts over plain http, and signs ES256 ID tokens.
 //
 // /authorize signs in whoever the test chose with `nextUser()` straight
 // away and redirects back with a code; there is no login page.
@@ -64,7 +64,7 @@ export class OidcStub {
     };
   }
 
-  /** The issuer URL to enter in Dopbase's SSO settings. */
+  /** The issuer URL to enter in Vault's SSO settings. */
   get issuer(): string {
     return this.url;
   }

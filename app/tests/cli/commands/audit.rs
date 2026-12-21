@@ -139,7 +139,7 @@ async fn audit_export_streams_json_lines_with_chain_fields_and_filters() {
   fixture.environment().await;
 
   // Every line is one record as the list API returns it, including the
-  // chain fields, so an export can be anchored and checked outside Dopbase.
+  // chain fields, so an export can be anchored and checked outside Vault.
   let human = fixture.run(&["audit", "export"]).await;
   assert!(
     human.status.success(),

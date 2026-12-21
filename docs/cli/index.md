@@ -1,11 +1,11 @@
 ---
 title: "CLI overview: manage secrets from the terminal"
-description: "The Dopbase CLI starts a server, selects a remote server, manages projects and environments, and runs applications with their secrets."
+description: "The Vault CLI starts a server, selects a remote server, manages projects and environments, and runs applications with their secrets."
 ---
 
 # CLI overview
 
-The Dopbase command-line interface starts a server, selects a remote server,
+The Vault command-line interface starts a server, selects a remote server,
 manages projects and environments, and runs applications with their secrets.
 
 Both server and client commands ship in the same `dopbase` executable:
@@ -35,7 +35,7 @@ project and environment through the running server. See [server setup](./setup).
 
 Without configuration, the CLI connects to `http://localhost:8840`. Connecting
 to another server saves only that server in the user's machine-global config.
-Dopbase does not write repository configuration and does not save an active
+Vault does not write repository configuration and does not save an active
 project or environment.
 
 Commands accept an environment directly. An environment reference can be an
@@ -51,7 +51,7 @@ See [environment variables](./environment-variables) for every supported
 
 ## Typical sequence
 
-1. Run `dopbase server start` and complete first-run setup, or use another Dopbase server.
+1. Run `dopbase server start` and complete first-run setup, or use another Vault server.
 2. Use implicit localhost or select another server with `dopbase connect`.
 3. Authenticate with `dopbase login` or a scoped runner token.
 4. Run `dopbase init` from a directory with a `.env`, or pass a target and file explicitly.

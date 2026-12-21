@@ -52,7 +52,7 @@ pub(crate) async fn execute(
           ),
           ("Token:", output::string(&data, "plaintextToken")),
         ]);
-        output::print_warning("Store this token now. Dopbase will not show it again.");
+        output::print_warning("Store this token now. Vault will not show it again.");
       }
     }
     TokenCommand::List { environment } => {
@@ -190,7 +190,7 @@ async fn personal(
           ("Token:", output::string(&data, "plaintextToken")),
         ]);
         output::print_warning(
-          "Store this token now. Dopbase will not show it again. Use it as DOPBASE_TOKEN.",
+          "Store this token now. Vault will not show it again. Use it as DOPBASE_TOKEN.",
         );
         output::print_info(
           "The token never reaches more than you do. Run dopbase access with it to see what it reaches now.",

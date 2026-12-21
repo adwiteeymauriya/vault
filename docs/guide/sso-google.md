@@ -1,13 +1,13 @@
 ---
 title: "Google single sign-on setup"
 description:
-  "Set up Google as the single sign-on provider for the Dopbase Admin UI, from
+  "Set up Google as the single sign-on provider for the Vault Admin UI, from
   the Google Cloud client to the first sign-in."
 ---
 
 # Sign in with Google
 
-This tutorial connects Dopbase to Google, so people can sign in to the Admin UI
+This tutorial connects Vault to Google, so people can sign in to the Admin UI
 with their Google or Google Workspace account. It takes about ten minutes.
 [Single sign-on](./single-sign-on) explains how it works for every provider,
 including how accounts are matched and what **Require single sign-on** does.
@@ -17,19 +17,19 @@ public URL.
 
 ## How the pieces fit
 
-Dopbase never sees the Google password. The browser signs in at Google, Google
-sends it back to Dopbase with a one-time code, and the Dopbase server trades
+Vault never sees the Google password. The browser signs in at Google, Google
+sends it back to Vault with a one-time code, and the Vault server trades
 that code for an ID token that says who signed in.
 
 ```mermaid
 sequenceDiagram
   participant B as Browser
-  participant D as Dopbase
+  participant D as Vault
   participant G as Google
   B->>D: Select "Continue with Google"
   D-->>B: Redirect to accounts.google.com
   B->>G: Choose a Google account
-  G-->>B: Redirect to the Dopbase callback with a code
+  G-->>B: Redirect to the Vault callback with a code
   B->>D: Open the callback URL
   D->>G: Exchange the code, with the client ID and secret, for an ID token
   D->>D: Check the token and find the account by verified email
@@ -37,26 +37,26 @@ sequenceDiagram
 ```
 
 The redirect URI you register at Google is the callback URL that Google sends
-the browser back to. Dopbase uses the client ID and secret to exchange the
-code. The first sign-in finds the Dopbase account by email, so it only works
+the browser back to. Vault uses the client ID and secret to exchange the
+code. The first sign-in finds the Vault account by email, so it only works
 for people who already have one.
 
 ## What you need
 
-- The root account on your Dopbase server.
+- The root account on your Vault server.
 - An HTTPS public URL for the server. `http://localhost` works for trying it out
   on your own machine. See
   [why the public URL must be HTTPS](./single-sign-on#why-the-public-url-must-be-https).
 - A Google account that can create projects in the
   [Google Cloud console](https://console.cloud.google.com). With Google
   Workspace, use an account in your organization so you can limit sign-in to it.
-- A Dopbase account for each person who will sign in with Google, with the same
+- A Vault account for each person who will sign in with Google, with the same
   email as their Google account. Single sign-on never creates accounts, so add
   them on the Users page first.
 
-## 1. Copy the redirect URI from Dopbase
+## 1. Copy the redirect URI from Vault
 
-Sign in as root and open **Single sign-on**. Under **1. Register Dopbase with
+Sign in as root and open **Single sign-on**. Under **1. Register Vault with
 your provider**, copy the redirect URI:
 
 ```text
@@ -64,59 +64,59 @@ https://example.dopbase.dev/api/v1/auth/sso/callback
 ```
 
 If the page says single sign-on needs an HTTPS public URL, fix that first.
-Dopbase builds the redirect URI from the public URL, so Google needs the final
+Vault builds the redirect URI from the public URL, so Google needs the final
 one.
 
 ## 2. Set up Google Auth Platform
 
-1. In the Google Cloud console, pick a project or create one for Dopbase, for
+1. In the Google Cloud console, pick a project or create one for Vault, for
    example `dopbase-sso`.
 2. Open **Google Auth Platform**. If the project hasn't used it before, select
    **Get started**.
-3. Enter an app name, such as `Dopbase`, and a support email. Google shows both
+3. Enter an app name, such as `Vault`, and a support email. Google shows both
    on its sign-in screen.
 4. Choose the audience:
    - **Internal** if everyone signs in with an account from your Google
      Workspace organization. Google turns away other accounts before they reach
-     Dopbase, and the app needs no review.
+     Vault, and the app needs no review.
    - **External** for personal Gmail accounts or people from several
      organizations. Without Google Workspace, this is the only choice.
 
-   Dopbase doesn't check which Google domain an account belongs to. It signs
-   in only emails that have a Dopbase account, so the Users page is your
+   Vault doesn't check which Google domain an account belongs to. It signs
+   in only emails that have a Vault account, so the Users page is your
    allow list. With **External**, a personal Google account set up with a work
-   address can link to that person's Dopbase account on its first sign-in. If
+   address can link to that person's Vault account on its first sign-in. If
    your company uses Google Workspace, choose **Internal**. See
    [Who can sign in](./single-sign-on#who-can-sign-in).
 
 5. Enter a contact email, accept the user data policy, and select **Create**.
 
-An external app starts in testing. Dopbase asks only for `openid`, `email`, and
+An external app starts in testing. Vault asks only for `openid`, `email`, and
 `profile`, the basic sign-in scopes, so Google lets any account through without
 a test user list. To publish the app, open **Audience** and select **Publish
 app**. Google doesn't require a review for apps that ask only for these scopes.
 
-You don't need to add anything under **Data Access**. Dopbase requests the three
+You don't need to add anything under **Data Access**. Vault requests the three
 scopes each time it starts a sign-in.
 
 ## 3. Create the OAuth client
 
 1. In Google Auth Platform, open **Clients** and select **Create client**.
 2. Set **Application type** to **Web application** and give it a name, such as
-   `Dopbase Admin UI`.
+   `Vault Admin UI`.
 3. Under **Authorized redirect URIs**, select **Add URI** and paste the redirect
    URI from step 1. Leave **Authorized JavaScript origins** empty, because the
-   Dopbase server exchanges the sign-in code with Google itself.
+   Vault server exchanges the sign-in code with Google itself.
 4. Select **Create**.
 5. Copy the client ID and client secret from the dialog. Keep the secret
-   somewhere safe until you've pasted it into Dopbase. If you lose it, add a new
+   somewhere safe until you've pasted it into Vault. If you lose it, add a new
    secret on the client's page and delete the old one.
 
 Google warns that a new redirect URI can take a few minutes to start working,
 sometimes longer. If the test sign-in in step 5 fails with
 `redirect_uri_mismatch` right after you created the client, wait and try again.
 
-## 4. Enter the details in Dopbase
+## 4. Enter the details in Vault
 
 Back on the **Single sign-on** page, fill in **2. Provider details**:
 
@@ -128,13 +128,13 @@ Back on the **Single sign-on** page, fill in **2. Provider details**:
 | Client ID     | The client ID from Google, which ends in `.apps.googleusercontent.com`  |
 | Client secret | The client secret from Google                                           |
 
-Select **Save**. Dopbase reads Google's discovery document before it saves, so a
+Select **Save**. Vault reads Google's discovery document before it saves, so a
 mistyped issuer URL fails here and not at sign-in. The client secret is
 encrypted with the master key.
 
 ## 5. Run a test sign-in
 
-Under **3. Test, then turn on**, select **Test sign-in**. Dopbase sends you to
+Under **3. Test, then turn on**, select **Test sign-in**. Vault sends you to
 Google. Choose the Google account you want the root account to use. You land
 back on the settings page with "Test sign-in worked. You can turn on single
 sign-on now."
@@ -151,8 +151,8 @@ the password form.
 
 To check it, open the sign-in page in a private window, select **Continue with
 Google**, and pick a Google account whose email matches a person's account in
-Dopbase, other than root. The first sign-in links that Google identity to the account.
-After that, Dopbase recognizes the person by Google's subject identifier, so the
+Vault, other than root. The first sign-in links that Google identity to the account.
+After that, Vault recognizes the person by Google's subject identifier, so the
 link survives an email change at Google.
 
 ## Next steps
@@ -178,7 +178,7 @@ for the details.
 When `reauth_interval_minutes` is enabled, revealing or exporting secrets,
 managing users, and creating personal tokens ask you to confirm it's you. An
 account linked to Google confirms in a new browser tab. Google rejects
-`prompt=login`, so Dopbase sends only `max_age=0`. Google usually leaves out
+`prompt=login`, so Vault sends only `max_age=0`. Google usually leaves out
 `auth_time`, and then a live Google session can confirm without asking for your
 password again. When Google does send an `auth_time` older than the request,
 the confirmation fails: sign out of Google in that browser and try again.
@@ -188,7 +188,7 @@ the confirmation fails: sign out of Google in that browser and try again.
 ### Errors on Google's page
 
 - **Error 400: `redirect_uri_mismatch`.** The URI saved at Google doesn't match
-  the one Dopbase sends. Compare the scheme, host, port, and path with the
+  the one Vault sends. Compare the scheme, host, port, and path with the
   redirect URI on the Single sign-on page, and look for a trailing slash. If you
   changed the public URL, update the client at Google too. A URI you just added
   may need a few more minutes.
@@ -202,12 +202,12 @@ the confirmation fails: sign out of Google in that browser and try again.
   organization. Ask them to choose their work account, or switch the audience to
   **External**.
 
-### Errors on the Dopbase sign-in page
+### Errors on the Vault sign-in page
 
-- **No Dopbase account uses that email.** Create the account on the Users page
+- **No Vault account uses that email.** Create the account on the Users page
   with the email the person uses at Google.
 
-- **Your Dopbase account is disabled.** The account exists but is turned off.
+- **Your Vault account is disabled.** The account exists but is turned off.
   Enable it on the Users page.
 
 - **Your identity provider hasn't verified that email…** This is rare with
@@ -218,14 +218,14 @@ the confirmation fails: sign out of Google in that browser and try again.
 - **The root account uses single sign-on only after it's linked…** Run **Test
   sign-in** on the Single sign-on page as root.
 
-- **That identity is already linked to another Dopbase account.** An
+- **That identity is already linked to another Vault account.** An
   administrator can unlink it from the other account on the Users page.
 
 - **This sign-in expired or was opened in another browser.** A sign-in has to
   finish in the browser that started it. Start again from the sign-in page.
 
 - **Single sign-on didn't work.** A wrong client secret usually ends up here,
-  because Google refuses it when Dopbase exchanges the sign-in code. Paste the
+  because Google refuses it when Vault exchanges the sign-in code. Paste the
   secret again, save, and run **Test sign-in**. The
   [audit log](/reference/audit-events) records each failure as
   `sso_login.failed` with a reason.

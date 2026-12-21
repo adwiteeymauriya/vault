@@ -1,6 +1,6 @@
 ---
 title: "Audit event reference"
-description: "See which sensitive actions Dopbase records, who performed them, where they happened, and which secret data is excluded."
+description: "See which sensitive actions Vault records, who performed them, where they happened, and which secret data is excluded."
 ---
 
 # Audit events
@@ -99,7 +99,7 @@ modifying, removing, or inserting a record leaves a trace at that point.
 - Records written before the chain existed are never sealed after the fact.
   Verification reports them as `legacy`: the chain cannot vouch for them, but
   they are not a failure. A record without a chain position that is newer than
-  the chain itself was inserted outside Dopbase and fails verification.
+  the chain itself was inserted outside Vault and fails verification.
 - Sealed records cannot be updated: the database rejects it. That guards
   against bugs, not people: anyone who can write the database file can remove
   the guard, which is what the chain is for.
@@ -143,7 +143,7 @@ fields included, for write-once storage.
    edit, or deliberate. Review who could reach the data directory: host logins,
    container exec sessions, and volume access.
 5. If it was deliberate, treat it as a breach of the host. Rotate the secrets
-   Dopbase holds, passwords, runner and personal tokens,
+   Vault holds, passwords, runner and personal tokens,
    and consider the master key exposed.
 6. Records before the break can still be trusted; records from the break on
    cannot.
@@ -154,7 +154,7 @@ fields included, for write-once storage.
 sets how many days audit records are kept. The default is `365`. Set it to
 `0` to keep the whole log.
 
-When records expire, Dopbase applies one clear rule:
+When records expire, Vault applies one clear rule:
 
 1. The expired records are written to `audit-archive/` in the data directory
    as JSON lines, one file per contiguous sequence range, named
@@ -188,7 +188,7 @@ because deleting it would leave a hole no anchor can describe.
 ## Restoring a backup
 
 A restore replaces the audit log with the one in the backup. Before it does,
-Dopbase writes every current record to
+Vault writes every current record to
 `audit-archive/pre-restore-<TIME>.jsonl`, so nothing written after the
 snapshot is lost; if that file cannot be written, the restore stops. The
 `backup.restored` record names the archive (`archive`), how many records it

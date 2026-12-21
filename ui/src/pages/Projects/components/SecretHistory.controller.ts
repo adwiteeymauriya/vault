@@ -185,7 +185,7 @@ export function useSecretHistoryController(
 
   function describeError(cause: unknown, fallback: string): string {
     if (!(cause instanceof ApiError)) return fallback;
-    if (cause.status === 0) return "Cannot reach the Dopbase server.";
+    if (cause.status === 0) return "Cannot reach the Vault server.";
     switch (cause.firstCode) {
       case "SECRET_VERSION_CONFLICT":
         return "This secret changed while you were looking. The history is up to date now, so check it and try again.";

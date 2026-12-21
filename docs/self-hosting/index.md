@@ -1,11 +1,11 @@
 ---
 title: "Self-hosted secrets manager"
-description: "Run Dopbase as a self-hosted secrets manager with one executable, SQLite storage, an embedded Admin UI, and a separate master key."
+description: "Run Vault as a self-hosted secrets manager with one executable, SQLite storage, an embedded Admin UI, and a separate master key."
 ---
 
 # Self-hosted secrets manager
 
-Dopbase runs as one self-hosted executable with SQLite storage and an embedded Admin UI.
+Vault runs as one self-hosted executable with SQLite storage and an embedded Admin UI.
 
 ```bash
 dopbase server start
@@ -17,7 +17,7 @@ Fresh startup prints a protected web setup link. Complete setup once; later star
 
 A self-hosted installation owns:
 
-- The Dopbase process and its network exposure
+- The Vault process and its network exposure
 - The SQLite database and filesystem permissions
 - Master encryption key material
 - TLS termination

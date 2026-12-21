@@ -37,7 +37,7 @@ describe("api errors", () => {
     [
       "a network failure",
       new ApiError(0, { NETWORK_ERROR: "x" }),
-      "Cannot reach the Dopbase server.",
+      "Cannot reach the Vault server.",
     ],
     ["an error with a message", new Error("Nope."), "Nope."],
     ["an error with an empty message", new Error(""), "Fallback."],

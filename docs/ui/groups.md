@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: groups"
-description: "Give a whole team access to projects at once with groups, and add or remove members, in the Dopbase Admin UI."
+description: "Give a whole team access to projects at once with groups, and add or remove members, in the Vault Admin UI."
 ---
 
 # Groups

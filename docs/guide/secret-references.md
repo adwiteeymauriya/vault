@@ -1,12 +1,12 @@
 ---
 title: "Secret references: build values from secrets"
-description: "Write ${KEY} in a value and Dopbase fills it in from the same environment, so a password changed once reaches every URL built from it."
+description: "Write ${KEY} in a value and Vault fills it in from the same environment, so a password changed once reaches every URL built from it."
 ---
 
 # Secret references
 
 A secret's value can use another secret from the same environment. Write
-`${KEY}` and Dopbase fills it in when an app gets its secrets:
+`${KEY}` and Vault fills it in when an app gets its secrets:
 
 ```dotenv
 DB_USER=app

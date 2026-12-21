@@ -72,7 +72,7 @@ test(
       "stderr names the environment, 2 keys and source=live",
       async () => {
         expect(result.stderr).toContain(
-          `Dopbase: ${env.ref} (${env.id}) on ${app.url}, from argument, 2 key(s), source=live`,
+          `Vault: ${env.ref} (${env.id}) on ${app.url}, from argument, 2 key(s), source=live`,
         );
       },
     );
@@ -155,7 +155,7 @@ test(
       "stderr names the shell and never the string or a value",
       async () => {
         expect(chained.stderr).toContain(
-          `Dopbase: ${env.ref} (${env.id}) on ${app.url}, from argument, 2 key(s), source=live, shell=sh`,
+          `Vault: ${env.ref} (${env.id}) on ${app.url}, from argument, 2 key(s), source=live, shell=sh`,
         );
         expect(chained.stderr).not.toContain("printf");
         expect(chained.stderr).not.toContain(apiKey);
@@ -205,7 +205,7 @@ test(
           })
           .ok(),
     );
-    await step("A shell Dopbase doesn't know falls back to sh", async () => {
+    await step("A shell Vault doesn't know falls back to sh", async () => {
       expect(unknown.stderr).toContain("shell=sh");
     });
 
@@ -224,7 +224,7 @@ test(
       async () => {
         expect(ci.stdout).toBe(apiKey);
         expect(ci.stderr).toContain(
-          `Dopbase: 2 key(s) on ${app.url}, source=live, shell=sh`,
+          `Vault: 2 key(s) on ${app.url}, source=live, shell=sh`,
         );
         expect(ci.stderr).not.toContain(env.id);
       },
@@ -278,7 +278,7 @@ test(
       expect(bare.stderr).toContain(
         `--command doesn't replace {SSH_PRIVATE}. Write ${variable} instead; it holds the file's path.`,
       );
-      expect(bare.stderr).not.toContain("Dopbase:");
+      expect(bare.stderr).not.toContain("Vault:");
     });
     const signedOut = await step(
       `dopbase run ${env.ref} -c '' while signed out`,
@@ -542,7 +542,7 @@ test(
       async () => {
         expect(result.stdout).toBe(value);
         expect(result.stderr).toContain(
-          `Dopbase: 1 key(s) on ${app.url}, source=live`,
+          `Vault: 1 key(s) on ${app.url}, source=live`,
         );
         expect(result.stderr).not.toContain(env.ref);
       },
@@ -657,7 +657,7 @@ test(
     const all = await step(`dopbase run ${env.ref} -- …`, async () =>
       app.cli(["run", env.ref, "--", "sh", "-c", show]).stdout(),
     );
-    await step("Only API_KEY comes from Dopbase", async () => {
+    await step("Only API_KEY comes from Vault", async () => {
       const [key, ...rest] = all.split("|");
       expect(key).toBe(apiKey);
       for (const value of [pager, sshCommand, pythonPath]) {
@@ -748,7 +748,7 @@ test(
     await step("--allow-missing warns and runs", async () => {
       expect(allowed.stdout).toBe(apiKey);
       expect(allowed.stderr).toContain(
-        "Dopbase warning: --only key(s) not stored: NOPE",
+        "Vault warning: --only key(s) not stored: NOPE",
       );
     });
     const preserved = await step(
@@ -768,7 +768,7 @@ test(
       async () => {
         expect(preserved.stdout).toBe(`${apiKey}|${dbUrl}|8080`);
         expect(preserved.stderr).toContain(
-          "Dopbase: kept existing value for: PORT",
+          "Vault: kept existing value for: PORT",
         );
       },
     );

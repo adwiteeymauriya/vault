@@ -119,7 +119,7 @@ test(
   {
     tag: "@navigation",
     annotation: about(
-      "When neither the page's file nor the server answers, Dopbase doesn't reload into the browser's error page. The dialog shows over the page that is open, and Close keeps the person there.",
+      "When neither the page's file nor the server answers, Vault doesn't reload into the browser's error page. The dialog shows over the page that is open, and Close keeps the person there.",
     ),
   },
   async ({ page }) => {
@@ -222,11 +222,11 @@ test(
 );
 
 test(
-  "a slow start shows the bar while Dopbase asks who is signed in",
+  "a slow start shows the bar while Vault asks who is signed in",
   {
     tag: "@navigation",
     annotation: about(
-      "On a cold start the first thing Dopbase does is ask the server about setup and the session. Over a slow network the bar shows during that wait, before any page has opened.",
+      "On a cold start the first thing Vault does is ask the server about setup and the session. Over a slow network the bar shows during that wait, before any page has opened.",
     ),
   },
   async ({ page }) => {

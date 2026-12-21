@@ -78,7 +78,7 @@ pub fn select(
     mounted(&|key| preserve.contains(key)),
     "also named in --preserve-env, which keeps the parent's value",
   )?;
-  refuse(mounted(&is_reserved), "reserved by Dopbase")?;
+  refuse(mounted(&is_reserved), "reserved by Vault")?;
   refuse(
     mounted(&|key| is_code_loading(key) && !only.contains(key)),
     "can load code into the child. Name them in --only as well to mount them",

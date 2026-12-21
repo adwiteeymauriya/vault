@@ -93,7 +93,7 @@ fn clean(
 
   prompt::confirm(&format!("Remove {}?", entry_count(matches.len())), args.yes)?;
   let token = token.as_deref().context(
-    "Dopbase authentication is required to unlock the encrypted runtime cache. Run `dopbase login` first or set DOPBASE_TOKEN.",
+    "Vault authentication is required to unlock the encrypted runtime cache. Run `dopbase login` first or set DOPBASE_TOKEN.",
   )?;
   let candidates = matches
     .iter()

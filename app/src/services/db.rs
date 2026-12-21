@@ -288,7 +288,7 @@ impl DbClient {
     }
   }
 
-  /// Run the migrations embedded in the Dopbase executable. A 0.1.x
+  /// Run the migrations embedded in the Vault executable. A 0.1.x
   /// database is refused untouched: it comes across through a backup and
   /// `dopbase restore`, never in place.
   pub async fn migrate(&self) -> Result<()> {

@@ -1,6 +1,6 @@
 ---
 title: "Glossary"
-description: "Definitions for Dopbase terms: active server, roles, grants, personal tokens, environments, projects, master key, and more."
+description: "Definitions for Vault terms: active server, roles, grants, personal tokens, environments, projects, master key, and more."
 ---
 
 # Glossary
@@ -32,7 +32,7 @@ A power over the instance that a role holds, such as `users.manage` or
 
 ## Data encryption key
 
-A key used to encrypt secret data. In Dopbase's envelope-encryption design, the master key encrypts this key before it is stored.
+A key used to encrypt secret data. In Vault's envelope-encryption design, the master key encrypts this key before it is stored.
 
 ## Environment
 
@@ -64,7 +64,7 @@ An identity used by a CI job, server, container, deployment system, or other non
 
 ## Master key
 
-Key material stored outside the Dopbase database and used to protect data encryption keys.
+Key material stored outside the Vault database and used to protect data encryption keys.
 
 ## Personal token
 
@@ -74,7 +74,7 @@ always expires.
 
 ## Project
 
-The Dopbase representation of an application or service. A project contains environments and their secrets.
+The Vault representation of an application or service. A project contains environments and their secrets.
 
 ## Project reference
 
@@ -102,7 +102,7 @@ An individually managed key and encrypted value, together with metadata such as 
 
 ## Self-hosted server
 
-A Dopbase server operated by the user or their organization.
+A Vault server operated by the user or their organization.
 
 ## Service token
 

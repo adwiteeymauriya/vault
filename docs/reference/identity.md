@@ -5,7 +5,7 @@ description: "Root, people, and AI agents; roles and capabilities; grants and gr
 
 # Identity and access
 
-Dopbase has three kinds of identity:
+Vault has three kinds of identity:
 
 - **Root**, the one account created during first-run setup. It can do
   everything and is the way back in when everything else fails.
@@ -87,11 +87,11 @@ printf '%s' "$RUNNER_TOKEN" | dopbase login --token
 CI and deployment platforms should inject `DOPBASE_TOKEN` from their secret
 store. Authentication uses `DOPBASE_TOKEN`, then a token saved for the project
 folder, then your saved login for the server. An invalid environment
-credential stops the command; Dopbase does not fall back to a saved
+credential stops the command; Vault does not fall back to a saved
 credential.
 
 `dopbase login` and `dopbase login --token` encrypt their credential in a
-file under `logins/` in the Dopbase data directory, one per server. Inside a
+file under `logins/` in the Vault data directory, one per server. Inside a
 folder with a project file, `login` can save it under `folders/` for that
 folder only. The separate `session-key` file holds the random local encryption
 key. The global TOML config and project files hold the server but never the
@@ -195,7 +195,7 @@ one environment. The levels build on each other:
 | Manage          | Also rename, protect, or delete the environment and manage its runner tokens                            |
 | Project manager | Given on a project only. Also rename or delete the project, add environments, and decide who reaches it |
 
-To work out what an account reaches in one environment, Dopbase:
+To work out what an account reaches in one environment, Vault:
 
 1. Collects the account's own grants and those of its groups.
 2. Keeps the most specific kind that applies: a grant on the environment wins
@@ -282,7 +282,7 @@ tokens only. It has a name instead of an email, no password, and an
 it, never more than its role's ceiling (Write for the built-in role), and
 never more than its owner reaches. A disabled owner disables the agent.
 
-Dopbase keeps AI agents apart from people. The API lists and changes people at
+Vault keeps AI agents apart from people. The API lists and changes people at
 `/api/v1/users` and AI agents at `/api/v1/agents`, and a grant names its
 principal as `user`, `agent` or `group`. The database stores agents apart from
 people as well, so it refuses a session, a passcode or a single sign-on link

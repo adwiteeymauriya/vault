@@ -5,7 +5,7 @@ description: "Understand what factory reset removes and how root confirms this d
 
 # Factory reset
 
-Factory reset clears your Dopbase accounts and project data so you can start
+Factory reset clears your Vault accounts and project data so you can start
 setup again. Only root can use it from the Admin UI or from the server host.
 
 ::: danger Full instance reset
@@ -42,7 +42,7 @@ If you are unsure, cancel before the final confirmation.
 
 ### Server host
 
-Stop the Dopbase server, then run:
+Stop the Vault server, then run:
 
 ```bash
 dopbase admin factory-reset
@@ -50,7 +50,7 @@ dopbase admin factory-reset
 
 The command reads the local server configuration and refuses to continue if
 the server still holds the database lock. It displays the exact data directory,
-then requires `please-wipe-out-system` and the Dopbase root password. The
+then requires `please-wipe-out-system` and the Vault root password. The
 phrase is case-sensitive and does not allow extra spaces. There is no flag to
 bypass the prompts.
 
@@ -74,7 +74,7 @@ root-password checks. Keep an external backup before using it.
 Everyone must use new credentials after setup. Applications and agents will
 need new access tokens.
 
-Factory reset does not uninstall the Dopbase binary. The Admin UI keeps the
+Factory reset does not uninstall the Vault binary. The Admin UI keeps the
 deployment settings and master key. The host command moves any settings and
 key stored inside the data directory, so the next setup uses defaults unless
 you provide configuration elsewhere. Neither method removes files saved on

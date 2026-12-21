@@ -194,7 +194,7 @@ export function useSecretsPanelController(environmentId: Ref<string>) {
       return "Keys may use letters, numbers, and '_', and cannot start with a number.";
     }
     if (cause instanceof ApiError && cause.status === 0) {
-      return "Cannot reach the Dopbase server.";
+      return "Cannot reach the Vault server.";
     }
     return fallback;
   }

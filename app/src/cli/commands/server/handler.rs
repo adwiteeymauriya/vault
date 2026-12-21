@@ -52,7 +52,7 @@ pub(crate) async fn execute(
   }
 }
 
-/// A server an older Dopbase left running in the background, for the
+/// A server an older Vault left running in the background, for the
 /// notices of the commands that used to manage it.
 fn still_running(data_dir: Option<&Path>) -> Option<u32> {
   let data_dir = resolve_data_dir(data_dir).ok()?;
@@ -86,7 +86,7 @@ pub(super) fn load_server_config(
 #[derive(Serialize)]
 struct StatusOutput<'a> {
   status: &'static str,
-  /// `background` only for a server an older Dopbase left running.
+  /// `background` only for a server an older Vault left running.
   mode: Option<&'static str>,
   data_dir: &'a Path,
   #[serde(skip_serializing_if = "Option::is_none")]
@@ -119,7 +119,7 @@ fn server_status(
     let data_dir = config.data_dir.display();
     match legacy_pid {
       Some(pid) => println!(
-        "Server:     running (background, started by an older Dopbase)\nPID:        {pid}\nData:       {data_dir}\nStop with:  kill {pid}"
+        "Server:     running (background, started by an older Vault)\nPID:        {pid}\nData:       {data_dir}\nStop with:  kill {pid}"
       ),
       None if running => println!("Server:     running\nData:       {data_dir}"),
       None => println!("Server:     stopped\nData:       {data_dir}"),

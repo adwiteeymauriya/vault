@@ -164,7 +164,7 @@ describe("ReauthModal", () => {
     await new Promise((resolve) => setTimeout(resolve));
     await nextTick();
     const alert = document.querySelector('[role="alert"]')?.textContent;
-    expect(alert).toContain("Cannot reach the Dopbase server.");
+    expect(alert).toContain("Cannot reach the Vault server.");
     expect(alert).not.toContain("incorrect");
   });
   it("keeps Cancel enabled while single sign-on runs in the new tab", async () => {

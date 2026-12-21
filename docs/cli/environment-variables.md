@@ -1,11 +1,11 @@
 ---
 title: "CLI environment variables"
-description: "Environment variables supported by the Dopbase CLI and self-hosted server, with sample values and precedence rules."
+description: "Environment variables supported by the Vault CLI and self-hosted server, with sample values and precedence rules."
 ---
 
 # Environment variables
 
-Dopbase reads the following environment variables. Command-line options take
+Vault reads the following environment variables. Command-line options take
 precedence when both are set. For server settings, environment variables take
 precedence over values in `server.toml`.
 

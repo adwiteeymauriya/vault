@@ -13,7 +13,7 @@ export function isNetworkError(cause: unknown): boolean {
 /** Returns a safe, operation-specific fallback for an API failure. */
 export function errorMessage(cause: unknown, fallback: string): string {
   if (isAbortError(cause)) return "";
-  if (isNetworkError(cause)) return "Cannot reach the Dopbase server.";
+  if (isNetworkError(cause)) return "Cannot reach the Vault server.";
   if (cause instanceof Error && cause.message) return cause.message;
   return fallback;
 }

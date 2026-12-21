@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: roles"
-description: "Create custom roles that decide what people and AI agents may do and how deep their grants reach, as root in the Dopbase Admin UI."
+description: "Create custom roles that decide what people and AI agents may do and how deep their grants reach, as root in the Vault Admin UI."
 ---
 
 # Roles
@@ -38,7 +38,7 @@ Choose **New role**, or **Duplicate** in a role's **⋯** menu, and fill in:
 - **What holders can do**: the capabilities, grouped under
   People, Projects, Audit, Tokens, AI agents, and Instance. Each shows its
   name, such as `users.view`. Root's own powers, such as backups and single
-  sign-on, aren't listed. `grants.manage` isn't listed either: Dopbase doesn't
+  sign-on, aren't listed. `grants.manage` isn't listed either: Vault doesn't
   check it yet, and a role that already has it keeps it when saved.
 - **Personal tokens**: appears when the role holds personal tokens. Pick
   whether tokens reach project data or the audit log only, what they can do

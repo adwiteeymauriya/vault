@@ -30,7 +30,7 @@ fn duplicate_instance_reports_running_server() {
     .expect("second server should be rejected")
     .to_string();
   assert!(
-    message.contains("Dopbase server is already running"),
+    message.contains("Vault server is already running"),
     "{message}"
   );
   drop(first);
@@ -190,12 +190,12 @@ fn start_creates_references_in_the_selected_locations() {
     assert!(
       std::fs::read_to_string(&config_path)
         .unwrap()
-        .starts_with("# Dopbase server configuration\n")
+        .starts_with("# Vault server configuration\n")
     );
     assert!(
       std::fs::read_to_string(data_dir.join("dopbase.toml"))
         .unwrap()
-        .starts_with("# Dopbase client configuration\n")
+        .starts_with("# Vault client configuration\n")
     );
     if custom_config {
       assert!(!data_dir.join("server.toml").exists());
@@ -284,7 +284,7 @@ fn startup_banner_reports_web_ui_state_independently_of_docs() {
         web_ui_enabled,
       );
       assert!(banner.contains(&format!(
-        "Dopbase {}\u{1b}[0m\nKeep control of what they can access.\n\n",
+        "Vault {}\u{1b}[0m\nKeep control of what they can access.\n\n",
         env!("CARGO_PKG_VERSION")
       )));
       assert!(banner.contains(if web_ui_enabled {

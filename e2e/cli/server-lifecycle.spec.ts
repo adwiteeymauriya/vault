@@ -277,7 +277,7 @@ test(
         "The password was printed once and never reached stderr, where the log goes",
         async () => {
           expect(output.stdout.split("Password (shown once)")).toHaveLength(2);
-          expect(output.stderr).toContain("Dopbase server started");
+          expect(output.stderr).toContain("Vault server started");
           expect(output.stderr).not.toContain(password);
           expect(output.stderr).not.toContain("Password (shown once)");
         },
@@ -327,7 +327,7 @@ test(
       });
       await step("The second start printed no new password", async () => {
         const log = await second.log();
-        expect(log).toContain("Dopbase server started");
+        expect(log).toContain("Vault server started");
         expect(log).not.toContain("Password (shown once)");
       });
       const after = await step("dopbase --json server status", async () =>

@@ -75,7 +75,7 @@ describe("useSsoLinkCardController", () => {
     const { controller } = mountController(useSsoLinkCardController);
     await settle();
 
-    expect(controller.error.value).toContain("another Dopbase account");
+    expect(controller.error.value).toContain("another Vault account");
   });
 
   it("explains a link that cannot start", async () => {

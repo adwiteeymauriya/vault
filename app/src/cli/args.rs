@@ -39,12 +39,12 @@ pub use token::TokenCommand;
   version,
   disable_version_flag = true,
   about = "Secrets management in one binary",
-  long_about = "Dopbase keeps application secrets in one binary: run a server, store \
+  long_about = "Vault keeps application secrets in one binary: run a server, store \
 secrets per project and environment, and inject them into any command with `run`.",
   after_help = AFTER_HELP
 )]
 pub struct Cli {
-  /// Print the installed Dopbase version.
+  /// Print the installed Vault version.
   #[arg(
     short = 'v',
     visible_short_alias = 'V',
@@ -56,7 +56,7 @@ pub struct Cli {
   /// DOPBASE_SERVER. This does not apply to local server commands.
   #[arg(long, global = true, value_name = "SERVER")]
   pub server: Option<String>,
-  /// Directory for Dopbase state and configuration.
+  /// Directory for Vault state and configuration.
   #[arg(long, global = true, value_name = "DIR")]
   pub data_dir: Option<PathBuf>,
   /// Print machine-readable JSON instead of human-readable output, where supported.
@@ -139,7 +139,7 @@ impl Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Command {
-  /// Set up, start and inspect a local Dopbase server.
+  /// Set up, start and inspect a local Vault server.
   #[command(after_help = server::HELP)]
   Server {
     #[command(subcommand)]
@@ -259,10 +259,10 @@ pub enum Command {
     #[command(subcommand)]
     command: AdminCommand,
   },
-  /// Check GitHub for a newer Dopbase release (informational only).
+  /// Check GitHub for a newer Vault release (informational only).
   #[command(after_help = update::HELP)]
   Update,
-  /// Create an encrypted backup snapshot of the Dopbase instance.
+  /// Create an encrypted backup snapshot of the Vault instance.
   ///
   /// Backs up projects, environments, secrets, runner tokens, and admin
   /// accounts into an XChaCha20-Poly1305 encrypted .dop archive. Without [name],

@@ -66,7 +66,7 @@ class Browser {
 
   /**
    * Opens a provider authorize URL (the stub signs in whoever nextUser()
-   * named) and follows its redirect to Dopbase's callback. Returns where
+   * named) and follows its redirect to Vault's callback. Returns where
    * the callback sends the browser next.
    */
   async throughProvider(authorizeUrl: string): Promise<string> {

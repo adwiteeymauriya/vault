@@ -217,7 +217,7 @@ export function useAccountController() {
         return;
       }
       if (isNetworkError(error)) {
-        formError.value = "Cannot reach the Dopbase server. Try again.";
+        formError.value = "Cannot reach the Vault server. Try again.";
         return;
       }
     }

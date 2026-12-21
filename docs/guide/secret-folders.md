@@ -1,6 +1,6 @@
 ---
 title: "Secret folders and Infisical migration"
-description: "Organize secrets by environment and folder, manage token access, select runtime values and migrate an offline Infisical export into Dopbase."
+description: "Organize secrets by environment and folder, manage token access, select runtime values and migrate an offline Infisical export into Vault."
 ---
 
 # Secret folders
@@ -64,7 +64,7 @@ dopbase env folders billing/dev --change '{"op":"access","path":"/","subject":"r
 dopbase env folders billing/dev --change '{"op":"access","path":"/services/api","subject":"runner:RUNNER_ID","level":"read"}'
 ```
 
-Use IDs from Dopbase, never a bearer credential. The first command removes online root access. Set it before distributing a folder-only runner. Existing offline copies cannot be recalled. A runner still belongs to its original environment. For a person use `account:ACCOUNT_ID`. A personal token requires both its account and `token:TOKEN_ID` to have access. Agent tokens also require their owner's account grant. Use `none`, `metadata`, `read` or `write`. Repeating an operation replaces the cap. A manager's human session always retains management access.
+Use IDs from Vault, never a bearer credential. The first command removes online root access. Set it before distributing a folder-only runner. Existing offline copies cannot be recalled. A runner still belongs to its original environment. For a person use `account:ACCOUNT_ID`. A personal token requires both its account and `token:TOKEN_ID` to have access. Agent tokens also require their owner's account grant. Use `none`, `metadata`, `read` or `write`. Repeating an operation replaces the cap. A manager's human session always retains management access.
 
 ## REST API
 
@@ -76,7 +76,7 @@ Use IDs from Dopbase, never a bearer credential. The first command removes onlin
 
 ## Migrate an Infisical export
 
-Use a human CLI session on the intended Dopbase server. Prepare an offline JSON array with one record per shared secret. Supply the project and environment slugs on every row, including when combining separate Infisical exports. Use the original path and strings. The importer also accepts `key`, `value` and `path` as aliases.
+Use a human CLI session on the intended Vault server. Prepare an offline JSON array with one record per shared secret. Supply the project and environment slugs on every row, including when combining separate Infisical exports. Use the original path and strings. The importer also accepts `key`, `value` and `path` as aliases.
 
 ```json
 [
@@ -102,11 +102,11 @@ dopbase env infisical export.json --dry-run
 dopbase env infisical export.json --apply --collision fail
 ```
 
-Dry run is the default. It validates input locally, lists destinations and previews existing collections through Dopbase. Preview sends values to the configured destination and can create audit events. It never contacts Infisical. Protect the plaintext input file. Apply creates missing projects, environments and parent folders, then merges each collection with a revision check. New environments use Dopbase defaults. Review protection and grants before enabling access.
+Dry run is the default. It validates input locally, lists destinations and previews existing collections through Vault. Preview sends values to the configured destination and can create audit events. It never contacts Infisical. Protect the plaintext input file. Apply creates missing projects, environments and parent folders, then merges each collection with a revision check. New environments use Vault defaults. Review protection and grants before enabling access.
 
 The default `fail` stops on duplicate input or existing destination keys. `skip` keeps the first input and existing destination values. `overwrite` uses the last input and updates matching destination values. Unrelated keys remain untouched. Each merge commits independently. After an interruption, preview again before retrying. The summary counts selected keys, including unchanged keys under overwrite.
 
-This imports current values, preserving compatible names exactly. Invalid Dopbase slugs or keys fail validation instead of being renamed. Bare key/value maps need path and project metadata added. Empty folders, personal overrides, history, ACLs and source-specific reference translations are outside the import format.
+This imports current values, preserving compatible names exactly. Invalid Vault slugs or keys fail validation instead of being renamed. Bare key/value maps need path and project metadata added. Empty folders, personal overrides, history, ACLs and source-specific reference translations are outside the import format.
 
 ## Backups and upgrades
 

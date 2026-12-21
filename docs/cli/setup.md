@@ -1,6 +1,6 @@
 ---
 title: "Set up a self-hosted secrets server"
-description: "Initialize a self-hosted Dopbase server from the terminal or the browser. Setup creates the SQLite database, master key, and protected root account."
+description: "Initialize a self-hosted Vault server from the terminal or the browser. Setup creates the SQLite database, master key, and protected root account."
 ---
 
 # Server setup
@@ -28,7 +28,7 @@ To create root without opening a browser, supply an email:
 DOPBASE_ROOT_EMAIL=admin@dopbase.com dopbase server start
 ```
 
-Dopbase generates a password, displays it once, and continues serving. Save the
+Vault generates a password, displays it once, and continues serving. Save the
 password, then sign in through the Admin UI or `dopbase login`. Account creation
 does not sign you in. Existing instances ignore this input, including invalid
 values. Missing or blank values select web setup on fresh storage; invalid
@@ -85,7 +85,7 @@ storage, omit this variable during automatic startup or explicitly use
 `server setup --web`, where the email only prefills the form.
 
 The command prints the generated password once after creating the account.
-Save it before closing the terminal. Dopbase stores its password hash and does
+Save it before closing the terminal. Vault stores its password hash and does
 not write the password to application logs. Terminal recordings, redirected
 output, and CI logs can still retain the printed value.
 

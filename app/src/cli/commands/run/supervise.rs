@@ -1,18 +1,18 @@
-//! Running the command as Dopbase's child, for the runs where Dopbase can't
+//! Running the command as Vault's child, for the runs where Vault can't
 //! simply replace itself with it.
 //!
 //! A `--mount` run has files to delete afterwards. A `--command` run with
 //! no controlling terminal (CI, systemd, Kubernetes, `docker` without `-t`)
 //! has a shell in the middle: in `npm run migrate && npm start`, a stop
 //! signal sent to the shell alone ends the shell and leaves the step it was
-//! waiting on running. Nobody else signals the whole tree there, so Dopbase
+//! waiting on running. Nobody else signals the whole tree there, so Vault
 //! stays as the parent, puts the command in a process group of its own and
 //! sends every stop, hang-up, interrupt and quit it receives to that group.
 //!
-//! With a controlling terminal the command stays in Dopbase's process
+//! With a controlling terminal the command stays in Vault's process
 //! group. The terminal then sends Ctrl-C, Ctrl-\ and window resizes to
 //! every process itself, an interactive program such as `ssh` keeps the
-//! terminal, and `fg` and `bg` work as they do for any job. Dopbase only
+//! terminal, and `fg` and `bg` work as they do for any job. Vault only
 //! passes a stop or hang-up sent to it alone on to the command.
 
 use std::process::ExitStatus;
@@ -22,16 +22,16 @@ use anyhow::{Context, Result};
 /// How signals reach the command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Signals {
-  /// The command shares Dopbase's process group, and the terminal signals
+  /// The command shares Vault's process group, and the terminal signals
   /// it directly.
   Terminal,
-  /// The command has a process group of its own, and Dopbase signals all
+  /// The command has a process group of its own, and Vault signals all
   /// of it.
   Group,
 }
 
 impl Signals {
-  /// `Terminal` when Dopbase has a controlling terminal, `Group` when it
+  /// `Terminal` when Vault has a controlling terminal, `Group` when it
   /// has none. Asks `/dev/tty`, not stdin: `ssh` and editors open the
   /// terminal even when stdin is redirected.
   #[cfg(unix)]
@@ -63,7 +63,7 @@ pub(super) async fn run(
 
 /// [`run`], then `cleanup`, which runs whether the command ran, failed or
 /// never started. The listeners stay until `cleanup` is done: on Windows a
-/// Ctrl+C that no listener takes ends Dopbase, so a second press would stop
+/// Ctrl+C that no listener takes ends Vault, so a second press would stop
 /// it halfway through deleting mounted files.
 pub(super) async fn run_then<T>(
   command: tokio::process::Command,
@@ -72,7 +72,7 @@ pub(super) async fn run_then<T>(
   cleanup: impl FnOnce() -> T,
 ) -> (Result<ExitStatus>, T) {
   // Listening starts before the command does, so a signal that arrives
-  // while it starts is passed on instead of ending Dopbase.
+  // while it starts is passed on instead of ending Vault.
   #[cfg(unix)]
   let listener = unix::Listener::new();
   #[cfg(windows)]
@@ -161,7 +161,7 @@ mod unix {
         .and_then(|id| i32::try_from(id).ok())
         .map(Pid::from_raw);
       // With a terminal, Ctrl-C and Ctrl-\ already reached the command,
-      // so they only keep Dopbase alive to clean up.
+      // so they only keep Vault alive to clean up.
       let from_terminal = |signal| (signals == Signals::Group).then_some(signal);
       loop {
         let received = tokio::select! {
@@ -212,7 +212,7 @@ mod windows {
   };
 
   /// Listening starts before the command does, so a key pressed while it
-  /// starts can't end Dopbase first.
+  /// starts can't end Vault first.
   pub(super) struct Listener {
     interrupt: CtrlC,
     interrupt_break: CtrlBreak,
@@ -239,7 +239,7 @@ mod windows {
       let job = Job::holding(&child)
         .inspect_err(|error| {
           output::print_warning(&format!(
-            "the command may keep running if Dopbase is killed: {error}"
+            "the command may keep running if Vault is killed: {error}"
           ));
         })
         .ok();
@@ -250,14 +250,14 @@ mod windows {
               && let Err(error) = job.release()
             {
               output::print_warning(&format!(
-                "processes the command left running end with Dopbase: {error}"
+                "processes the command left running end with Vault: {error}"
               ));
             }
             return status.context("failed to wait for the command");
           }
           // The console sent Ctrl+C and Ctrl+Break to the command as well,
           // and the command decides whether to stop. Without these
-          // listeners the keys would end Dopbase first, before it deletes
+          // listeners the keys would end Vault first, before it deletes
           // mounted files or reports the command's exit code.
           _ = self.interrupt.recv() => {}
           _ = self.interrupt_break.recv() => {}
@@ -266,7 +266,7 @@ mod windows {
           _ = self.shutdown.recv() => break,
         }
       }
-      // Windows ends Dopbase a few seconds after the console closes. Ending
+      // Windows ends Vault a few seconds after the console closes. Ending
       // the command now leaves that time for deleting the mounted files.
       // Logoff and shutdown only reach a console program that hasn't loaded
       // user32.dll, so those two may never arrive; the next mounted run
@@ -284,8 +284,8 @@ mod windows {
 
   /// A Windows job holding the command and every process it starts. While
   /// the job is set to kill on close, Windows ends all of them when its
-  /// last handle closes, and Dopbase holds the only handle. So the command
-  /// dies with Dopbase however Dopbase ends, a forced kill included, and
+  /// last handle closes, and Vault holds the only handle. So the command
+  /// dies with Vault however Vault ends, a forced kill included, and
   /// can't keep the secrets after the files are gone.
   ///
   /// A process the command starts in the moment between `spawn` and
@@ -344,7 +344,7 @@ mod windows {
       Ok(())
     }
 
-    /// Lets the processes the command left running outlive Dopbase, as
+    /// Lets the processes the command left running outlive Vault, as
     /// they do on macOS and Linux.
     fn release(self) -> io::Result<()> {
       self.kill_on_close(false)

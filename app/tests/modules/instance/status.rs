@@ -673,7 +673,7 @@ async fn reading_the_status_looks_up_releases_once_a_day() {
   let data = status_after_release_lookup(&router, &root).await;
   let check = version_check(&data).unwrap();
   assert_eq!(check["status"], "tip");
-  assert_eq!(check["title"], "Dopbase 99.0.0 is out");
+  assert_eq!(check["title"], "Vault 99.0.0 is out");
   assert_eq!(check["fixPath"], "https://example.test/releases/v99.0.0");
   assert_eq!(data["latestRelease"]["version"], "v99.0.0");
   assert_eq!(data["latestRelease"]["updateAvailable"], true);
@@ -719,7 +719,7 @@ async fn failed_release_lookup_keeps_the_last_answer() {
   let data = status(&router, &root).await;
   assert_eq!(
     version_check(&data).unwrap()["title"],
-    "Dopbase 99.0.0 is out"
+    "Vault 99.0.0 is out"
   );
   assert_eq!(data["latestRelease"]["version"], "v99.0.0");
   state.db.close().await;

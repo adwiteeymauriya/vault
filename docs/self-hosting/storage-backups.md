@@ -1,11 +1,11 @@
 ---
 title: "SQLite storage and backups"
-description: "Where Dopbase stores its SQLite database and configuration, and how to back up and restore a self-hosted server safely."
+description: "Where Vault stores its SQLite database and configuration, and how to back up and restore a self-hosted server safely."
 ---
 
 # Storage and backups
 
-Dopbase Community uses SQLite by default. Unless `--data-dir` or
+Vault Community uses SQLite by default. Unless `--data-dir` or
 `DOPBASE_DATA_DIR` selects another location, its flat per-user layout is:
 
 ```text
@@ -24,7 +24,7 @@ Dopbase Community uses SQLite by default. Unless `--data-dir` or
 
 The `-wal` and `-shm` files are managed by SQLite and may appear only while the
 server is running. The `backups/` directory holds encrypted system snapshot
-archives (`.dop` files). Do not edit or copy individual SQLite files while Dopbase is running.
+archives (`.dop` files). Do not edit or copy individual SQLite files while Vault is running.
 
 ## Database contents
 
@@ -43,7 +43,7 @@ Full-instance backups are available only to root in version {{version}}. They in
 accounts, AI agents, roles, groups, grants, and tokens. Backups from earlier releases are
 not supported.
 
-Dopbase includes a comprehensive system snapshot and restoration engine. Unlike
+Vault includes a comprehensive system snapshot and restoration engine. Unlike
 per-environment export and import (which only touch secret values),
 the backup system snapshots the entire database: projects, environments, secret
 histories, runner tokens, and administrator accounts.
@@ -74,7 +74,7 @@ Restoring replaces current database tables with the snapshot contents, verifies
 database integrity, and runs any outstanding schema migrations.
 
 - **On a running server (Admin UI)**: On the **Backups** page, click the restore icon next to any listed backup or upload a `.dop` file with **Upload Backup**. You will be prompted to confirm the restoration.
-- **During first-run setup (Admin UI)**: If you are setting up a new Dopbase server or disaster recovery host, run `dopbase server start` without `DOPBASE_ROOT_EMAIL` and open its printed setup link. Use explicit `server setup --web` if the UI is disabled. Switch to the **Restore from Backup** tab, choose your `.dop` file, and click **Restore & initialize server**. The server decrypts and verifies the archive using its master key, populates the database, closes the initial setup window, and redirects you to sign in with the administrator credentials restored from the backup.
+- **During first-run setup (Admin UI)**: If you are setting up a new Vault server or disaster recovery host, run `dopbase server start` without `DOPBASE_ROOT_EMAIL` and open its printed setup link. Use explicit `server setup --web` if the UI is disabled. Switch to the **Restore from Backup** tab, choose your `.dop` file, and click **Restore & initialize server**. The server decrypts and verifies the archive using its master key, populates the database, closes the initial setup window, and redirects you to sign in with the administrator credentials restored from the backup.
 - **Via CLI**:
   ```bash
   # Interactive restore (prompts for confirmation and admin password)
@@ -95,7 +95,7 @@ Backups and restorations require a live, connected server. Before initiating `do
 
 ## Backup principles
 
-- Use Dopbase's built-in `.dop` backups or a SQLite-safe backup method rather than copying a database during an unknown write state.
+- Use Vault's built-in `.dop` backups or a SQLite-safe backup method rather than copying a database during an unknown write state.
 - Protect backups with the same care as the live database.
 - Back up the master key through a separate protected process.
 - Do not store the database backup and master-key backup together.

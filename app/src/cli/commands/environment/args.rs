@@ -168,7 +168,7 @@ Examples:
   dopbase env edit env_482731 --dry-run
 
 Checks the environment before password confirmation. Empty environments offer
-to add secrets. Requires a terminal. Dopbase validates the edited
+to add secrets. Requires a terminal. Vault validates the edited
 .env document, previews changed key names, and asks before saving. Removing a
 line schedules that key for deletion. Comments are unencrypted metadata; never
 put credentials in comments. Known editors use isolated configuration. Custom

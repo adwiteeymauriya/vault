@@ -27,9 +27,8 @@ pub fn server_newer_warning(
 ) -> Option<String> {
   let (server_major, server_minor, _) = version::parse(server)?;
   let (cli_major, cli_minor, _) = version::parse(cli)?;
-  ((server_major, server_minor) > (cli_major, cli_minor)).then(|| {
-    format!("The server runs Dopbase {server} and this CLI is {cli}. Run `dopbase update`.")
-  })
+  ((server_major, server_minor) > (cli_major, cli_minor))
+    .then(|| format!("The server runs Vault {server} and this CLI is {cli}. Run `dopbase update`."))
 }
 
 /// Whether `DOPBASE_VERSION_WARNING` leaves the warning on. Only `false`

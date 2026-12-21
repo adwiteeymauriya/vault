@@ -16,7 +16,7 @@ import { useAccountActions, type AccountActionKind } from "./account-actions";
 export interface UserRow {
   user: User;
   roleName: string;
-  /** A custom role, not one that ships with Dopbase. */
+  /** A custom role, not one that ships with Vault. */
   customRole: boolean;
   isRoot: boolean;
   isYou: boolean;

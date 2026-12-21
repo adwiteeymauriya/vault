@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: projects and environments"
-description: "Browse projects and environments in the Dopbase Admin UI, switch between them, run an app with their values, and manage tokens, access and settings."
+description: "Browse projects and environments in the Vault Admin UI, switch between them, run an app with their values, and manage tokens, access and settings."
 ---
 
 # Projects and environments
@@ -96,7 +96,7 @@ A link to a tab you can't use opens Secrets instead.
 
 Runner token names follow the same rule as environment names: lowercase
 letters, numbers and single hyphens, starting with a letter, such as
-`deploy-prod`. Leave the name empty and Dopbase picks one, such as
+`deploy-prod`. Leave the name empty and Vault picks one, such as
 `token-7kq2mx`. Two live tokens in an environment can't share a name, but a
 revoked or expired token's name is free to use again. The dialog that shows a new token gives the
 `export DOPBASE_TOKEN` line with the whole token, ready to paste. It's the
@@ -181,7 +181,7 @@ project or the environment.
 
 `/projects/payment-service` opens the project's first environment. Links
 from before 0.2.0, such as `/projects/p/payment-service/e/env_482731`, still
-work: Dopbase looks the environment up and moves you to its new address.
+work: Vault looks the environment up and moves you to its new address.
 
 ## Runner tokens
 
@@ -194,7 +194,7 @@ scripts or an AI agent, use a personal token from your account menu instead.
   random one. Then pick when it expires:
   7 days, 30 days, 90 days, a year, or a custom number of hours or days up to
   three years. The dialog says what the token can read and until when.
-- **Copy it** from the next dialog. Dopbase shows the plaintext once, with
+- **Copy it** from the next dialog. Vault shows the plaintext once, with
   the `export DOPBASE_TOKEN=...` and `dopbase run` lines to use it. Choose
   **I've stored it** only after saving it somewhere safe.
 - **Watch expiry** in the table. Tokens that expire within a week show it in

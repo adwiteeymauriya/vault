@@ -1,4 +1,4 @@
-//! Dopbase release versions, as `MAJOR.MINOR.PATCH`.
+//! Vault release versions, as `MAJOR.MINOR.PATCH`.
 
 /// A release version: major, minor and patch.
 pub type Version = (u64, u64, u64);

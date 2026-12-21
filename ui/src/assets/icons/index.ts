@@ -12,7 +12,7 @@ export { default as ChevronRightIcon } from "./ChevronRight.icon.vue";
 export { default as ClockIcon } from "./Clock.icon.vue";
 export { default as CommandIcon } from "./Command.icon.vue";
 export { default as CopyIcon } from "./Copy.icon.vue";
-export { default as DopbaseIcon } from "./Dopbase.icon.vue";
+export { default as VaultIcon } from "./Vault.icon.vue";
 export { default as DownloadIcon } from "./Download.icon.vue";
 export { default as ExternalLinkIcon } from "./ExternalLink.icon.vue";
 export { default as EyeIcon } from "./Eye.icon.vue";

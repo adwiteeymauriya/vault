@@ -1,12 +1,12 @@
 ---
 title: "Admin UI: import and export secrets"
-description: "Import a .env file into a Dopbase environment and export values back out, with parsing done in your browser."
+description: "Import a .env file into a Vault environment and export values back out, with parsing done in your browser."
 ---
 
 # Import and export
 
 Most projects start with a `.env` file somewhere. Import brings it into
-Dopbase. Export gets values back out when something needs the file form.
+Vault. Export gets values back out when something needs the file form.
 
 ## Importing a `.env` file
 
@@ -36,7 +36,7 @@ The review process has two constraints:
 
 ## Exporting a `.env` file
 
-Choose **Export** on an environment and Dopbase downloads a file named after
+Choose **Export** on an environment and Vault downloads a file named after
 the project and environment:
 
 ```text

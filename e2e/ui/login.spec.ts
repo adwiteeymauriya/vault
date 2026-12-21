@@ -201,11 +201,11 @@ test(
 );
 
 test(
-  "the sign-in pages show where Dopbase runs and link to dopbase.com",
+  "the sign-in pages show where Vault runs and link to the Vault repository",
   {
     tag: "@auth",
     annotation: about(
-      "Login, Login help and CLI approval share one split layout: the turning dial, a Documentation link and the headline on the right, and a footer naming the hosting and version, with Dopbase linking to dopbase.com.",
+      "Login, Login help and CLI approval share one split layout: the turning dial, a Documentation link and the headline on the right, and a footer naming the hosting and version, with Vault linking to dopbase.com.",
     ),
   },
   async ({ page }) => {
@@ -222,21 +222,27 @@ test(
       await expect(page.getByTestId("auth-artwork")).toBeAttached();
       await expect(
         page.getByRole("link", { name: "Documentation" }),
-      ).toHaveAttribute("href", "https://docs.dopbase.com");
+      ).toHaveAttribute(
+        "href",
+        "https://github.com/adwiteeymauriya/vault/tree/main/docs",
+      );
     });
     await step("The footer names the server and its version", async () => {
-      await expect(footer()).toHaveText(/^Self-hosted, Dopbase \d+\.\d+\.\d+/);
+      await expect(footer()).toHaveText(/^Self-hosted, Vault \d+\.\d+\.\d+/);
       await expect(page.getByText("Trouble signing in?")).toBeVisible();
     });
-    await step("Dopbase in the footer links to dopbase.com", async () => {
-      const link = footer().getByRole("link", { name: "Dopbase" });
-      await expect(link).toHaveAttribute("href", "https://dopbase.com");
+    await step("Vault in the footer links to dopbase.com", async () => {
+      const link = footer().getByRole("link", { name: "Vault" });
+      await expect(link).toHaveAttribute(
+        "href",
+        "https://github.com/adwiteeymauriya/vault",
+      );
       await expect(link).not.toHaveAttribute("rel", /nofollow/);
     });
     await step("Login help shows the same footer", async () => {
       await page.getByText("Trouble signing in?").click();
       await expect(page).toHaveURL(/\/login\/help$/);
-      await expect(footer()).toHaveText(/^Self-hosted, Dopbase \d/);
+      await expect(footer()).toHaveText(/^Self-hosted, Vault \d/);
     });
     await step(
       "CLI approval shows the same footer, with nothing before it",
@@ -244,7 +250,7 @@ test(
         await app.signIn(page);
         await page.goto("/cli/approve");
         await expect(page.getByTestId("auth-footer")).toHaveText(
-          /^Self-hosted, Dopbase \d/,
+          /^Self-hosted, Vault \d/,
         );
       },
     );

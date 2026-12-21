@@ -1,11 +1,11 @@
 ---
 title: "Security model and encryption"
-description: "The Dopbase security model: encryption of secret values, separation of master key material, audit records, and access control."
+description: "The Vault security model: encryption of secret values, separation of master key material, audit records, and access control."
 ---
 
 # Security model
 
-Dopbase stores credentials that can grant access to databases, cloud accounts, payment providers, and internal services. Its security controls apply when those credentials are stored, served, revealed, and audited.
+Vault stores credentials that can grant access to databases, cloud accounts, payment providers, and internal services. Its security controls apply when those credentials are stored, served, revealed, and audited.
 
 ::: info Review the security model
 This page documents the {{version}} security model. Public source makes independent
@@ -95,7 +95,7 @@ language servers, persistent history, backups, and swap files where applicable.
 Custom editor commands require acknowledgement of their exposure before export.
 A profile reduces accidental retention; it does not sandbox the executable.
 
-Session directories and files are owner-only. Dopbase rejects unsafe edited
+Session directories and files are owner-only. Vault rejects unsafe edited
 files, excludes credentials from the editor environment, disables core dumps
 for the editing command, and removes the session on completion or handled
 interruption.
@@ -110,7 +110,7 @@ and terminal recording remain outside this protection.
 
 Previews list key names and counts. Revision checks cover both the editing
 period and the time between preview and apply, and saving uses one atomic
-import. Editor files are removed before submitting a confirmed draft. A dry run validates syntax and Dopbase's limits; it cannot establish
+import. Editor files are removed before submitting a confirmed draft. A dry run validates syntax and Vault's limits; it cannot establish
 whether credentials work with another service.
 
 Editor comments are unencrypted layout metadata, visible wherever that
@@ -146,8 +146,8 @@ always fails closed.
 
 ## Reporting vulnerabilities
 
-Dopbase accepts private vulnerability reports through [GitHub's private vulnerability reporting form](https://github.com/dopbase/dopbase/security/advisories/new).
+Vault accepts private vulnerability reports through [GitHub's private vulnerability reporting form](https://github.com/adwiteeymauriya/vault/security/advisories/new).
 
-Do not publish an undisclosed vulnerability in an issue, discussion, or pull request. Reports must not contain live credentials, customer data, private service URLs, or secrets from a system the reporter does not own. Read the repository's [security policy](https://github.com/dopbase/dopbase/security/policy) for the complete reporting and disclosure process.
+Do not publish an undisclosed vulnerability in an issue, discussion, or pull request. Reports must not contain live credentials, customer data, private service URLs, or secrets from a system the reporter does not own. Read the repository's [security policy](https://github.com/adwiteeymauriya/vault/security/policy) for the complete reporting and disclosure process.
 
 Monthly summaries of security reviews and scanner results are published under [public security updates](/security/).

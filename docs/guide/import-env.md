@@ -1,11 +1,11 @@
 ---
 title: "Import and export .env, JSON, YAML, and TOML"
-description: "Import dotenv, JSON, YAML, or TOML files into Dopbase as individual secrets, then export them back to files or a Docker env file."
+description: "Import dotenv, JSON, YAML, or TOML files into Vault as individual secrets, then export them back to files or a Docker env file."
 ---
 
 # Import and export secret files
 
-Dopbase accepts dotenv, JSON, YAML, and TOML files. It parses each file into
+Vault accepts dotenv, JSON, YAML, and TOML files. It parses each file into
 individual secret records instead of storing the file as one opaque object.
 
 ## Create a project from a secret file
@@ -22,10 +22,10 @@ dopbase init worker/development --from secrets.toml
 
 With no arguments, `init` reads `./.env`, shows how many variables it found,
 and asks for a `project/environment` target. Its sensitive count is based only
-on variable names. Dopbase never prints the values, and it imports every
+on variable names. Vault never prints the values, and it imports every
 variable regardless of that count.
 
-The file is validated first. Dopbase then creates the project, environment,
+The file is validated first. Vault then creates the project, environment,
 and individual secret records atomically. If validation or creation fails, no
 partial project remains. After an interactive import, the command asks whether
 to delete `.env`, with Yes selected by default. It keeps the file if its
@@ -55,7 +55,7 @@ dopbase import payment-service/staging .env.staging --dry-run
 ```
 
 Use `--replace` only when the environment should exactly match the file.
-Dopbase shows which keys would be deleted and requires confirmation or `--yes`.
+Vault shows which keys would be deleted and requires confirmation or `--yes`.
 
 Dotenv input accepts blank lines, comments, quoted values, and empty values. A
 quoted value can run over several lines. It
@@ -63,7 +63,7 @@ does not expand variables or execute substitutions. JSON, YAML, and TOML must
 contain one flat object whose keys and values are strings. Nested objects or
 tables, arrays, numbers, booleans, dates, null values, duplicate keys, and
 empty keys are rejected. Every format must contain at least one secret.
-Dopbase validates the complete input before changing server state.
+Vault validates the complete input before changing server state.
 
 The format is inferred from `.json`, `.yaml`, `.yml`, and `.toml`. Every other
 filename, including `.env.production`, defaults to dotenv. Use `--format` to

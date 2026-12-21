@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting the server and CLI"
-description: "Fix common Dopbase problems: client connection failures, authentication errors, and server or storage issues."
+description: "Fix common Vault problems: client connection failures, authentication errors, and server or storage issues."
 ---
 
 # Troubleshooting
@@ -32,29 +32,19 @@ committed. Subsequent startup never generates a replacement password. See
 
 For local development, the default is `http://localhost:8840` when no endpoint
 is configured or overridden. If a configured remote endpoint is unavailable,
-Dopbase does not fall back to that local default.
+Vault does not fall back to that local default.
 
 ## The CLI and server versions differ
 
-If a command prints `Warning: The server runs Dopbase 0.3.0 and this CLI is
+If a command prints `Warning: The server runs Vault 0.3.0 and this CLI is
 0.2.0`, the server is a minor or major release ahead. The command still runs,
 but anything the newer server changed may fail. Run `dopbase update` and
 install the release it names. To hide the warning, set
 `DOPBASE_VERSION_WARNING=false`.
 
 If a command fails with `CLI_UPGRADE_REQUIRED`, the server no longer answers
-this CLI's version. The message names the version it needs. Install a newer CLI
-with:
-
-```bash
-curl -fsSL https://dopbase.com/install.sh | sh
-```
-
-On Windows, run this in PowerShell instead:
-
-```powershell
-irm https://dopbase.com/install.ps1 | iex
-```
+this CLI's version. The message names the version it needs. Follow the
+[Vault installation instructions](/guide/quick-start#_1-install-vault) to upgrade.
 
 ## Authentication fails
 
@@ -95,9 +85,9 @@ dopbase env default payment-service/staging
 
 ## `dopbase run` cannot reach the server
 
-After a successful live run, Dopbase can use the latest encrypted cache for the
+After a successful live run, Vault can use the latest encrypted cache for the
 same server, environment, and credential. The fallback warning includes when
-the cache was fetched and how old it is. If no usable cache exists, Dopbase does
+the cache was fetched and how old it is. If no usable cache exists, Vault does
 not inject variables or start the child.
 
 An old cache cannot be unlocked after logout or token rotation. A damaged cache
@@ -108,7 +98,7 @@ dopbase cache list
 dopbase cache clean --dry-run
 ```
 
-If Dopbase reports a damaged or unreadable cache, it leaves the file unchanged
+If Vault reports a damaged or unreadable cache, it leaves the file unchanged
 and prints its full path. First retry with the credential that created it. If
 the file is damaged or no longer needed, move that one cache document out of
 `run-cache/`, then run `dopbase run` while the server is available to create a
@@ -118,7 +108,7 @@ intend to invalidate the saved CLI login.
 
 ## A secret appeared in logs
 
-Treat the value as exposed. Remove or restrict the log, rotate the credential at its source, update Dopbase, and review where else the log was shipped or retained. Do not copy the value into a public issue.
+Treat the value as exposed. Remove or restrict the log, rotate the credential at its source, update Vault, and review where else the log was shipped or retained. Do not copy the value into a public issue.
 
 ## A database or key is missing
 

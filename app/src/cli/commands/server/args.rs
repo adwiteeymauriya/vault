@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 /// For `server start --background` and the older `server up`.
 pub(crate) const BACKGROUND_REMOVED: &str = "\
-Dopbase no longer runs the server in the background.
+Vault no longer runs the server in the background.
 
 Run `dopbase server start` in a terminal, or let Docker or systemd keep it running.
 

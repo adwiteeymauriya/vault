@@ -171,10 +171,10 @@ export function useInstanceController() {
   );
   const hasChecks = computed(() => status.value?.checks != null);
 
-  /** "Dopbase 0.2.0 · up 6d 4h" in the banner. */
+  /** "Vault 0.2.0 · up 6d 4h" in the banner. */
   const serverLine = computed(() =>
     status.value
-      ? `Dopbase ${status.value.version} · up ${formattedUptime.value}`
+      ? `Vault ${status.value.version} · up ${formattedUptime.value}`
       : "",
   );
 
@@ -537,7 +537,7 @@ export function useInstanceController() {
     const current = status.value;
     if (!current) return "";
     const lines = [
-      `Dopbase ${current.version} on ${current.platform.os}/${current.platform.arch}, up ${formattedUptime.value}`,
+      `Vault ${current.version} on ${current.platform.os}/${current.platform.arch}, up ${formattedUptime.value}`,
       `Observed ${current.observedAt}`,
     ];
     if (current.latestRelease) {

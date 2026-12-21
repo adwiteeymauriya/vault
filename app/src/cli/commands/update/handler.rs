@@ -47,11 +47,11 @@ pub fn update_message(status: &UpdateStatus) -> String {
      Verify the archive with SHA-256 before replacing the dopbase binary."
   );
   format!(
-    "{HEADING}A new Dopbase release is available{HEADING:#}\n\n\
+    "{HEADING}A new Vault release is available{HEADING:#}\n\n\
      Current version  {VERSION}{}{VERSION:#}\n\
      Latest version   {VERSION}{}{VERSION:#}\n\
      Release notes    {}\n\n\
-     {HEADING}Stop every running Dopbase server before updating.{HEADING:#}\n\
+     {HEADING}Stop every running Vault server before updating.{HEADING:#}\n\
      {install}",
     status.current_version, status.latest_version, status.release_url
   )
@@ -77,9 +77,9 @@ pub async fn check_release(
     .header("X-GitHub-Api-Version", "2022-11-28")
     .send()
     .await
-    .context("failed to query the latest Dopbase release")?;
+    .context("failed to query the latest Vault release")?;
   if response.status() == reqwest::StatusCode::NOT_FOUND {
-    bail!("no published Dopbase release found yet ({RELEASES_PAGE_URL})");
+    bail!("no published Vault release found yet ({RELEASES_PAGE_URL})");
   }
   let payload: Value = response
     .error_for_status()

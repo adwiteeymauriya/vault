@@ -47,7 +47,7 @@ fn parse(
   for (index, row) in rows.into_iter().enumerate() {
     ensure!(
       slug::is_valid(&row.project) && slug::is_valid(&row.environment),
-      "Invalid Dopbase project or environment slug at row {}",
+      "Invalid Vault project or environment slug at row {}",
       index + 1
     );
     if row.secret_path != "/" {
@@ -85,7 +85,7 @@ fn parse(
       ensure!(
         keys.len() <= limits::MAX_SECRETS_PER_ENVIRONMENT
           && keys.values().map(String::len).sum::<usize>() <= limits::MAX_SECRET_COLLECTION_BYTES,
-        "A folder exceeds Dopbase limits"
+        "A folder exceeds Vault limits"
       );
     }
   }

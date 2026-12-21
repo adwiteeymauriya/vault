@@ -359,7 +359,7 @@ pub async fn prepare(
   if manifest.magic != MANIFEST_MAGIC && manifest.magic != LEGACY_MANIFEST_MAGIC {
     return Err(invalid(
       "BACKUP_VERSION_UNSUPPORTED",
-      "This backup was created by an older Dopbase format and cannot be restored by this release.",
+      "This backup was created by an older Vault format and cannot be restored by this release.",
     ));
   }
   let client = open(&path).await?;
@@ -375,13 +375,13 @@ pub async fn prepare(
     Generation::Newer => {
       return Err(invalid(
         "BACKUP_VERSION_NEWER",
-        "This backup was made by a newer Dopbase. Restore it with that version or newer.",
+        "This backup was made by a newer Vault. Restore it with that version or newer.",
       ));
     }
     Generation::Empty => {
       return Err(invalid(
         "BACKUP_INVALID_DB",
-        "The backup holds no Dopbase database.",
+        "The backup holds no Vault database.",
       ));
     }
     Generation::Legacy => {

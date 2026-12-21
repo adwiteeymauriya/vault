@@ -2,11 +2,11 @@
 @import "tailwindcss";
 
 /**
- * Dopbase Admin UI dark theme tokens.
+ * Vault Admin UI dark theme tokens.
  *
  * The neutral palette starts with a #1c1c1c canvas. Sidebar, panel,
  * hover, and keyline colors mix in increasing amounts of white. Text
- * uses a #ebebeb ramp, while interactive elements use Dopbase purple.
+ * uses a #ebebeb ramp, while interactive elements use Vault purple.
  */
 @theme {
   --font-sans:
@@ -36,7 +36,7 @@
   --color-ink-muted: color-mix(in srgb, #ebebeb, transparent 45%);
   --color-ink-faint: color-mix(in srgb, #ebebeb, transparent 65%);
 
-  /* Dopbase brand purple. */
+  /* Vault brand purple. */
   --color-accent: #aa3bff;
   --color-accent-strong: #c084fc;
   --color-accent-soft: color-mix(in srgb, #aa3bff, transparent 86%);

@@ -133,7 +133,7 @@ test(
         instance.cli(["admin", "passcode", "owner@dopbase.com"]).fails(1),
     );
     await step("It says the server isn't running", async () => {
-      expect(stopped.stderr).toContain("the Dopbase server isn't running");
+      expect(stopped.stderr).toContain("the Vault server isn't running");
     });
   },
 );

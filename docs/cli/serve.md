@@ -1,6 +1,6 @@
 ---
 title: "Server lifecycle: start, status and keep running"
-description: "Start a self-hosted Dopbase server from the CLI, check whether it is running, and keep it running with Docker or systemd."
+description: "Start a self-hosted Vault server from the CLI, check whether it is running, and keep it running with Docker or systemd."
 ---
 
 # Server lifecycle
@@ -25,7 +25,7 @@ To create root without opening a browser, supply an email:
 DOPBASE_ROOT_EMAIL=admin@dopbase.com dopbase server start
 ```
 
-Dopbase generates a password, displays it once, and continues serving. Save the
+Vault generates a password, displays it once, and continues serving. Save the
 password, then sign in through the Admin UI or `dopbase login`. Account creation
 does not sign you in. Existing instances ignore this input, including invalid
 values. Missing or blank values select web setup on fresh storage; invalid
@@ -43,7 +43,7 @@ provisioning, or the web flow with an email prefilled.
 The generated password is part of the startup output, so Docker, systemd,
 redirected files, or CI logs may retain it.
 
-If credential delivery fails after account creation, Dopbase stops the new
+If credential delivery fails after account creation, Vault stops the new
 server and reports that initialization committed. Recover with
 `dopbase admin reset-password EMAIL` using the same instance options; another
 start will not generate replacement credentials.
@@ -118,9 +118,9 @@ dopbase server start \
   --public-url https://example.dopbase.dev
 ```
 
-When the server binds to a non-loopback address without a public URL, Dopbase
+When the server binds to a non-loopback address without a public URL, Vault
 shows `http://SERVER_HOST:<port>`. Replace `SERVER_HOST` with the server's
-public IP address or domain. Dopbase does not inspect network routes or call an
+public IP address or domain. Vault does not inspect network routes or call an
 external service to discover the address.
 
 Set the public URL to make generated links ready to use:
@@ -134,9 +134,9 @@ export DOPBASE_PUBLIC_URL=https://example.dopbase.dev
 ```
 
 You can also set `public_url = "https://example.dopbase.dev"` in `server.toml`.
-Public URLs may use an IP address or domain. Dopbase warns when a remote URL
+Public URLs may use an IP address or domain. Vault warns when a remote URL
 uses HTTP because credentials, secrets, and setup tokens are not encrypted.
-Use HTTPS for deployments. Dopbase never derives its public URL from request
+Use HTTPS for deployments. Vault never derives its public URL from request
 headers.
 
 `start` accepts these options:
@@ -163,10 +163,10 @@ you. The server writes its log to stdout and stderr, so you read it with
 
 ### Docker
 
-The `dopbase/dopbase` image runs `dopbase server start` as its default command.
+The `ghcr.io/adwiteeymauriya/vault` image runs `dopbase server start` as its default command.
 Start the container with `--restart unless-stopped` and Docker brings the server
 back after a crash or a reboot. The
-[image page on Docker Hub](https://hub.docker.com/r/dopbase/dopbase) has the
+[Vault package page](https://github.com/adwiteeymauriya/vault/pkgs/container/vault) has the
 full `docker run` and Compose examples.
 
 ```bash
@@ -187,7 +187,7 @@ Save this unit as `/etc/systemd/system/dopbase.service`:
 
 ```ini
 [Unit]
-Description=Dopbase server
+Description=Vault server
 After=network-online.target
 Wants=network-online.target
 
@@ -252,7 +252,7 @@ default environment. `dopbase status` is an alias for that client command.
 
 ## Removed commands
 
-Dopbase no longer runs the server in the background. These commands were
+Vault no longer runs the server in the background. These commands were
 removed with it:
 
 | Removed command                             | Use instead                                                                  |
@@ -322,5 +322,5 @@ You can also set `docs = true` in `server.toml` or `DOPBASE_DOCS=true`.
 
 Migrations run before HTTP requests are served. Setup and automatic startup
 create a random master key with owner-only permissions for new installations.
-During shutdown, Dopbase stops new
+During shutdown, Vault stops new
 requests, drains active requests, checkpoints SQLite, and closes the database.

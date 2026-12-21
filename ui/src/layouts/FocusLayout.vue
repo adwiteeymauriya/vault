@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useServerStatus } from "~/composable";
-import { DopbaseIcon } from "~/assets/icons";
+import { VaultIcon } from "~/assets/icons";
 
 /**
  * FocusLayout — one centered column and nothing else, for pages that do a
@@ -16,9 +16,9 @@ const { endpoint } = useServerStatus();
     <header
       class="flex items-center justify-between gap-4 border-b border-line-soft px-5 py-4 sm:px-8">
       <div class="flex items-center gap-2.5">
-        <DopbaseIcon class="h-7 w-7 shrink-0" />
+        <VaultIcon class="h-7 w-7 shrink-0" />
         <span class="font-mono text-sm font-semibold text-ink-strong">
-          Dopbase
+          Vault
         </span>
       </div>
       <span

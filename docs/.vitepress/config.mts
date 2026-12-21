@@ -12,13 +12,13 @@ import { documentationSiteUrl, documentationVersionLinks } from "./versions.ts";
 
 const siteUrl = documentationSiteUrl;
 const minorVersion = documentationVersion.split(".").slice(0, 2).join(".");
-const siteName = "Dopbase";
-const projectUrl = "https://github.com/dopbase/dopbase";
+const siteName = "Vault";
+const projectUrl = "https://github.com/adwiteeymauriya/vault";
 const siteDescription =
-  "Dopbase is an open-source secrets manager for developers. Self-host one executable, organize secrets by environment, and inject them into applications.";
-const ogImage = `${siteUrl}/og-image.jpg`;
+  "Vault is an open-source secrets manager for developers. Self-host one executable, organize secrets by environment, and inject them into applications.";
+const ogImage = `${siteUrl}/vault-logo.png`;
 const ogImageAlt =
-  "Dopbase documentation for the CLI, Admin UI, API, and self-hosting";
+  "Vault documentation for the CLI, Admin UI, API, and self-hosting";
 const sectionNames: Record<string, string> = {
   guide: "Guide",
   cli: "CLI",
@@ -61,8 +61,8 @@ function buildJsonLd(pageData: {
 }): string {
   const project = {
     "@type": "Organization",
-    name: "Dopbase project",
-    url: "https://dopbase.com",
+    name: "Vault project",
+    url: projectUrl,
     sameAs: projectUrl,
   };
   const website = {
@@ -190,8 +190,8 @@ export function pageHead(
 }
 
 const config = defineConfig({
-  title: "Dopbase",
-  titleTemplate: ":title · Dopbase",
+  title: "Vault",
+  titleTemplate: ":title · Vault",
   description: siteDescription,
   lang: "en-US",
   cleanUrls: true,
@@ -217,9 +217,9 @@ const config = defineConfig({
       "link",
       {
         rel: "icon",
-        type: "image/svg+xml",
-        sizes: "any",
-        href: "/favicon.svg",
+        type: "image/png",
+        sizes: "32x32",
+        href: "/vault-favicon.png",
       },
     ],
     ["meta", { name: "theme-color", content: "#863bff" }],
@@ -265,8 +265,8 @@ const config = defineConfig({
     },
   },
   themeConfig: {
-    logo: { light: "/logo-violet.svg", dark: "/logo.svg" },
-    siteTitle: "Dopbase",
+    logo: "/vault-logo.png",
+    siteTitle: "Vault",
     search: { provider: "local" },
     socialLinks: [{ icon: "github", link: projectUrl }],
     editLink: {
@@ -487,7 +487,7 @@ const config = defineConfig({
       ],
       "/about/": [
         {
-          text: "About Dopbase",
+          text: "About Vault",
           items: [
             { text: "Project principles", link: "/about/" },
             { text: "Background", link: "/about/background" },
@@ -505,7 +505,7 @@ const config = defineConfig({
     darkModeSwitchLabel: "Appearance",
     footer: {
       message: "Open-source secrets management for developers.",
-      copyright: "Documentation maintained by the Dopbase project",
+      copyright: "Documentation maintained by the Vault project",
     },
   },
 });

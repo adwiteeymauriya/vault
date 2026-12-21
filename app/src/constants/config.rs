@@ -141,7 +141,7 @@ pub const RUN_SENSITIVE_NAMES: [&str; 5] = [
   "USERPROFILE",
 ];
 
-/// Every environment variable read by the Dopbase executable.
+/// Every environment variable read by the Vault executable.
 pub const fn executable_environment_names() -> [&'static str; 26] {
   [
     ENV_TOKEN,

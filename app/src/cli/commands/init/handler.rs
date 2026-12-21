@@ -103,7 +103,7 @@ async fn interactive(
     non_sensitive,
   ));
   output::print_text("");
-  if !prompt::choice("Import into Dopbase?", false, CliCancelled::Confirmation)? {
+  if !prompt::choice("Import into Vault?", false, CliCancelled::Confirmation)? {
     output::print_text("Import cancelled.");
     return Ok(0);
   }

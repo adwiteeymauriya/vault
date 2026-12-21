@@ -295,9 +295,9 @@ Examples:
   dopbase secret set payment-service/production PAYLOAD_KEY --generate=base64:32
 
 Without --stdin, --file or --generate,
-Dopbase uses a masked prompt and displays * for each character.
+Vault uses a masked prompt and displays * for each character.
 
-With --file, Dopbase stores the file and remembers its name, in lower case
+With --file, Vault stores the file and remembers its name, in lower case
 with spaces turned into -. A text file is stored as it is. A binary file is stored as base64 text. A text file can be up
 to 64 KB and a binary file up to 48 KB.
 
@@ -310,7 +310,7 @@ a format after =, as in --generate=hex. These match the kinds in the Admin UI:
   AES-256 key      base64:32      44 characters, decodes to 32 bytes
   AES-128 key      base64:16      24 characters, decodes to 16 bytes
 
-With --stdin, Dopbase reads the value until EOF. In a terminal, paste or type
+With --stdin, Vault reads the value until EOF. In a terminal, paste or type
 the value, then press Ctrl+D. On Windows, press Ctrl+Z, then Enter. Piped input
 is read exactly as supplied.
 ";
@@ -323,7 +323,7 @@ Examples:
   dopbase secret get payment-service/production TLS_CERT --reveal --output ./server.pem
   dopbase secret get payment-service/production ANDROID_KEYSTORE --reveal --output ./release.jks --force
 
-With --output, Dopbase writes the value to a file only you can read. A file
+With --output, Vault writes the value to a file only you can read. A file
 secret comes back as the original file, and a binary file is decoded first.
 An existing file is kept unless you pass --force.
 ";

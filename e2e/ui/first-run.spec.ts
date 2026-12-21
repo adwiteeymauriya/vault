@@ -31,10 +31,11 @@ test(
     });
     await step("Setup shares the split layout's version footer", async () => {
       const footer = page.getByTestId("auth-version");
-      await expect(footer).toHaveText(/^Self-hosted, Dopbase \d+\.\d+\.\d+/);
-      await expect(
-        footer.getByRole("link", { name: "Dopbase" }),
-      ).toHaveAttribute("href", "https://dopbase.com");
+      await expect(footer).toHaveText(/^Self-hosted, Vault \d+\.\d+\.\d+/);
+      await expect(footer.getByRole("link", { name: "Vault" })).toHaveAttribute(
+        "href",
+        "https://github.com/adwiteeymauriya/vault",
+      );
     });
     await step("Fill in the setup token, email and password", async () => {
       await page.getByLabel("Setup token").fill(app.server.setupToken!);
@@ -62,7 +63,7 @@ test(
     await step("Projects is empty, with setup's last step left", async () => {
       await expect(page).toHaveURL(/\/projects$/);
       await expect(
-        page.getByRole("heading", { name: "Finish setting up Dopbase" }),
+        page.getByRole("heading", { name: "Finish setting up Vault" }),
       ).toBeVisible();
       await expect(page.getByText("3 of 4 done")).toBeVisible();
       await expect(page.getByRole("list", { name: "Projects" })).toHaveCount(0);

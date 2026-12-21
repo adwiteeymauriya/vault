@@ -141,7 +141,7 @@ Examples:
 
 Requires an administrator account. Each line is one JSON object exactly as
 the audit list API returns it, including the chain fields seq, prevHash and
-recordHash, so an exported copy can be checked and anchored outside Dopbase.
+recordHash, so an exported copy can be checked and anchored outside Vault.
 The whole record set is exported unless a filter or --limit applies, and no
 secret values are read or printed. With --output the file is written
 atomically with owner-only permissions, and --json reports the count as an

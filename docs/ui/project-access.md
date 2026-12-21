@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: project access"
-description: "Decide who reaches a project and its environments, at which level, and protect production in the Dopbase Admin UI."
+description: "Decide who reaches a project and its environments, at which level, and protect production in the Vault Admin UI."
 ---
 
 # Project access

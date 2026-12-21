@@ -111,12 +111,12 @@ async function testDocumentationVersion() {
   assert.equal(documentationVersion, pkg.version);
 
   const source = `---
-description: "Dopbase {{version}} documentation."
+description: "Vault {{version}} documentation."
 ---
 
 # Available in {{version}}
 
-Dopbase v{{version}} is installed.
+Vault v{{version}} is installed.
 
 \`\`\`text
 Version {{version}}
@@ -132,7 +132,7 @@ Version {{version}}
   );
   assert(result);
   assert(!result.code.includes("{{version}}"));
-  assert(result.code.includes(`Dopbase v${pkg.version} is installed.`));
+  assert(result.code.includes(`Vault v${pkg.version} is installed.`));
   assert.equal(
     transformVersionPlaceholder(source, "/docs/version-check.vue"),
     null,
@@ -144,10 +144,10 @@ Version {{version}}
 
   assert.equal(
     env.frontmatter?.description,
-    `Dopbase ${pkg.version} documentation.`,
+    `Vault ${pkg.version} documentation.`,
   );
   assert(rendered.includes(`Available in ${pkg.version}`));
-  assert(rendered.includes(`Dopbase v${pkg.version} is installed.`));
+  assert(rendered.includes(`Vault v${pkg.version} is installed.`));
   assert(rendered.includes(`Version ${pkg.version}`));
   console.log(`Documentation placeholders resolve to ${pkg.version}.`);
 }
@@ -171,7 +171,7 @@ async function testPageMetadata() {
       typeof title === "string" && title,
       `${page} must set a title in its frontmatter`,
     );
-    const fullTitle = titleTemplate === false ? title : `${title} · Dopbase`;
+    const fullTitle = titleTemplate === false ? title : `${title} · Vault`;
     assert(
       fullTitle.length <= 60,
       `${page} title is ${fullTitle.length} characters; keep it within 60`,
@@ -217,14 +217,14 @@ async function testHeadTags() {
     {
       relativePath: "guide/quick-start.md",
       title: "Quick start",
-      frontmatter: { description: "Install Dopbase." },
+      frontmatter: { description: "Install Vault." },
       lastUpdated: Date.UTC(2026, 9, 26),
     },
-    "Quick start · Dopbase",
+    "Quick start · Vault",
   );
   assert.equal(meta(head, "og:locale"), "en_US");
-  assert.equal(meta(head, "og:title"), "Quick start · Dopbase");
-  assert.equal(meta(head, "twitter:title"), "Quick start · Dopbase");
+  assert.equal(meta(head, "og:title"), "Quick start · Vault");
+  assert.equal(meta(head, "twitter:title"), "Quick start · Vault");
   assert.equal(meta(head, "article:modified_time"), "2026-10-26T00:00:00.000Z");
 
   const jsonLd = jsonLdOf(head);
@@ -236,15 +236,15 @@ async function testHeadTags() {
   );
 
   const home = pageHead(
-    { relativePath: "index.md", title: "Dopbase", frontmatter: {} },
-    "Dopbase",
+    { relativePath: "index.md", title: "Vault", frontmatter: {} },
+    "Vault",
   );
   const homeJsonLd = jsonLdOf(home);
   assert.equal(homeJsonLd["@graph"][1].softwareVersion, pkg.version);
 
   const notFound = pageHead(
     { relativePath: "404.md", isNotFound: true, title: "404", frontmatter: {} },
-    "404 · Dopbase",
+    "404 · Vault",
   );
   assert.deepEqual(notFound, [
     ["meta", { name: "robots", content: "noindex" }],

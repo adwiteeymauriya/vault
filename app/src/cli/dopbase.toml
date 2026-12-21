@@ -1,4 +1,4 @@
-# Dopbase client configuration
+# Vault client configuration
 #
 # Uncomment a setting to change it.
 # Priority: --server > DOPBASE_SERVER > a project's dopbase.json or

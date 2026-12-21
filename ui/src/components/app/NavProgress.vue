@@ -62,7 +62,7 @@ function dismiss(): void {
           <AlertTriangleIcon class="h-4 w-4" />
         </div>
         <p class="text-sm text-ink">
-          Dopbase couldn't download this page. Check your connection and try
+          Vault couldn't download this page. Check your connection and try
           again.
         </p>
       </div>

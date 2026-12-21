@@ -1,5 +1,5 @@
 /**
- * Thin typed wrapper around `fetch` for the Dopbase REST API.
+ * Thin typed wrapper around `fetch` for the Vault REST API.
  *
  * Responsibilities:
  * - Parses the typed success envelope (`{ success, message, data }`) and the
@@ -186,8 +186,8 @@ export async function apiRequest<T>(
     if (options.signal?.aborted) throw options.signal.reason ?? error;
     throw new ApiError(
       0,
-      { NETWORK_ERROR: "Cannot reach the Dopbase server." },
-      "Cannot reach the Dopbase server.",
+      { NETWORK_ERROR: "Cannot reach the Vault server." },
+      "Cannot reach the Vault server.",
       { cause: error },
     );
   }

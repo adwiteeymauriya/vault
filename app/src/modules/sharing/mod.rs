@@ -400,7 +400,7 @@ fn hide_denied(error: HttpError) -> HttpError {
 async fn page() -> Response {
   ([
     (header::CACHE_CONTROL,"no-store"),
-    (header::CONTENT_SECURITY_POLICY,"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"),
+    (header::CONTENT_SECURITY_POLICY,"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"),
   ], Html(include_str!("page.html"))).into_response()
 }
 

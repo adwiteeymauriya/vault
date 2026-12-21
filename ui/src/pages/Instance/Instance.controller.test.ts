@@ -253,7 +253,7 @@ describe("useInstanceController", () => {
       signInAs(["instance.view"]);
       const c = await mounted();
 
-      expect(c.serverLine.value).toBe("Dopbase 0.1.0 · up 2h 15m");
+      expect(c.serverLine.value).toBe("Vault 0.1.0 · up 2h 15m");
     });
 
     it("offers the new release", async () => {
@@ -698,7 +698,7 @@ describe("useInstanceController", () => {
     const c = await mounted();
 
     const report = c.diagnosticsText();
-    expect(report).toContain("Dopbase 0.1.0 on linux/x86_64, up 2h 15m");
+    expect(report).toContain("Vault 0.1.0 on linux/x86_64, up 2h 15m");
     expect(report).toContain(
       "Checks: 1 critical, 2 warnings, 1 tips, 3 passed",
     );
@@ -1134,7 +1134,7 @@ describe("useInstanceController", () => {
       const c = await mounted();
 
       expect(c.diagnosticsText()).toBe(
-        "Dopbase 0.1.0 on linux/x86_64, up 2h 15m\nObserved 2026-08-28T12:00:00Z",
+        "Vault 0.1.0 on linux/x86_64, up 2h 15m\nObserved 2026-08-28T12:00:00Z",
       );
     });
 

@@ -177,9 +177,9 @@ export function printHelp(): void {
   const tagList = tags();
 
   const out = [
-    bold("Dopbase tests"),
+    bold("Vault tests"),
     "",
-    "The e2e suites drive the release binary the way people use Dopbase: the",
+    "The e2e suites drive the release binary the way people use Vault: the",
     "CLI, the HTTP API and the Admin UI. Start with bun run test:e2e --agent.",
     "",
     bold("Scripts"),

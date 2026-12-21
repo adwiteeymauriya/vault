@@ -1,4 +1,4 @@
-# Dopbase server configuration
+# Vault server configuration
 #
 # Uncomment a setting to change it.
 # Priority: CLI options > environment variables > this file > defaults.
@@ -70,7 +70,7 @@
 # Environment: DOPBASE_DOCS
 # docs = false
 
-# Check GitHub for a newer Dopbase release when the Status page is open, at
+# Check GitHub for a newer Vault release when the Status page is open, at
 # most once a day. The server doesn't contact GitHub while this is off.
 # Accepts: true or false. Default: false.
 # Environment: DOPBASE_UPDATE_CHECK
@@ -127,6 +127,6 @@
 # Location of the master encryption key file.
 # Default: master.key inside the selected data directory.
 # Accepts an absolute path, a ~/ path, or a path relative
-# to the directory where Dopbase starts.
+# to the directory where Vault starts.
 # Example: "/etc/dopbase/master.key".
 # Environment: DOPBASE_MASTER_KEY_PATH

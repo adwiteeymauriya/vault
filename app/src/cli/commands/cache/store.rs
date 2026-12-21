@@ -287,7 +287,7 @@ pub fn inspect(
     });
   }
   let credential = credential.context(
-    "Dopbase authentication is required to unlock the encrypted runtime cache. Run `dopbase login` first or set DOPBASE_TOKEN.",
+    "Vault authentication is required to unlock the encrypted runtime cache. Run `dopbase login` first or set DOPBASE_TOKEN.",
   )?;
   let local_key =
     read_key_read_only(&paths.key).map_err(|error| recovery_error(&paths.cache, error))?;

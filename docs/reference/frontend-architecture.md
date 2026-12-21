@@ -259,19 +259,14 @@ reads as a rounded box.
 
 ## Brand and icons
 
-The logo comes from the Figma brand page. It is two stacked Ds in Lavender
-(`--color-brand-mark`, `#c4a3fc`). Where they overlap, the colour is a deeper
-tint (`--color-brand-mark-overlap`, `#af8ef0`), never a different hue. In the
-console, `DopbaseIcon` draws the mark on its own, without a tile, gradient or
-outline.
+Vault uses a white V and lavender vault door on a plum tile. Place
+`VaultIcon` beside the product name when space allows.
 
-| File                        | Use                                                                |
-| --------------------------- | ------------------------------------------------------------------ |
-| `ui/public/logo.svg`        | Lavender mark, for dark backgrounds and the docs site in dark mode |
-| `ui/public/logo-violet.svg` | Violet mark, for light backgrounds and the docs site in light mode |
-| `ui/public/logo-github.svg` | Mark and wordmark in a violet that reads on both GitHub themes     |
-| `ui/public/favicon.svg`     | Violet app icon, also rendered to `favicon.ico`                    |
-| `ui/public/og-image.jpg`    | Social preview, from the GitHub social preview banner in Figma     |
+| File                                      | Use                                              |
+| ----------------------------------------- | ------------------------------------------------ |
+| `ui/public/vault-logo.png`                | App mark, documentation, and repository branding |
+| `ui/public/vault-favicon.png`             | 32-pixel favicon for the UI and documentation    |
+| `ui/public/favicon.svg` and `favicon.ico` | Compatibility favicon URLs                       |
 
 Icons live in `ui/src/assets/icons` as one `*.icon.vue` file each, exported from
 `index.ts`. They follow the Figma icon set: Lucide shapes on a 24px grid with a

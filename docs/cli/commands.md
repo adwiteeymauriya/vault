@@ -1,11 +1,11 @@
 ---
 title: "CLI command reference"
-description: "Reference for every Dopbase CLI command: connections, authentication, projects, environments, and secret operations."
+description: "Reference for every Vault CLI command: connections, authentication, projects, environments, and secret operations."
 ---
 
 # Command reference
 
-This page defines the implemented v{{version}} command surface. Dopbase does not infer a
+This page defines the implemented v{{version}} command surface. Vault does not infer a
 project or environment from the current directory. Management commands receive
 an environment reference directly. `run` may use a server-scoped default from
 the user configuration.
@@ -101,19 +101,8 @@ GitHub. It is informational only and never modifies the binary:
 dopbase {{version}} is up to date (latest release {{version}}).
 ```
 
-When a newer release exists, the command prints the current version, the latest
-version, and the release URL. Stop every running Dopbase server, then install
-the release with:
-
-```sh
-curl -fsSL https://dopbase.com/install.sh | sh
-```
-
-On Windows, run this in PowerShell:
-
-```powershell
-irm https://dopbase.com/install.ps1 | iex
-```
+When a newer release exists, stop the running Vault server before replacing the binary.
+Follow the [Vault installation instructions](/guide/quick-start#_1-install-vault).
 
 The command exits with status 0 whether or not an update is available, and with
 status 1 when the release cannot be queried. Run it with `--json` for
@@ -150,7 +139,7 @@ Inside a folder with a project file, `login` asks whether to save the login
 for this project only or for all projects on that server, and saves it for
 the project folder when there is no terminal to ask. `logout` there removes the folder's token first.
 Before either sends anything to a server that only the project file names,
-Dopbase asks you to confirm that server once. See
+Vault asks you to confirm that server once. See
 [Tokens for one folder](./configuration#tokens-for-one-folder).
 
 `dopbase login` and `dopbase logout` stop with exit code 1 while
@@ -198,8 +187,8 @@ Use readable references interactively. Use immutable IDs in CI and deployment
 configuration because an environment ID does not change when its project or
 environment is renamed.
 
-Project names are unique within one Dopbase server. Environment names are
-unique within their project. IDs belong to the Dopbase server that created
+Project names are unique within one Vault server. Environment names are
+unique within their project. IDs belong to the Vault server that created
 them. An ID from one server cannot address a resource on another server.
 
 `run`, `secret`, `import`, `export`, `env edit` and `env show` can leave the
@@ -226,8 +215,8 @@ and asks for a new `project/environment` target. A key-name check estimates how
 many variables may be sensitive without using or printing their values. All
 variables are imported.
 
-After a successful interactive import, Dopbase asks whether to delete `.env`.
-Yes is selected by default. The file is kept if it changed after Dopbase read
+After a successful interactive import, Vault asks whether to delete `.env`.
+Yes is selected by default. The file is kept if it changed after Vault read
 it, and the command never edits `.gitignore`.
 
 Use the explicit form for scripts, stdin, JSON, YAML, TOML, or machine-readable
@@ -253,7 +242,7 @@ put in it. See [Project file](./configuration#project-file).
 | `dopbase project delete <PROJECT_REF>`                    | Delete a project         |
 
 `<PROJECT_REF>` accepts an immutable project ID or project name. Deleting a project
-also deletes its environments, secrets, and scoped tokens. Dopbase shows the
+also deletes its environments, secrets, and scoped tokens. Vault shows the
 affected resource counts and requires confirmation. Automation must pass
 `--yes`.
 
@@ -298,13 +287,13 @@ dopbase env clone storefront/staging preview-42 --yes
 
 The source must use `PROJECT_REF/ENVIRONMENT_NAME`. The new environment is
 created in that project, so cloning across projects or servers is not
-supported. Dopbase resolves the source, checks that the new name is available,
+supported. Vault resolves the source, checks that the new name is available,
 shows the source, destination, and secret count, then asks for confirmation.
 `--yes` skips this confirmation but still requires a recently authenticated
 human account with project manager on the project. Runner tokens and personal
 tokens cannot clone environments.
 
-Dopbase creates the destination before reading plaintext secrets. This closes
+Vault creates the destination before reading plaintext secrets. This closes
 a name-conflict race without exposing source values. If export or import
 fails, the CLI tries to remove the new environment and reports whether cleanup
 succeeded. Secret values remain in memory and are not written to a temporary
@@ -325,19 +314,19 @@ dopbase env edit payment-service/staging --editor hx
 dopbase env edit payment-service/staging --editor nvim --dry-run
 ```
 
-`env edit` requires a terminal. With an existing login, Dopbase first checks
+`env edit` requires a terminal. With an existing login, Vault first checks
 that the environment exists and lists its secret metadata. If it is empty,
-Dopbase asks whether to add secrets; pressing Enter exits without password
+Vault asks whether to add secrets; pressing Enter exits without password
 confirmation or opening an editor. Existing sessions always require password
 confirmation before export, or approval in the Admin UI for an account that
 cannot use a password. A login completed by this command counts as
 confirmation, so it does not ask twice.
 
 Editor selection uses `--editor`, then `VISUAL`, then `EDITOR`. If none is set,
-Dopbase checks for `nvim`, `vim`, `hx`, and `nano`, in that order.
+Vault checks for `nvim`, `vim`, `hx`, and `nano`, in that order.
 Commands are split into arguments without a shell; shell expansion and pipelines are unavailable.
 
-The editor opens the current secrets as `.env` text. On exit, Dopbase parses
+The editor opens the current secrets as `.env` text. On exit, Vault parses
 the document and runs a server dry run. The preview lists added, updated, and
 deleted key names without showing their values. Type `apply` to save, `edit`
 to reopen the buffer, or press Enter to cancel. `--dry-run` stops after the
@@ -348,14 +337,14 @@ Deleting every secret requires typing the environment reference. There is no
 `--yes` option, and `--json` is unavailable for this interactive command.
 
 [File secrets](/guide/projects-environments-secrets#files) are left out of the
-editor. Before it opens, Dopbase names the ones it is hiding, and saving
+editor. Before it opens, Vault names the ones it is hiding, and saving
 leaves them as they were. A line that sets the key of a hidden file secret is
 refused. Change a file with `dopbase secret set <ENVIRONMENT_REF> <KEY> --file <PATH>`.
 
 Comments, blank lines, and key ordering survive later CLI and UI sessions.
 Comments are unencrypted metadata. Put credentials in values, never in
 comments. Variable references and command substitutions remain literal text;
-Dopbase never evaluates them.
+Vault never evaluates them.
 
 A value with line breaks shows over several lines inside quotes, and you can
 write one the same way. Single quotes keep the text exactly as it is, which
@@ -363,9 +352,9 @@ suits JSON. Double quotes read `\n`, `\r`, `\t`, `\"` and `\\`, so
 `PRIVATE_KEY="first\nsecond"` works too.
 
 The environment must remain unchanged from loading through saving. If another
-user changes its secrets or layout, Dopbase stops with a conflict. Start a
+user changes its secrets or layout, Vault stops with a conflict. Start a
 fresh editing session to work from the current values. Failed or uncertain
-save requests are not automatically retried. Dopbase removes the editor files
+save requests are not automatically retried. Vault removes the editor files
 before submitting a confirmed draft. Once submission starts, an interruption
 waits for the server response instead of reporting a cancellation while a save
 may still commit.
@@ -380,13 +369,13 @@ editor. A custom command, including a known editor with extra arguments,
 requires acknowledgement before values are fetched. Custom editors must wait
 until editing finishes; a launcher that returns immediately is unsuitable.
 
-Dopbase uses an owner-only session directory under the active client
+Vault uses an owner-only session directory under the active client
 configuration directory's `secret-edit` folder. The directory has mode `0700`
 and the `.env` file has mode `0600`. The editor receives a limited environment
-without Dopbase tokens or unrelated credentials. Unsafe file replacements,
+without Vault tokens or unrelated credentials. Unsafe file replacements,
 symlinks, hard links, and documents larger than 8 MiB are rejected.
 
-Dopbase removes session files after success, cancellation, errors, Ctrl+C,
+Vault removes session files after success, cancellation, errors, Ctrl+C,
 and handled termination signals. A later `env edit` invocation removes
 abandoned sessions while preserving active sessions. Cleanup failures report
 the remaining directory. `env edit` runs on Linux and macOS; on Windows it
@@ -474,7 +463,7 @@ dopbase secret set payment-service/production PAYLOAD_KEY --generate=base64:32
 A server too old to generate values refuses the request, and nothing is
 stored.
 
-Dopbase does not provide a plaintext `--value` argument. With a saved login,
+Vault does not provide a plaintext `--value` argument. With a saved login,
 `--reveal` requires interactive password confirmation on every invocation and
 cannot be bypassed with `--json`, stdin, or a confirmation flag. A personal
 token reveals without a prompt when it reaches read on the environment; a
@@ -501,7 +490,7 @@ v1        created               ana@dopbase.com   2026-09-01 08:00 UTC   availab
 
 `available` versions can be restored. `expired` versions are past the
 [retention limit](/guide/projects-environments-secrets#versions-and-rollback):
-Dopbase still shows who changed them and when, but no longer stores the value.
+Vault still shows who changed them and when, but no longer stores the value.
 `--limit` sets the page size (1 to 200, default 50). When more versions exist,
 the command for the next page, with `--before`, is printed to standard error.
 `--json` prints the API page unchanged. History never contains values, and a
@@ -676,7 +665,7 @@ and dry-run summary before anything is stored. See
 
 ### Export in AWS CodeBuild
 
-Install Dopbase in the build image and use a runner token scoped to the target
+Install Vault in the build image and use a runner token scoped to the target
 environment. Store a JSON secret containing a `token` field in AWS Secrets
 Manager, for example under `dopbase/production`. Give the CodeBuild service role
 `secretsmanager:GetSecretValue` access to that secret. CodeBuild injects it as
@@ -705,7 +694,7 @@ phases:
 ```
 
 Replace the environment ID and deployment command with your own. The build
-must be able to reach the Dopbase server. The shell exits if export fails and
+must be able to reach the Vault server. The shell exits if export fails and
 removes its temporary secrets directory when the block ends. Keep `.env` out of
 build logs, source control, container image layers, and ordinary build artifacts.
 No `dopbase login` step is needed.
@@ -919,7 +908,7 @@ dopbase run payment-service/production -c 'npm run migrate && npm start'
 
 See [Run a shell command](/guide/run-an-application#run-a-shell-command).
 
-When a command needs a secret as a file, mount it. Dopbase writes the secret
+When a command needs a secret as a file, mount it. Vault writes the secret
 to a private temporary file, puts the path where `{KEY}` appears after `--`
 and in the variable, and deletes the file when the command ends. In a
 `--command` string, use `"$KEY"`:
@@ -967,7 +956,7 @@ For other credentials, an explicit positional environment takes precedence over
 saved default. If none is available, `run` explains how to set the default. Use `dopbase env default --clear` to remove it. An empty
 `DOPBASE_ENV` is an error and does not fall back.
 
-Before starting the child, Dopbase writes the resolved project, environment,
+Before starting the child, Vault writes the resolved project, environment,
 immutable ID, where the environment came from (the argument, `DOPBASE_ENV`, a
 branch or a file), injected key count, and whether values came from the live
 server or encrypted cache to standard error. With a runner token it writes only the key
@@ -990,14 +979,14 @@ dopbase run payment-service/development --preserve-env PORT,LOG_LEVEL -- npm run
 | `-c, --command <CMD>`  | Run one string in a shell with the secrets, instead of a command after `--`                    |
 
 Without `--preserve-env`, stored values replace same-named variables inherited
-from the parent process. Dopbase never injects its control variables
+from the parent process. Vault never injects its control variables
 (`DOPBASE_TOKEN`, `DOPBASE_SERVER` and its old name `DOPBASE_URL`,
 `DOPBASE_ENV`, `DOPBASE_DATA_DIR`, `DOPBASE_SECRETS_PATH`) or the shell variables `PATH`, `HOME`, `PS1`, `PS2`,
 `XDG_*`, and `LC_*` from stored secrets. Names that load code, such as
 `LD_PRELOAD` and `NODE_OPTIONS`, are skipped unless `--only` names them, and
 are then injected with a warning. `DOPBASE_TOKEN` is also removed from
 the inherited environment, so the child never receives the credential used to
-contact Dopbase. See [choose which secrets reach the application](/guide/run-an-application#choose-which-secrets-reach-the-application)
+contact Vault. See [choose which secrets reach the application](/guide/run-an-application#choose-which-secrets-reach-the-application)
 for the full lists.
 
 Every successful live retrieval refreshes the credential-bound encrypted cache.
@@ -1068,7 +1057,7 @@ dopbase backup pre-upgrade --json
 
 ### Operation flow
 
-1. Dopbase contacts the server and verifies that the instance is running and reachable (`server_status: connected (live)`). With `--output`, it also refuses an existing file there unless you pass `--force`, before the server does any work.
+1. Vault contacts the server and verifies that the instance is running and reachable (`server_status: connected (live)`). With `--output`, it also refuses an existing file there unless you pass `--force`, before the server does any work.
 2. The server acquires an online SQLite snapshot lock, generates `dopbase.db` and `manifest.json`, and encrypts the ZIP container using **XChaCha20-Poly1305** with the server's master key (`~/.dopbase/master.key`).
 3. The encrypted `.dop` archive is stored on the server under `~/.dopbase/backups/`.
 4. If `--output` was specified, the CLI streams and downloads the archive to your local device.
@@ -1150,7 +1139,7 @@ is connected to a different server, through `dopbase connect` or
 `DOPBASE_SERVER`, and ask you to connect to the local instance. A connection
 counts as this instance when it is the instance's public URL, or `localhost`,
 `127.0.0.1`, or `::1` on the port the server listens on. If this instance is
-stopped and a Dopbase server still answers at that address, it's another
+stopped and a Vault server still answers at that address, it's another
 server on the same port, such as a container published on it, and the
 commands refuse too. With no saved connection, as in a fresh container, the
 commands run. To fix a refusal,
@@ -1166,7 +1155,7 @@ works with the server running or stopped. When the server is stopped, it holds
 the instance lock while it writes, so a server can't start halfway through.
 It never creates a data directory, database, or master key and never upgrades
 the database. It refuses a directory with no instance, a master key that
-doesn't match, and a database a newer Dopbase version has upgraded.
+doesn't match, and a database a newer Vault version has upgraded.
 
 | Option                     | Description                                       |
 | -------------------------- | ------------------------------------------------- |
@@ -1240,7 +1229,7 @@ A passcode works once, and five wrong tries delete it. Each passcode issued,
 and each sign-in attempt with one, is recorded in the audit log.
 
 `admin factory-reset` also requires the server to be stopped. It displays the
-exact data directory, then requires `please-wipe-out-system` and the Dopbase
+exact data directory, then requires `please-wipe-out-system` and the Vault
 root password. There is no non-interactive bypass.
 
 By default, the reset saves the whole data directory to a timestamped ZIP next

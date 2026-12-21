@@ -14,7 +14,7 @@ const { host, ssoName } = useLoginHelpController();
     </h1>
     <p class="mt-3 text-sm leading-relaxed text-ink">
       Ask an admin of <span class="font-mono">{{ host }}</span> to set a new
-      password for you from Users. Dopbase doesn't send reset emails.
+      password for you from Users. Vault doesn't send reset emails.
     </p>
     <p v-if="ssoName" class="mt-3 text-sm leading-relaxed text-ink-muted">
       If you sign in with {{ ssoName }}, reset your password there instead.
@@ -22,7 +22,7 @@ const { host, ssoName } = useLoginHelpController();
 
     <div class="mt-6 rounded-card border border-line bg-panel px-4 py-3">
       <p class="text-[13px] text-ink-muted">
-        Root, on the server, with Dopbase stopped
+        Root, on the server, with Vault stopped
       </p>
       <DbCode class="mt-2"
         >dopbase admin reset-password root@dopbase.com</DbCode

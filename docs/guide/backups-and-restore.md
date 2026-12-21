@@ -1,17 +1,17 @@
 ---
 title: "Back up and restore secrets"
-description: "Complete guide to Dopbase full-system encrypted snapshots (.dop), dual-input cross-server restoration, master encryption keys, and disaster recovery."
+description: "Complete guide to Vault full-system encrypted snapshots (.dop), dual-input cross-server restoration, master encryption keys, and disaster recovery."
 ---
 
 # Backup and restore
 
 ::: warning Fresh install and matching key
-Dopbase {{version}} accepts backups created by {{version}} only. A restore also needs the
+Vault {{version}} accepts backups created by {{version}} only. A restore also needs the
 matching source `master.key` when moving between servers. Test recovery before
 relying on it for production data.
 :::
 
-Dopbase includes a native, full-system backup and disaster recovery engine. Unlike
+Vault includes a native, full-system backup and disaster recovery engine. Unlike
 per-environment secret export and import, a backup captures the complete server
 state in an encrypted archive: all projects, environments, secret keys and
 version histories, runner tokens, and administrator accounts.
@@ -29,7 +29,7 @@ A `.dop` backup file is a cryptographically protected container structured as fo
 
 1. **Inner Archive**: A standard ZIP archive containing:
    - `dopbase.db`: A consistent SQLite snapshot produced using SQLite's online vacuum/backup API.
-   - `manifest.json`: Metadata including schema version, creation timestamp, Dopbase server version, and record counts.
+   - `manifest.json`: Metadata including schema version, creation timestamp, Vault server version, and record counts.
 2. **Authenticated Encryption (AEAD)**: The entire archive is encrypted using **XChaCha20-Poly1305** with a fresh, cryptographically secure 24-byte nonce and a 16-byte authentication tag.
 3. **Envelope Header**: The file starts with magic bytes `DOPBASE_BK1\0`, followed by the 24-byte nonce and the authenticated ciphertext.
 
@@ -48,7 +48,7 @@ causes decryption to fail immediately before any database or file system changes
 
 ### Root-of-trust: The master key
 
-Every Dopbase instance is initialized with a high-entropy 256-bit (32-byte) root
+Every Vault instance is initialized with a high-entropy 256-bit (32-byte) root
 encryption key saved to disk at:
 
 ```bash
@@ -73,11 +73,11 @@ There are two primary recovery scenarios:
 
 ### Scenario 1: Same-server recovery
 
-You are rolling back or restoring a snapshot on an existing, operational Dopbase
+You are rolling back or restoring a snapshot on an existing, operational Vault
 server that is still using its original `master.key`:
 
 - **Required Inputs**: The `.dop` backup file only.
-- **Workflow**: Dopbase uses the running server's active master key to authenticate and decrypt the `.dop` file, then replaces database tables atomically.
+- **Workflow**: Vault uses the running server's active master key to authenticate and decrypt the `.dop` file, then replaces database tables atomically.
 
 ### Scenario 2: Cross-server migration / Fresh instance rebuild
 
@@ -88,14 +88,14 @@ When you run `dopbase server setup --web` for a fresh instance, it creates a
 new master key and an empty database, then starts the existing setup listener. If you attempt to restore your `.dop` backup using the
 new server's temporary master key, decryption fails because the cryptographic keys do not match.
 
-To solve this smoothly and securely, Dopbase provides **Dual-Input Restoration with Automatic Re-Keying**:
+To solve this smoothly and securely, Vault provides **Dual-Input Restoration with Automatic Re-Keying**:
 
 - **Required Inputs**:
   1. The `.dop` backup archive.
   2. The source server's **master key** (either as the `master.key` file or a 64-character hex string).
 - **Automatic Re-Keying (Zero Key Collisions)**:
-  1. Dopbase uses the provided source master key to decrypt and verify the `.dop` archive.
-  2. Dopbase automatically **re-keys** the snapshot's database to the target server's existing master key (unwrapping and re-encrypting all secret keys and verification metadata).
+  1. Vault uses the provided source master key to decrypt and verify the `.dop` archive.
+  2. Vault automatically **re-keys** the snapshot's database to the target server's existing master key (unwrapping and re-encrypting all secret keys and verification metadata).
   3. The target server's existing `master.key` file on disk remains **completely untouched**, preserving machine key isolation.
   4. The uploaded source key is discarded immediately from memory after decryption and re-keying.
   5. The re-keyed backup is stored on the server so that subsequent restores can run directly using the server's master key without requiring any key input.
@@ -108,7 +108,7 @@ To solve this smoothly and securely, Dopbase provides **Dual-Input Restoration w
 > Both `dopbase backup` and `dopbase restore` require an active, reachable server
 > (`server_status: connected (live)`).
 
-Before initiating a backup or restore, Dopbase connects to the server to verify health,
+Before initiating a backup or restore, Vault connects to the server to verify health,
 ensure cryptographic services are ready, and confirm that the instance is in a safe
 operational state. If the server is stopped or disconnected, the CLI halts and guides you
 to start the server:
@@ -200,7 +200,7 @@ dopbase restore ./pre-v2-deploy.dop --yes
 
 ### 3. Restoring on a new server (Cross-Server Migration)
 
-When restoring onto a newly installed or different Dopbase server, supply the original
+When restoring onto a newly installed or different Vault server, supply the original
 master key using the `-k, --key` option:
 
 ```bash
@@ -211,7 +211,7 @@ dopbase restore ./pre-v2-deploy.dop --key /path/to/source/master.key --setup-tok
 dopbase restore ./pre-v2-deploy.dop --key 4a2f8b9c01234567... --setup-token dbs_...
 ```
 
-Dopbase verifies and decrypts the backup against the provided key, automatically re-keys
+Vault verifies and decrypts the backup against the provided key, automatically re-keys
 the database to the new server's existing master key, and restores the database tables
 without modifying the target server's `~/.dopbase/master.key` file.
 
@@ -219,7 +219,7 @@ without modifying the target server's `~/.dopbase/master.key` file.
 
 ## Admin UI workflows
 
-The Dopbase Admin UI provides point-and-click management for backups and disaster recovery.
+The Vault Admin UI provides point-and-click management for backups and disaster recovery.
 
 ### Downloading your master key
 
@@ -246,7 +246,7 @@ flow on fresh storage.
 2. Enter the one-time setup token printed by the target server.
 3. Select your `.dop` backup file.
 4. Under **Source Master Key**, upload the `master.key` file from your previous server (or paste its 64-character hex key).
-5. Click **Restore System**. Dopbase re-keys all secrets to the new server's master key.
+5. Click **Restore System**. Vault re-keys all secrets to the new server's master key.
 6. Once complete, you are redirected to the login screen where you can immediately sign in with your restored administrator credentials.
 
 ### Backups dashboard
@@ -255,7 +255,7 @@ From **Admin UI > Backups**, administrators can:
 
 - **Create snapshots**: Click **New backup** to take a consistent snapshot at any time.
 - **Download snapshots**: Click the download icon next to any backup in the list.
-- **Upload snapshots**: Click **Upload backup** to add a previously taken `.dop` file. If the file is from another server, provide its master key in the upload dialog. Dopbase will safely re-key the snapshot using this server's master key so it can be restored anytime.
+- **Upload snapshots**: Click **Upload backup** to add a previously taken `.dop` file. If the file is from another server, provide its master key in the upload dialog. Vault will safely re-key the snapshot using this server's master key so it can be restored anytime.
 - **Restore snapshots**: Click **Restore** next to any snapshot in the table, review the warning, type `RESTORE`, and confirm.
 
 ---

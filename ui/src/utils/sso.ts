@@ -12,18 +12,18 @@ const messages: Record<string, string> = {
   cancelled: "Sign-in was cancelled at the identity provider.",
   rate_limited: "Too many failed sign-ins. Wait a few minutes and try again.",
   account_not_found:
-    "No Dopbase account uses that email. Ask an administrator to create one.",
+    "No Vault account uses that email. Ask an administrator to create one.",
   account_disabled:
-    "Your Dopbase account is disabled. Ask an administrator to enable it.",
+    "Your Vault account is disabled. Ask an administrator to enable it.",
   email_unverified:
-    "Your identity provider hasn't verified that email, so Dopbase can't match it to an account. Sign in with your password, then link single sign-on from the Account page.",
+    "Your identity provider hasn't verified that email, so Vault can't match it to an account. Sign in with your password, then link single sign-on from the Account page.",
   root_not_linked:
     "The root account uses single sign-on only after it's linked on the single sign-on settings page.",
-  identity_taken: "That identity is already linked to another Dopbase account.",
+  identity_taken: "That identity is already linked to another Vault account.",
   identity_mismatch:
     "A different account signed in at the provider. Sign in as yourself and try again.",
   reauth_not_fresh:
-    "The provider didn't ask you to sign in again, so Dopbase couldn't confirm it's you. Sign out of the provider and try again.",
+    "The provider didn't ask you to sign in again, so Vault couldn't confirm it's you. Sign out of the provider and try again.",
   already_linked:
     "This account is already linked to a different identity at the provider.",
 };

@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: users"
-description: "Add people to Dopbase, give each one a role, see where their access to projects comes from, and disable or delete accounts in the Admin UI."
+description: "Add people to Vault, give each one a role, see where their access to projects comes from, and disable or delete accounts in the Admin UI."
 ---
 
 # Users
@@ -64,7 +64,7 @@ admins don't.
 You land on their **Access** tab, because a new person reaches no project
 until someone gives them access. An admin that root adds starts as project
 manager of every project; an admin that another admin adds starts with
-nothing. Dopbase doesn't send invitation emails.
+nothing. Vault doesn't send invitation emails.
 
 ## A person's page
 

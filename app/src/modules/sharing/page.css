@@ -24,6 +24,9 @@ main {
   border-radius: 1rem;
 }
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   color: #6630a0;
   font-weight: 700;
   margin: 0;

@@ -513,7 +513,7 @@ async fn interactive_child_reads_from_the_terminal_and_returns_its_exit_status()
   assert!(!terminal.transcript.contains(SECRET));
 
   // What `ssh` and `claude` need from `--command`: a real terminal on stdin
-  // and stdout, its size, and the keys typed into it. Dopbase execs the
+  // and stdout, its size, and the keys typed into it. Vault execs the
   // shell without --mount and stays as the parent with it.
   let script = r#"[ -t 0 ] && [ -t 1 ] || exit 40
 [ "$(stty size)" = "40 120" ] || exit 41
@@ -580,7 +580,7 @@ async fn ctrl_c_in_the_terminal_ends_a_command_string_and_mounted_files_still_go
   fs::create_dir(&runtime).unwrap();
   let script = "printf child-ready; sleep 30; exit 0";
 
-  // Without --mount the shell took Dopbase's place, so Ctrl-C ends it as
+  // Without --mount the shell took Vault's place, so Ctrl-C ends it as
   // it would end the shell on its own.
   let mut command = command_for(&directory, &url);
   command
@@ -596,7 +596,7 @@ async fn ctrl_c_in_the_terminal_ends_a_command_string_and_mounted_files_still_go
     terminal.transcript
   );
 
-  // With --mount Dopbase outlives the command, deletes the files and exits
+  // With --mount Vault outlives the command, deletes the files and exits
   // the way a shell reports Ctrl-C.
   let mut command = command_for(&directory, &url);
   command
@@ -890,7 +890,7 @@ async fn run_injects_secrets_preserves_child_status_and_never_launches_with_a_re
   assert!(result.status.success());
   let stderr = String::from_utf8_lossy(&result.stderr);
   assert!(
-    stderr.contains(&format!("Dopbase: fixture/local ({id})")),
+    stderr.contains(&format!("Vault: fixture/local ({id})")),
     "{stderr}"
   );
   fixture
@@ -1000,7 +1000,7 @@ async fn run_command_runs_a_shell_string_with_the_secrets() {
     fs::set_permissions(&zsh, fs::Permissions::from_mode(0o755)).unwrap();
   }
   // The stored SHELL reaches the command like any secret, but the shell
-  // came from Dopbase's own environment.
+  // came from Vault's own environment.
   let script = r#"[ "$API_KEY" = runtime-private-marker ] || exit 41
 [ "$SHELL" = /bin/false ] || exit 42
 [ -z "$DOPBASE_TOKEN" ] || exit 43
@@ -1050,7 +1050,7 @@ printf ok | tr a-z A-Z && exit 23"#;
   assert_eq!(result.status.code(), Some(23), "{stderr}");
   assert!(
     stderr.contains(&format!(
-      "Dopbase: 2 key(s) on {}, source=live, shell=sh",
+      "Vault: 2 key(s) on {}, source=live, shell=sh",
       fixture.url
     )),
     "{stderr}"
@@ -1128,7 +1128,7 @@ async fn run_command_on_windows_runs_the_string_with_cmd() {
 }
 
 /// TEMP points outside the user profile, as on a CI runner using
-/// `C:\Temp`, so the folder for mounted secrets is one Dopbase creates.
+/// `C:\Temp`, so the folder for mounted secrets is one Vault creates.
 #[cfg(windows)]
 #[tokio::test(flavor = "multi_thread")]
 async fn a_mounted_run_on_windows_removes_its_files_after_the_command() {
@@ -1164,7 +1164,7 @@ async fn a_mounted_run_on_windows_removes_its_files_after_the_command() {
   assert!(app::utils::private_file::is_private_dir(&temp.join("dopbase-run")).unwrap());
 }
 
-/// The job object ends the command and what it started when Dopbase is
+/// The job object ends the command and what it started when Vault is
 /// killed, so nothing keeps reading the secrets.
 #[cfg(windows)]
 #[tokio::test(flavor = "multi_thread")]
@@ -1221,7 +1221,7 @@ async fn a_command_ends_with_dopbase_on_windows() {
   while running() {
     assert!(
       killed.elapsed() < Duration::from_secs(10),
-      "the command kept running after Dopbase was killed"
+      "the command kept running after Vault was killed"
     );
     tokio::time::sleep(Duration::from_millis(100)).await;
   }
@@ -1235,7 +1235,7 @@ async fn run_command_flag_mistakes_stop_before_sign_in() {
   let id = fixture.environment().await;
   let marker = fixture.directory.path().join("child-was-started");
   let touch = format!("touch {}", marker.display());
-  // No credential at all: each mistake is caught before Dopbase would ask
+  // No credential at all: each mistake is caught before Vault would ask
   // for one.
   for (arguments, expected) in [
     (
@@ -1626,7 +1626,7 @@ fn select_mount_stops_on_keys_it_cannot_mount() {
     ),
     (
       mount(&["DOPBASE_TOKEN"]),
-      "reserved by Dopbase: DOPBASE_TOKEN",
+      "reserved by Vault: DOPBASE_TOKEN",
     ),
     (mount(&["LD_PRELOAD"]), "can load code into the child"),
   ] {
@@ -2163,7 +2163,7 @@ async fn in_a_terminal_the_command_keeps_dopbase_s_process_group() {
   let directory = TempDir::new().unwrap();
   let runtime = directory.path().join("runtime");
   fs::create_dir(&runtime).unwrap();
-  // The shell shares the group of its parent, Dopbase, so the terminal's
+  // The shell shares the group of its parent, Vault, so the terminal's
   // Ctrl-C, resizes and job control reach it as they always did.
   let script = r#"[ "$(ps -o pgid= -p $$)" = "$(ps -o pgid= -p $PPID)" ] || exit 40
 printf child-ready; sleep 30"#;
@@ -2174,7 +2174,7 @@ printf child-ready; sleep 30"#;
     .args(["run", "env_01CACHE", "--mount", "API_TOKEN", "-c", script]);
   let mut terminal = Terminal::new(command);
   terminal.reply("child-ready", "");
-  // A stop sent to Dopbase alone is still passed on, and the files go.
+  // A stop sent to Vault alone is still passed on, and the files go.
   kill(
     Pid::from_raw(i32::try_from(terminal.id()).unwrap()),
     Signal::SIGTERM,
@@ -2557,7 +2557,7 @@ async fn a_run_names_the_project_file_its_environment_came_from() {
   assert!(result.status.success(), "{stderr}");
   assert!(
     stderr.contains(&format!(
-      "Dopbase: fixture/local ({id}) on {}, from {}, 0 key(s)",
+      "Vault: fixture/local ({id}) on {}, from {}, 0 key(s)",
       fixture.url,
       repo.join("dopbase.json").display()
     )),

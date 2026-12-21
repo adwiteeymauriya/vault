@@ -1,4 +1,4 @@
-// Starts a Dopbase server with sample data for testing by hand, the way the
+// Starts a Vault server with sample data for testing by hand, the way the
 // e2e harness starts one for a spec file: the release binary, a temp data
 // dir and HOME, root claimed. Prints the Admin UI address, a one-time
 // sign-in link and the env to point a CLI at it, then runs until Ctrl+C.
@@ -28,7 +28,7 @@ type Args = {
   from?: string;
 };
 
-const USAGE = `Starts a Dopbase server with sample data for testing by hand.
+const USAGE = `Starts a Vault server with sample data for testing by hand.
 
   bun run test:e2e:sandbox [options]
 
@@ -318,7 +318,7 @@ async function main(): Promise<void> {
   console.log(
     [
       "",
-      "Dopbase sandbox is running.",
+      "Vault sandbox is running.",
       "",
       ...lines,
       "",

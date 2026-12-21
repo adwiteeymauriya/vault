@@ -67,7 +67,7 @@ pub struct ServerConfig {
   pub docs_enabled: bool,
   #[serde(skip)]
   pub web_ui_enabled: bool,
-  /// Ask GitHub whether a newer Dopbase release is out when the Status page
+  /// Ask GitHub whether a newer Vault release is out when the Status page
   /// is open, at most once a day. Off by default, so the server contacts GitHub only when
   /// asked to.
   #[serde(skip)]

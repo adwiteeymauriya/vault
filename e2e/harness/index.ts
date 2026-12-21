@@ -1,5 +1,5 @@
 // The e2e harness. A spec file starts with `const app = useServer()`, which
-// boots a fresh Dopbase server for that file and stops it afterwards, then
+// boots a fresh Vault server for that file and stops it afterwards, then
 // talks to it through `app.cli`, `app.api`, `app.make` and `app.signIn`.
 //
 //   import { test, expect, useServer, about, step } from "../harness/index.ts";

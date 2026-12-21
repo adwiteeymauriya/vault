@@ -1,5 +1,7 @@
-/** Where the Dopbase docs live. */
-export const DOCS_URL = "https://docs.dopbase.com";
+const PROJECT_URL = "https://github.com/adwiteeymauriya/vault";
 
-/** The docs section on turning server features such as SSO and RBAC on. */
-export const FEATURES_DOCS_URL = `${DOCS_URL}/self-hosting/operations#optional-features`;
+/** The current Vault source documentation. */
+export const DOCS_URL = `${PROJECT_URL}/tree/main/docs`;
+
+/** Server feature configuration, including SSO and RBAC. */
+export const FEATURES_DOCS_URL = `${PROJECT_URL}/blob/main/docs/self-hosting/operations.md#optional-features`;

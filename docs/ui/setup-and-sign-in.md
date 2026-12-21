@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: setup and sign in"
-description: "Set up a fresh Dopbase instance in the browser, create the protected root account, then sign in to the Admin UI and manage your sessions."
+description: "Set up a fresh Vault instance in the browser, create the protected root account, then sign in to the Admin UI and manage your sessions."
 ---
 
 # Setup and sign in
@@ -14,7 +14,7 @@ dopbase server start
 Fresh storage enters protected browser setup automatically. An initialized
 instance starts normally and shows Sign in.
 
-For startup without browser setup, supply `DOPBASE_ROOT_EMAIL`. Dopbase creates
+For startup without browser setup, supply `DOPBASE_ROOT_EMAIL`. Vault creates
 root on fresh storage, prints a generated password once, and continues serving.
 Sign in with those credentials. Existing instances ignore the bootstrap email.
 
@@ -95,7 +95,7 @@ with the master key remains the fallback. See [identity and tokens](/reference/i
 
 Sign in with the email and password you chose during setup, or the generated
 password returned by startup or explicit CLI setup. The page names the server
-you are signing in to, and its footer shows the Dopbase version.
+you are signing in to, and its footer shows the Vault version.
 
 - A wrong email or a wrong password shows the same message, so the page never
   reveals whether an account exists. From the second wrong try it says how many
@@ -108,7 +108,7 @@ you are signing in to, and its footer shows the Dopbase version.
   Use your password**.
 - **Forgot password?** and **Trouble signing in?** open a page that explains
   who can help: an admin resets your password from Users, and root uses
-  `dopbase admin reset-password` on the server. Dopbase doesn't send reset
+  `dopbase admin reset-password` on the server. Vault doesn't send reset
   emails.
 - If you followed a link to a specific page, signing in returns you there.
 
@@ -122,7 +122,7 @@ dopbase admin passcode root@dopbase.com
 ```
 
 It prints a passcode such as `GJZG-FLMT` and a link to `/launch`. Open the
-link in a browser and Dopbase signs that account in and opens **Projects**.
+link in a browser and Vault signs that account in and opens **Projects**.
 The passcode works once and expires after 60 seconds unless you pass
 `--ttl`. The page removes it from the address bar as soon as it loads.
 

@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: AI agents"
-description: "Add token-only accounts for bots and CI in Dopbase, give them access, create and replace their token, and change their owner in the Admin UI."
+description: "Add token-only accounts for bots and CI in Vault, give them access, create and replace their token, and change their owner in the Admin UI."
 ---
 
 # AI agents
@@ -71,7 +71,7 @@ in the list's **⋯** menu, and set:
 
 If the agent already has a token, a note says the new one replaces it.
 Creating the new token revokes the old one right away, so update wherever it
-is used. Dopbase shows the token once, with an `export DOPBASE_TOKEN=...` line
+is used. Vault shows the token once, with an `export DOPBASE_TOKEN=...` line
 and a `dopbase run` line for where it reaches. Copy it straight into a secret
 store, then choose **I've stored it**.
 

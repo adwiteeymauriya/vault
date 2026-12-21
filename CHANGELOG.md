@@ -2,6 +2,10 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.16 - 2026-12-21
+
+Vault has a new logo and consistent branding across the Admin UI, public sharing page, documentation, and CLI messages. The existing dopbase executable, API paths, configuration keys, and stored data remain compatible.
+
 ## 0.2.15 - 2026-12-21
 
 The Admin UI adds Public sharing and MCP setup under Integrations. Create a public link from entered text or a saved secret, choose an expiration and view limit, and revoke active links. MCP setup provides a server URL, scoped-token guidance and copyable client configuration. Existing MCP-created public links remain single-use. Back up the data directory and master key before upgrading.

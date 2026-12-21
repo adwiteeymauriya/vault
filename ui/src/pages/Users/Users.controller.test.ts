@@ -86,7 +86,7 @@ describe("useUsersController", () => {
       ]);
     });
 
-    it("marks a custom role apart from the ones Dopbase ships with", async () => {
+    it("marks a custom role apart from the ones Vault ships with", async () => {
       const c = await mountAs();
       expect(rowFor(c, "usr_reader")).toMatchObject({
         roleName: "Viewer",

@@ -1,4 +1,4 @@
-//! OpenID Connect relying party for single sign-on. Dopbase only talks to
+//! OpenID Connect relying party for single sign-on. Vault only talks to
 //! the provider here: discovery, the authorization redirect, and the code
 //! exchange. Provider tokens never leave this module; callers receive the
 //! verified identity and nothing else.

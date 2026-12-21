@@ -252,7 +252,7 @@ pub struct ChainReport {
   /// the chain cannot vouch for them, but they are not a failure.
   pub legacy: u64,
   /// Records with no chain position written after the chain existed. Any
-  /// such record was inserted outside Dopbase and fails verification.
+  /// such record was inserted outside Vault and fails verification.
   pub unsequenced: u64,
   /// Sequence number retention removed up to, when records were pruned.
   /// The surviving records continue the chain after it.

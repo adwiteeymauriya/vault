@@ -98,7 +98,7 @@ describe("useNoAccessController", () => {
     );
     expect(description.value).not.toContain("DOPBASE_");
     expect(docsUrl.value).toBe(
-      "https://docs.dopbase.com/self-hosting/operations#optional-features",
+      "https://github.com/adwiteeymauriya/vault/blob/main/docs/self-hosting/operations.md#optional-features",
     );
   });
 

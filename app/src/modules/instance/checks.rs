@@ -337,7 +337,7 @@ fn master_key(
   (result, health)
 }
 
-/// Space Dopbase takes: everything in the data directory, plus the database
+/// Space Vault takes: everything in the data directory, plus the database
 /// and its write-ahead log when they live somewhere else. `None` when the
 /// data directory can't be read.
 fn disk_usage(state: &AppState) -> Option<DiskHealth> {
@@ -401,9 +401,9 @@ fn audit_chain(audit: &AuditCheck) -> (Check, AuditLogHealth) {
       "The audit log chain is broken",
       match outcome.broken_seq {
         Some(seq) => format!(
-          "Record {seq} doesn't match the hash chain, so the log may have been changed outside Dopbase."
+          "Record {seq} doesn't match the hash chain, so the log may have been changed outside Vault."
         ),
-        None => "The log may have been changed outside Dopbase.".to_owned(),
+        None => "The log may have been changed outside Vault.".to_owned(),
       },
       now,
     )
@@ -889,7 +889,7 @@ fn version(
     Some(last) if last.update_available => check(
       "version.latest",
       CheckStatus::Tip,
-      format!("Dopbase {} is out", last.latest.trim_start_matches('v')),
+      format!("Vault {} is out", last.latest.trim_start_matches('v')),
       format!("This server runs {current}. Read the release notes before you upgrade."),
       last.checked_at,
     )

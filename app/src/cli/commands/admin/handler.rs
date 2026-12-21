@@ -66,7 +66,7 @@ async fn issue_passcode(
   // pointless. This command never takes the lock itself.
   if !crate::server::InstanceLock::is_held(&config.database_url)? {
     bail!(
-      "the Dopbase server isn't running for the instance in {}. Start it, then run this command again",
+      "the Vault server isn't running for the instance in {}. Start it, then run this command again",
       config.data_dir.display()
     );
   }
@@ -233,7 +233,7 @@ async fn factory_reset_offline(
   let _lock = crate::server::InstanceLock::acquire(&config.database_url)
     .map_err(|error| {
       anyhow::anyhow!(
-        "Dopbase must be fully stopped before factory reset. Stop every server using this instance.\n{error}"
+        "Vault must be fully stopped before factory reset. Stop every server using this instance.\n{error}"
       )
     })?
     .context("factory reset requires a file-backed SQLite database")?;
@@ -245,10 +245,10 @@ async fn factory_reset_offline(
       .fetch_optional(db.pool())
       .await?;
   let (root_email, root_password_hash) =
-    root.context("this instance does not have a Dopbase root account")?;
+    root.context("this instance does not have a Vault root account")?;
 
   output::print_warning(
-    "Factory reset removes the entire Dopbase data directory from its active location.",
+    "Factory reset removes the entire Vault data directory from its active location.",
   );
   eprintln!("Directory: {}", reset_target.display());
   eprintln!(
@@ -265,7 +265,7 @@ async fn factory_reset_offline(
   if no_backup {
     eprintln!("Keep an external backup of anything you need before continuing.");
   }
-  eprintln!("You must initialize Dopbase again after continuing.\n");
+  eprintln!("You must initialize Vault again after continuing.\n");
   let confirmation = prompt::text(
     &format!("Type {FACTORY_RESET_CONFIRMATION} to continue:"),
     crate::cli::CliCancelled::Confirmation,
@@ -306,7 +306,7 @@ pub fn complete_factory_reset(
   let archive_root = data_dir
     .file_name()
     .and_then(|name| name.to_str())
-    .context("Dopbase data directory does not have a valid UTF-8 name")?;
+    .context("Vault data directory does not have a valid UTF-8 name")?;
   let partial_archive = archive.with_file_name(format!(
     ".{}.partial",
     archive
@@ -323,7 +323,7 @@ pub fn complete_factory_reset(
 
   fs::rename(data_dir, &quarantine).with_context(|| {
     format!(
-      "failed to move Dopbase data directory {} to {}",
+      "failed to move Vault data directory {} to {}",
       data_dir.display(),
       quarantine.display()
     )
@@ -459,7 +459,7 @@ pub fn validate_factory_reset_target(
 ) -> Result<PathBuf> {
   if !data_dir.exists() || !database.is_file() {
     bail!(
-      "Factory reset is only available on the Dopbase server host. Run it on the host with the server stopped."
+      "Factory reset is only available on the Vault server host. Run it on the host with the server stopped."
     );
   }
   let target = data_dir
@@ -472,14 +472,14 @@ pub fn validate_factory_reset_target(
     bail!("refusing to reset a data directory that does not contain its database");
   }
   if target.parent().is_none() {
-    bail!("refusing to use the filesystem root as the Dopbase data directory");
+    bail!("refusing to use the filesystem root as the Vault data directory");
   }
   if std::env::home_dir().is_some_and(|home| target == home) {
-    bail!("refusing to use the home directory as the Dopbase data directory");
+    bail!("refusing to use the home directory as the Vault data directory");
   }
   let current = std::env::current_dir()?.canonicalize()?;
   if current.starts_with(&target) {
-    bail!("leave the Dopbase data directory before running factory reset");
+    bail!("leave the Vault data directory before running factory reset");
   }
   Ok(target)
 }
@@ -488,7 +488,7 @@ pub fn factory_reset_quarantine_path(data_dir: &Path) -> Result<PathBuf> {
   let name = data_dir
     .file_name()
     .and_then(|name| name.to_str())
-    .context("Dopbase data directory does not have a valid name")?;
+    .context("Vault data directory does not have a valid name")?;
   let timestamp = chrono::Utc::now().format("%Y%m%d%H%M%S");
   let path = data_dir.with_file_name(format!("{name}.factory-reset-{timestamp}"));
   if path.exists() {
@@ -527,7 +527,7 @@ async fn reset_password(
   let database = database_path(&config.database_url)?;
   if !database.is_file() {
     bail!(
-      "there's no Dopbase instance in {}. Pass --data-dir for the right one, or run this command on the machine or inside the container that hosts the server",
+      "there's no Vault instance in {}. Pass --data-dir for the right one, or run this command on the machine or inside the container that hosts the server",
       config.data_dir.display()
     );
   }
@@ -670,16 +670,16 @@ async fn reset_password_in(
 }
 
 /// Refuse a database this binary cannot safely write: one that isn't a
-/// Dopbase database, one from 0.1.x, one a newer version upgraded, or one
+/// Vault database, one from 0.1.x, one a newer version upgraded, or one
 /// whose baseline hasn't been applied yet.
 async fn check_schema(db: &crate::services::db::DbClient) -> Result<()> {
   use crate::services::db::{Generation, LEGACY_DATA_MESSAGE, MIGRATOR, generation};
   let mut connection = db.pool().acquire().await?;
   match generation(&mut connection).await? {
-    Generation::Empty => bail!("this database was never set up by Dopbase"),
+    Generation::Empty => bail!("this database was never set up by Vault"),
     Generation::Legacy => bail!(LEGACY_DATA_MESSAGE),
     Generation::Newer => {
-      bail!("a newer version of Dopbase upgraded this database. Run this command with that version")
+      bail!("a newer version of Vault upgraded this database. Run this command with that version")
     }
     Generation::Current => {}
   }

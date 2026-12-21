@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangleIcon, DopbaseIcon, MenuIcon } from "~/assets/icons";
+import { AlertTriangleIcon, VaultIcon, MenuIcon } from "~/assets/icons";
 import { DbButton, DbModal, DbSheet } from "~/components/ui";
 import ReauthModal from "~/components/app/ReauthModal.vue";
 import DashboardNav from "./DashboardNav.vue";
@@ -35,8 +35,8 @@ const {
     <!-- Narrow screens: top bar with the navigation behind a menu button -->
     <header
       class="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2.5 border-b border-line bg-panel pl-4 pr-1 lg:hidden">
-      <DopbaseIcon class="h-6 w-6 shrink-0" />
-      <p class="font-mono text-sm font-semibold text-ink-strong">Dopbase</p>
+      <VaultIcon class="h-6 w-6 shrink-0" />
+      <p class="font-mono text-sm font-semibold text-ink-strong">Vault</p>
       <button
         type="button"
         class="ml-auto flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-raised hover:text-ink-strong"
@@ -48,7 +48,7 @@ const {
       </button>
     </header>
 
-    <DbSheet :open="navOpen" title="Dopbase" @close="navOpen = false">
+    <DbSheet :open="navOpen" title="Vault" @close="navOpen = false">
       <DashboardNav
         :sections="sections"
         :active-page="activePage"
@@ -67,12 +67,12 @@ const {
       class="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-line-soft bg-panel lg:flex">
       <div class="flex items-center gap-2.5 px-4 pb-3 pt-4">
         <span class="flex h-8 w-8 shrink-0 items-center justify-center">
-          <DopbaseIcon class="h-7.5 w-7.5" />
+          <VaultIcon class="h-7.5 w-7.5" />
         </span>
         <div class="min-w-0">
           <p
             class="text-[15px] font-semibold leading-5 tracking-[-0.3px] text-ink-strong">
-            Dopbase
+            Vault
           </p>
           <p
             class="truncate font-mono text-sm leading-5.5 text-ink-faint"

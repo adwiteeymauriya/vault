@@ -1,11 +1,11 @@
 ---
 title: "Product status: what ships in latest version"
-description: "What ships in Dopbase latest version: the Rust server, CLI, Admin UI, REST API, and SQLite storage in one executable, plus current operational boundaries."
+description: "What ships in Vault latest version: the Rust server, CLI, Admin UI, REST API, and SQLite storage in one executable, plus current operational boundaries."
 ---
 
 # Product status
 
-Dopbase {{version}} is the current release. It includes the Rust server and
+Vault {{version}} is the current release. It includes the Rust server and
 CLI, the embedded Vue Admin UI, the REST API, generated OpenAPI and Swagger
 documentation, and SQLite storage in one executable.
 
@@ -72,7 +72,7 @@ runs the AMD64 build under emulation. Self-hosted operators remain responsible
 for TLS, network access, database backups, master-key storage, monitoring,
 upgrades, and incident response.
 
-Windows has no Unix file modes. A folder Dopbase creates there for its data or
+Windows has no Unix file modes. A folder Vault creates there for its data or
 for mounted secrets can only be opened by you, SYSTEM and Administrators; a
 folder that already exists keeps the access it has.
 `dopbase run --command` runs its string with `cmd /C`, and Ctrl+C or

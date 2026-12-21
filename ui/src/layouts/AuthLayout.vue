@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { BookIcon, DopbaseIcon } from "~/assets/icons";
+import { BookIcon, VaultIcon } from "~/assets/icons";
 import AuthArtwork from "~/layouts/artwork/AuthArtwork.vue";
 import { DOCS_URL } from "~/utils/docs";
 import { formatHosting } from "~/utils/format";
@@ -10,7 +10,7 @@ import { formatHosting } from "~/utils/format";
  *
  * Left: the logo, the form slot in the middle and the footer at the
  * bottom. The footer always ends with where the server runs and its
- * version, with Dopbase linking to dopbase.com; a page can put its own
+ * version, with Vault linking to its project repository; a page can put its own
  * note before that in the `footer` slot. Right: the turning dial, the
  * Documentation link and an `aside` slot that defaults to the headline.
  * A page's own aside fills the panel above the dial. The right side drops
@@ -21,7 +21,7 @@ const props = defineProps<{
   version?: string;
 }>();
 
-const SITE_URL = "https://dopbase.com";
+const SITE_URL = "https://github.com/adwiteeymauriya/vault";
 
 /** `Secure cloud` or `Self-hosted`. */
 const hosting = formatHosting(window.location.hostname);
@@ -36,8 +36,8 @@ const shownVersion = computed(() => props.version || __APP_VERSION__);
       data-testid="auth-form-column">
       <div class="mx-auto flex w-full max-w-[432px] flex-1 flex-col">
         <div class="flex items-center gap-2">
-          <DopbaseIcon class="h-6 w-6 shrink-0" />
-          <span class="text-[15px] font-semibold text-ink-strong">Dopbase</span>
+          <VaultIcon class="h-6 w-6 shrink-0" />
+          <span class="text-[15px] font-semibold text-ink-strong">Vault</span>
         </div>
 
         <main class="flex flex-1 items-center py-10">
@@ -56,7 +56,7 @@ const shownVersion = computed(() => props.version || __APP_VERSION__);
               :href="SITE_URL"
               class="underline-offset-4 hover:text-ink-strong hover:underline"
               data-testid="auth-site-link"
-              >Dopbase</a
+              >Vault</a
             >
             {{ shownVersion }}
           </span>
@@ -91,7 +91,7 @@ const shownVersion = computed(() => props.version || __APP_VERSION__);
           <div class="max-w-xl" data-testid="auth-headline">
             <p
               class="font-mono text-xs font-medium uppercase tracking-[0.14em] text-brand-mark">
-              Dopbase Vault
+              Vault
             </p>
             <h2
               class="mt-4 text-3xl font-normal leading-tight tracking-tight text-ink-strong xl:text-4xl">
@@ -100,10 +100,10 @@ const shownVersion = computed(() => props.version || __APP_VERSION__);
                 class="rounded-[3px] bg-brand-mark px-1.5 text-canvas [box-decoration-break:clone]"
                 >Your control</mark
               ><br />
-              Secure by design for human and agents
+              For developers and their agents
             </h2>
             <p class="mt-5 text-[15px] text-ink-muted">
-              End-to-end encryption ensures your credentials stay private.
+              Store, organize, and share secrets from a server you control.
             </p>
           </div>
         </div>

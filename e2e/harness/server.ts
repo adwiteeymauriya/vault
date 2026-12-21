@@ -1,4 +1,4 @@
-// Starts a real Dopbase server for end-to-end tests and runs the CLI against
+// Starts a real Vault server for end-to-end tests and runs the CLI against
 // it. A fresh data dir, the setup token from the server log, then
 // POST /api/v1/bootstrap/admin to claim root.
 //
@@ -75,7 +75,7 @@ export function binaryPath(): string {
 
 // Windows programs need these to start at all: without SystemRoot, Winsock
 // fails and neither the server nor the CLI can open a socket. None of them
-// carries Dopbase settings.
+// carries Vault settings.
 const WINDOWS_SYSTEM_NAMES = [
   "SystemRoot",
   "SystemDrive",

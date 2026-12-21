@@ -79,7 +79,7 @@ test(
     );
     await step("It can't reach the server and keeps the old one", async () => {
       expect(unreachable.stderr).toContain(
-        `Could not connect to Dopbase at http://127.0.0.1:${deadPort}`,
+        `Could not connect to Vault at http://127.0.0.1:${deadPort}`,
       );
       const after = await app.cliRaw(["--json", "status"], { env }).json();
       expect(after.server).toBe(app.url);
@@ -404,7 +404,7 @@ test(
     );
     await step("It asks for a token beginning with dbs_", async () => {
       expect(malformed.stderr).toContain(
-        "Enter a Dopbase runner token beginning with dbs_.",
+        "Enter a Vault runner token beginning with dbs_.",
       );
     });
     const shadowed = await step(
@@ -628,7 +628,7 @@ test(
     );
     await step("It says it could not connect and asks nothing", async () => {
       expect(login.code).not.toBe(0);
-      expect(login.output).toContain(`Could not connect to Dopbase at ${down}`);
+      expect(login.output).toContain(`Could not connect to Vault at ${down}`);
       expect(login.output).not.toContain("Email:");
     });
     const listed = await step(
@@ -641,9 +641,7 @@ test(
           .fails(),
     );
     await step("It names the connection, not the credential", async () => {
-      expect(listed.stderr).toContain(
-        `Could not connect to Dopbase at ${down}`,
-      );
+      expect(listed.stderr).toContain(`Could not connect to Vault at ${down}`);
       expect(listed.stderr).not.toContain("the token in DOPBASE_TOKEN");
     });
     const refused = await step(

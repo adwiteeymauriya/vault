@@ -119,7 +119,7 @@ test(
       "The notice on stderr says no server was started, and stdout is empty",
       async () => {
         expect(background.stderr).toMatch(
-          /^Info: Dopbase no longer runs the server in the background\./,
+          /^Info: Vault no longer runs the server in the background\./,
         );
         expect(background.stderr.trimEnd()).toMatch(/No server was started\.$/);
         expect(background.stdout).toBe("");

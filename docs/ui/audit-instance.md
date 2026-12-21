@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: audit log and instance status"
-description: "Review what happened on your Dopbase server with the audit log and monitor instance status in the Admin UI."
+description: "Review what happened on your Vault server with the audit log and monitor instance status in the Admin UI."
 ---
 
 # Audit and instance status
@@ -20,7 +20,7 @@ Everyone can open the Audit log page. What it lists depends on your role:
 
 The line under the page title says which applies to you.
 
-Dopbase records sensitive actions such as secret changes, imports, exports,
+Vault records sensitive actions such as secret changes, imports, exports,
 reveals, token creation and revocation, deletions, and sign-ins. The page lists
 them newest first, twenty-five at a time, with **Load more** for the next page.
 Each row shows when it happened, the action, who did it (with a tag when it

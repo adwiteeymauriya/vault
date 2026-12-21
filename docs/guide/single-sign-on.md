@@ -5,11 +5,11 @@ description: "Let people sign in to the Admin UI with Google, Microsoft Entra ID
 
 # Single sign-on
 
-Dopbase can sign people in through an OpenID Connect identity provider such as
+Vault can sign people in through an OpenID Connect identity provider such as
 Google, Microsoft Entra ID, Okta, Auth0, Amazon Cognito, Clerk, Supabase,
 Keycloak, Authentik, Rauthy, or Zitadel.
 Accounts still come from the Users page. Single sign-on only signs in people
-who already have a Dopbase account; it never creates one.
+who already have a Vault account; it never creates one.
 
 ## Before you start
 
@@ -22,9 +22,9 @@ HTTPS public URL.
 
 ### Why the public URL must be HTTPS
 
-The provider sends each person back to Dopbase with a one-time sign-in code in
+The provider sends each person back to Vault with a one-time sign-in code in
 the URL. Over plain HTTP anyone on the network path could read that code, so
-Dopbase refuses to set up, test, or use single sign-on unless its public URL
+Vault refuses to set up, test, or use single sign-on unless its public URL
 starts with `https://`. The settings page explains this and keeps its fields
 locked until the URL is fixed.
 
@@ -53,7 +53,7 @@ Use a patched Pocket ID release (at least 2.12.0 for the email-verification fix)
    flow and has a client secret. Add the redirect URI shown on the page, for
    example `https://example.dopbase.dev/api/v1/auth/sso/callback`, and allow
    the `openid`, `email`, and `profile` scopes.
-3. Back in Dopbase, choose the provider and enter the issuer URL, client ID,
+3. Back in Vault, choose the provider and enter the issuer URL, client ID,
    and client secret. Saving reads the provider's discovery document first, so
    a wrong issuer URL fails right away.
 4. Select **Test sign-in**. You sign in at the provider and return to the
@@ -84,11 +84,11 @@ until root runs another test sign-in.
 | Other providers    | The `issuer` value in the provider's `/.well-known/openid-configuration` |
 
 Issuers must match exactly. If the discovery document only works with or
-without a trailing slash, Dopbase stores the form the provider publishes.
+without a trailing slash, Vault stores the form the provider publishes.
 
 If your provider isn't in the list, choose **Other OpenID Connect provider**.
 It works with any provider that publishes a discovery document. The list
-itself comes from a file in the Dopbase source, and `CONTRIBUTING.md` explains
+itself comes from a file in the Vault source, and `CONTRIBUTING.md` explains
 how to add an entry.
 
 A few providers need one setting first:
@@ -98,7 +98,7 @@ A few providers need one setting first:
   `openid`, `email`, and `profile` scopes.
 - Clerk: add an OAuth application in the Clerk dashboard.
 - Supabase: turn on the OAuth 2.1 server, which is in beta, and switch the
-  project to asymmetric JWT signing keys (RS256 or ES256). Dopbase does not
+  project to asymmetric JWT signing keys (RS256 or ES256). Vault does not
   accept HS256-signed tokens.
 
 Firebase Authentication cannot be used: it signs people in to your own apps
@@ -107,33 +107,33 @@ people sign in with Google through Firebase, choose the Google preset.
 
 ## How sign-ins find an account
 
-The first time someone signs in, Dopbase looks for an account with the same
+The first time someone signs in, Vault looks for an account with the same
 email. It links the provider identity to that account only if the provider
 marks the email as verified and the account is an active person. Root is never
 linked by email; it is linked by the test sign-in. AI agents never sign in, so
 they never link.
 
-After the first link, Dopbase recognizes the person by the provider's subject
+After the first link, Vault recognizes the person by the provider's subject
 identifier and ignores the email. If the email changes at the provider, the
 person still reaches the same account, and nobody else can claim it by taking
 the old address.
 
-Dopbase refuses a sign-in whose email has no account. Create the account on the
+Vault refuses a sign-in whose email has no account. Create the account on the
 Users page first. When a provider does not verify emails, the person can sign
 in with their password and link single sign-on from the Account page. Do this
 before you require single sign-on, which turns that password off.
 
 ### Who can sign in
 
-The Users page decides who can sign in. Dopbase has no sign-up page and sends
+The Users page decides who can sign in. Vault has no sign-up page and sends
 no invitations. An administrator adds each person by email, and only those
 emails get through. Signing in at the provider never creates an account, so
-Dopbase has no setting to limit sign-in by email domain: the list of accounts
+Vault has no setting to limit sign-in by email domain: the list of accounts
 is already narrower than any domain rule. An address outside your company's
 domain also works, as long as an administrator added it.
 
-The provider still decides who can reach the Dopbase sign-in at all. To turn
-away everyone outside your organization before they get to Dopbase, set it up
+The provider still decides who can reach the Vault sign-in at all. To turn
+away everyone outside your organization before they get to Vault, set it up
 there:
 
 - Google: set the app's audience to **Internal**. See
@@ -141,17 +141,17 @@ there:
 - Microsoft Entra ID: the issuer URL with your tenant ID already limits sign-in
   to your tenant.
 - Okta, Keycloak, and most other providers: assign the application only to the
-  users or groups who need Dopbase.
+  users or groups who need Vault.
 
-This matters for the first sign-in, which links by email. Dopbase trusts the
+This matters for the first sign-in, which links by email. Vault trusts the
 provider's word that the email belongs to the person. With Google's
 **External** audience, a personal Google account set up with a work address
-counts as verified, so it can link to the Dopbase account with that address if
+counts as verified, so it can link to the Vault account with that address if
 nothing is linked to it yet. If your company uses Google Workspace, choose
 **Internal** so only accounts your organization manages can link.
 
 Removing someone at the provider stops new sign-ins through it, but their
-Dopbase sessions and personal tokens keep working, and so does their password
+Vault sessions and personal tokens keep working, and so does their password
 if they have one. When someone leaves, disable or delete their account on the
 Users page too.
 
@@ -159,7 +159,7 @@ Users page too.
 
 Entra does not send `email_verified`, and users in other tenants can set an
 email claim to any address. Use the issuer URL that contains your tenant ID.
-Dopbase links an Entra account by email only when the ID token carries the
+Vault links an Entra account by email only when the ID token carries the
 `xms_edov` claim, which says your tenant owns the email's domain. Add
 `xms_edov` as an optional claim in the app registration's token configuration,
 or ask people to link from the Account page.
@@ -193,13 +193,13 @@ when the provider is down.
 
 When `reauth_interval_minutes` is enabled, revealing or exporting secrets,
 managing users, and creating personal tokens ask you to confirm it's you. An
-account linked to single sign-on can confirm at the provider: Dopbase opens a
+account linked to single sign-on can confirm at the provider: Vault opens a
 new tab that asks the provider for a fresh sign-in. When the provider returns
-`auth_time`, Dopbase checks that it is newer than the request and rejects older
+`auth_time`, Vault checks that it is newer than the request and rejects older
 reused sessions. Accounts without a password confirm only this way, and so does
 everyone except root while single sign-on is required.
 
-Dopbase sends `max_age=0`, and `prompt=login` for every preset except Google,
+Vault sends `max_age=0`, and `prompt=login` for every preset except Google,
 which rejects it.
 
 ## The CLI
@@ -234,7 +234,7 @@ their account when the new provider reports the same email as verified, and
 later sign-ins match the new subject identifier.
 
 Until you turn it back on, accounts without a password cannot sign in. If
-someone's email at the new provider differs from their Dopbase email, or isn't
+someone's email at the new provider differs from their Vault email, or isn't
 verified, their sign-in is refused. Set them a password on the Users page so
 they can sign in and link from the Account page.
 
@@ -256,7 +256,7 @@ Users page first.
 - Sign-ins use the authorization code flow with PKCE. The `state` value is tied
   to the browser that started the sign-in, so a callback URL opened in another
   browser is refused, and the ID token's nonce must match.
-- Dopbase accepts only asymmetric ID token signatures (RSA, ECDSA, and EdDSA)
+- Vault accepts only asymmetric ID token signatures (RSA, ECDSA, and EdDSA)
   and checks the issuer, audience, and expiry. It refetches the provider's keys
   once when a token names a key it has not seen.
 - Provider access and refresh tokens are discarded after the sign-in. The

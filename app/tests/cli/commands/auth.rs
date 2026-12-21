@@ -103,7 +103,7 @@ async fn login_reports_a_server_that_is_down_instead_of_asking_for_a_password() 
   let status = terminal.finish();
   assert!(!status.success());
   assert!(
-    terminal.transcript.contains("Could not connect to Dopbase"),
+    terminal.transcript.contains("Could not connect to Vault"),
     "{}",
     terminal.transcript
   );
@@ -286,7 +286,7 @@ async fn login_and_logout_stop_while_dopbase_token_is_set() {
   assert_eq!(result.status.code(), Some(1));
   failure(
     &result,
-    "DOPBASE_TOKEN is set, so Dopbase signs in with that token",
+    "DOPBASE_TOKEN is set, so Vault signs in with that token",
   );
   // The suggested command keeps the --data-dir this logout was given. On
   // Windows it is PowerShell, and a path, which always holds `\`, is quoted.
@@ -338,7 +338,7 @@ async fn login_and_logout_stop_while_dopbase_token_is_set() {
     assert_eq!(result.status.code(), Some(1), "{arguments:?}");
     failure(
       &result,
-      "DOPBASE_TOKEN is set, so Dopbase would ignore a saved login",
+      "DOPBASE_TOKEN is set, so Vault would ignore a saved login",
     );
     assert!(
       !String::from_utf8_lossy(&result.stderr).contains("requires a terminal"),

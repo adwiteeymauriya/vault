@@ -318,7 +318,7 @@ function chooseKeyFile(): void {
       <div class="flex flex-col gap-4">
         <p class="text-sm text-ink-muted">
           Upload an encrypted
-          <code class="font-mono text-ink-strong">.dop</code> backup. Dopbase
+          <code class="font-mono text-ink-strong">.dop</code> backup. Vault
           checks it can be decrypted before adding it to the list.
         </p>
 
@@ -351,9 +351,8 @@ function chooseKeyFile(): void {
             Master key from another server (optional)
           </p>
           <p class="mt-0.5 text-sm text-ink-muted">
-            If another Dopbase server made this backup, add its master key.
-            Dopbase re-encrypts the backup with this server's key, which stays
-            the same.
+            If another Vault server made this backup, add its master key. Vault
+            re-encrypts the backup with this server's key, which stays the same.
           </p>
           <input
             ref="keyFileInputRef"

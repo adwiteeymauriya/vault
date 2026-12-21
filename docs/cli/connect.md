@@ -1,13 +1,13 @@
 ---
 title: "Connect the CLI to a server"
-description: "Select the Dopbase server used by later client commands with dopbase connect, including the localhost default."
+description: "Select the Vault server used by later client commands with dopbase connect, including the localhost default."
 ---
 
 # `dopbase connect`
 
 `dopbase connect` selects the server used by later client commands.
 
-When no server has been selected, Dopbase uses the local default automatically:
+When no server has been selected, Vault uses the local default automatically:
 
 ```text
 http://localhost:8840
@@ -31,7 +31,7 @@ dopbase connect http://dopbase.internal.example
 dopbase connect 192.168.1.20:8840
 ```
 
-The command normalizes the URL and verifies that it is a compatible Dopbase
+The command normalizes the URL and verifies that it is a compatible Vault
 server before changing machine-global state. If validation fails, the previous
 server and credential remain active. The one exception is this machine's own
 instance, covered under [Return to the local server](#return-to-the-local-server).
@@ -44,7 +44,7 @@ scheme when an IP address uses HTTPS.
 The CLI prints a warning before contacting any server over HTTP because login
 credentials and secrets are not protected by transport encryption. Use HTTPS
 whenever possible. The client does not follow redirects, so the configured
-server must be the final Dopbase URL.
+server must be the final Vault URL.
 
 Invalid hosts, malformed IP addresses, unsupported schemes, and ports outside
 1 to 65535 are rejected before a network request. Each validation error shows
@@ -53,7 +53,7 @@ error instead, while a reachable non-Dopbase server reports a compatibility
 error.
 
 An actual server change requires a yes/no confirmation. The warning identifies
-the current and destination endpoints and explains that Dopbase will clear the
+the current and destination endpoints and explains that Vault will clear the
 saved default project and environment, which belong to the old server. Your
 login for each server stays saved, so switching back doesn't mean signing in
 again.
@@ -90,13 +90,13 @@ dopbase login
 `local` means this machine's own instance: the server configured in the same
 data directory, at its public URL. That is `http://localhost:8840` unless
 `server.toml` or `DOPBASE_PUBLIC_URL` sets another one. On the default URL,
-Dopbase removes the configured server override and returns to the implicit
+Vault removes the configured server override and returns to the implicit
 local default. Any other public URL is saved as the active server. When no
 server is saved and the default URL already reaches this instance, `local`
 leaves things as they are and keeps your CLI session.
 
 The local server doesn't have to be running. If its URL refuses the
-connection, Dopbase still switches after confirmation and tells you to start
+connection, Vault still switches after confirmation and tells you to start
 it. A DNS or TLS failure still stops the switch, since it doesn't mean the
 server is stopped:
 
@@ -108,8 +108,8 @@ dopbase login
 
 The same applies when you pass your own instance's URL instead of `local`,
 as long as the data directory holds its database. If something else answers
-at that URL and it isn't a compatible Dopbase server, the switch is refused.
-Every other server must be reachable before Dopbase saves it.
+at that URL and it isn't a compatible Vault server, the switch is refused.
+Every other server must be reachable before Vault saves it.
 
 `DOPBASE_SERVER` must be unset before changing the saved server. Otherwise, its
 environment override would remain active instead of the newly selected server.
@@ -126,7 +126,7 @@ client and REST model as a self-hosted server.
 
 ## Machine-global state
 
-The selected server is stored in the user's global Dopbase configuration.
+The selected server is stored in the user's global Vault configuration.
 Logins are stored separately, one encrypted file per server. An optional
 default project and environment are saved for this server only.
 
@@ -141,6 +141,6 @@ for the file format, precedence rules, and multi-instance behavior.
 ## Safety behavior
 
 Once a remote server is configured, an outage causes client commands to fail.
-Dopbase does not silently switch to localhost, another self-hosted server, or
+Vault does not silently switch to localhost, another self-hosted server, or
 Cloud. The implicit local default applies only when no server is configured or
 overridden.

@@ -1,11 +1,11 @@
 ---
 title: "Admin UI overview"
-description: "The Dopbase Admin UI is the browser interface for a self-hosted server, embedded in the same executable with nothing extra to install."
+description: "The Vault Admin UI is the browser interface for a self-hosted server, embedded in the same executable with nothing extra to install."
 ---
 
 # Admin UI
 
-The Admin UI is the browser interface for a Dopbase server. It ships inside the
+The Admin UI is the browser interface for a Vault server. It ships inside the
 same `dopbase` executable, so there is nothing extra to install or deploy. Start
 the server and open it:
 

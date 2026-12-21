@@ -1110,7 +1110,7 @@ describe("useSecretsPanelController — error paths", () => {
         );
         return c.reveal("DATABASE_URL");
       },
-      /^Cannot reach the Dopbase server\.$/,
+      /^Cannot reach the Vault server\.$/,
     ],
     [
       "a copy that fails",

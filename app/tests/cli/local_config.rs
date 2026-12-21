@@ -33,7 +33,7 @@ fn default_environment_is_saved_for_the_saved_server() {
 
   assert!(!save_default_environment(&server, "billing", "staging").unwrap());
   let contents = std::fs::read_to_string(&server.config_path).unwrap();
-  assert!(contents.starts_with("# Dopbase client configuration\n"));
+  assert!(contents.starts_with("# Vault client configuration\n"));
   assert!(contents.contains("# Saved client settings\n"));
   assert_eq!(
     read(&server.config_path).unwrap(),
@@ -103,10 +103,7 @@ fn clearing_only_removes_the_active_servers_default() {
 
   assert!(clear_default_environment(&server).unwrap());
   let contents = std::fs::read_to_string(&server.config_path).unwrap();
-  assert_eq!(
-    contents.matches("# Dopbase client configuration").count(),
-    1
-  );
+  assert_eq!(contents.matches("# Vault client configuration").count(), 1);
   assert_eq!(contents.matches("# Saved client settings").count(), 1);
   assert!(read(&server.config_path).unwrap().environment.is_none());
 }

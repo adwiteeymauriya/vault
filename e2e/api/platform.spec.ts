@@ -61,7 +61,7 @@ test(
         const res = await request.get(path);
         expect(res.status()).toBe(200);
         expect(res.headers()["content-type"]).toContain("text/html");
-        expect(await res.text()).toContain("<title>Dopbase Console</title>");
+        expect(await res.text()).toContain("<title>Vault Admin UI</title>");
       });
     }
     await step(

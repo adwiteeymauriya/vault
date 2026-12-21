@@ -2,7 +2,7 @@
 import { computed } from "vue";
 
 /**
- * DbSwitch is a 41×24 pill toggle with a round white knob and Dopbase
+ * DbSwitch is a 41×24 pill toggle with a round white knob and Vault
  * purple active state. A visually hidden native checkbox keeps keyboard,
  * focus, and a11y behavior. The track and knob are presentation bound to
  * the model value. With `loading`, the change is on its way: the knob sits

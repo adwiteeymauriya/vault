@@ -230,10 +230,7 @@ async fn a_failing_server_is_reported_as_that_and_not_as_a_bad_credential() {
   assert!(!String::from_utf8_lossy(&result.stderr).contains("the token in DOPBASE_TOKEN"));
 
   let result = run("http://127.0.0.1:1".into()).await;
-  failure(
-    &result,
-    "Could not connect to Dopbase at http://127.0.0.1:1",
-  );
+  failure(&result, "Could not connect to Vault at http://127.0.0.1:1");
   assert!(!String::from_utf8_lossy(&result.stderr).contains("the token in DOPBASE_TOKEN"));
 
   // A credential the server refuses still reads as one, and an unknown

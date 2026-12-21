@@ -2,12 +2,12 @@
 //!
 //! `-- <command>` is a program and its arguments, as typed. `--command` is
 //! one string for a shell, so `$NAME`, `&&` and pipes work inside it: the
-//! shell reads the line after Dopbase has put the secrets in its
-//! environment. Dopbase never puts a secret value into the string itself.
+//! shell reads the line after Vault has put the secrets in its
+//! environment. Vault never puts a secret value into the string itself.
 //!
 //! The shell is the one `SHELL` names when that is a shell known to take
 //! `-c` the way `sh` does, the same list Doppler uses, and `sh` otherwise.
-//! `SHELL` is read from Dopbase's own environment. Stored secrets only ever
+//! `SHELL` is read from Vault's own environment. Stored secrets only ever
 //! reach the child, so a secret named `SHELL` can't pick the program.
 
 use std::{collections::HashMap, ffi::OsStr};
@@ -160,7 +160,7 @@ impl Launch {
         let (program, rest) = arguments
           .split_first()
           .context("run requires a child command")?;
-        // Dopbase's own PATH picks the program, as SHELL picks the shell,
+        // Vault's own PATH picks the program, as SHELL picks the shell,
         // so a stored secret named PATH can't.
         #[cfg(windows)]
         let mut command = match crate::utils::executable::find_on_path(

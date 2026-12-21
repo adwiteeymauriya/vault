@@ -16,9 +16,9 @@ use std::{
   time::Duration,
 };
 
-const LOGIN_WITH_ENV_TOKEN: &str = "DOPBASE_TOKEN is set, so Dopbase would ignore a saved login. \
+const LOGIN_WITH_ENV_TOKEN: &str = "DOPBASE_TOKEN is set, so Vault would ignore a saved login. \
 Unset DOPBASE_TOKEN, then run dopbase login again.";
-const LOGOUT_WITH_ENV_TOKEN: &str = "DOPBASE_TOKEN is set, so Dopbase signs in with that token, \
+const LOGOUT_WITH_ENV_TOKEN: &str = "DOPBASE_TOKEN is set, so Vault signs in with that token, \
 not a saved login. Unset DOPBASE_TOKEN to stop using it.";
 /// Logout can't tell whether a saved token was already revoked, so these
 /// notes only say how to revoke it, never that it still works.

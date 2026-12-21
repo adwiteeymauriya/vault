@@ -13,7 +13,7 @@ use crate::{
   utils::version::{self, Version},
 };
 
-/// The version a Dopbase CLI sent, or `None` for any other caller.
+/// The version a Vault CLI sent, or `None` for any other caller.
 pub fn cli_version(user_agent: Option<&str>) -> Option<Version> {
   let rest = user_agent?.strip_prefix("dopbase/")?;
   version::parse(rest.split_whitespace().next()?)
@@ -53,7 +53,7 @@ pub fn upgrade_message(
   found: Version,
 ) -> String {
   format!(
-    "This server needs Dopbase CLI {} or newer, and this one is {}. Run dopbase update to see how to update it.",
+    "This server needs Vault CLI {} or newer, and this one is {}. Run dopbase update to see how to update it.",
     version::display(min),
     version::display(found)
   )

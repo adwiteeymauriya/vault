@@ -49,7 +49,7 @@ pub enum AdminCommand {
   },
   /// Remove a local instance from the server machine.
   ///
-  /// Removes the entire Dopbase data directory from its active location. A ZIP
+  /// Removes the entire Vault data directory from its active location. A ZIP
   /// backup is created first unless --no-backup is passed. The server must be
   /// stopped and an interactive root password confirmation is required. It
   /// refuses when this CLI is connected to a different server.

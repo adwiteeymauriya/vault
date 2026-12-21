@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { CheckIcon, DopbaseIcon } from "~/assets/icons";
+import { CheckIcon, VaultIcon } from "~/assets/icons";
 
 /**
  * SetupSteps — the setup checklist beside the form: which step this is and
@@ -42,7 +42,7 @@ function state(index: number): "done" | "current" | "next" {
   <div class="relative flex flex-1 flex-col px-20 pb-12 pt-24">
     <!-- Sized and placed as in the Figma frame: 521px wide, hanging off the
          bottom-right corner, which the aside's overflow-hidden crops. -->
-    <DopbaseIcon
+    <VaultIcon
       class="pointer-events-none absolute -bottom-[259px] -right-[171px] w-[521px] opacity-90"
       data-testid="setup-brand-mark" />
     <p class="relative text-[17px] font-medium text-ink-strong">

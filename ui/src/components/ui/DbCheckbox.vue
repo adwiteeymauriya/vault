@@ -3,7 +3,7 @@ import { CheckIcon } from "~/assets/icons";
 
 /**
  * DbCheckbox is a 20px box with a 2px keyline, check mark, focus halo,
- * and Dopbase purple active state. A visually hidden native input keeps
+ * and Vault purple active state. A visually hidden native input keeps
  * keyboard and a11y behavior. `indeterminate` shows a dash, for a "select
  * all" box when only some rows are chosen. Without a visible `label`, pass
  * `ariaLabel` so screen readers can name it.

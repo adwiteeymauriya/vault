@@ -28,14 +28,14 @@ pub struct LoginArgs {
   /// Save a runner or personal token instead of signing in with email and
   /// password.
   ///
-  /// In a terminal, Dopbase prompts for the token without echoing it. When
-  /// standard input is piped, Dopbase reads the token from standard input.
+  /// In a terminal, Vault prompts for the token without echoing it. When
+  /// standard input is piped, Vault reads the token from standard input.
   #[arg(long)]
   pub token: bool,
 
   /// Approve the login in the Admin UI instead of typing a password here.
   ///
-  /// Dopbase prints a link and a short code, then waits until you open the
+  /// Vault prints a link and a short code, then waits until you open the
   /// link, sign in, and approve the code. Copy the link into any browser,
   /// including one on another machine.
   #[arg(long, conflicts_with_all = ["token", "password"])]

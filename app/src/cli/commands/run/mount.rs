@@ -7,7 +7,7 @@
 //! reads the path from `$KEY`. A binary file secret is decoded first.
 //!
 //! A plain `dopbase run` replaces itself with the command. A mounted run
-//! can't, because something has to delete the files afterwards, so Dopbase
+//! can't, because something has to delete the files afterwards, so Vault
 //! stays alive as the parent, passes the terminal through, and exits with
 //! the command's exit code. `supervise` decides how signals reach it.
 //!

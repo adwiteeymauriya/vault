@@ -33,7 +33,7 @@ The page shows:
 ## Creating a backup
 
 1. Choose **Create backup**.
-2. Optionally enter a name prefix (e.g. `pre-v2-deploy`). Left blank, Dopbase
+2. Optionally enter a name prefix (e.g. `pre-v2-deploy`). Left blank, Vault
    generates a timestamped name (`dopbase_backup_YYYYMMDD_HHMMSS.dop`).
 3. Confirm.
 
@@ -43,7 +43,7 @@ server backups directory. The new backup appears in the list right away.
 
 ## Downloading the master encryption key
 
-Every Dopbase instance generates a 32-byte master encryption key stored at
+Every Vault instance generates a 32-byte master encryption key stored at
 `~/.dopbase/master.key`. This key encrypts all `.dop` backup containers and
 derives the keys that protect stored project secrets.
 
@@ -54,7 +54,7 @@ manager or vault, not on the server. The recovery kit saved during
 [setup](./setup-and-sign-in#save-the-recovery-kit) holds the same key in hex.
 
 > [!IMPORTANT]
-> To restore a `.dop` backup on a new or different Dopbase server, the matching
+> To restore a `.dop` backup on a new or different Vault server, the matching
 > master key is required. Without it, the new server cannot decrypt the backup
 > or the secrets stored within it.
 
@@ -74,7 +74,7 @@ You can upload `.dop` files downloaded earlier or moved from another server:
    `master.key` file or the 64-character hex key.
 4. Confirm.
 
-Dopbase checks the archive's authentication tag with the given master key, or
+Vault checks the archive's authentication tag with the given master key, or
 this server's, before adding it to the list. Corrupted, modified, or
 incompatible backups are rejected.
 
@@ -92,7 +92,7 @@ During restoration:
 - The server acquires an exclusive write lock on the database.
 - Existing database tables are replaced with the snapshot data.
 - Any outstanding schema migrations are executed automatically.
-- If a cross-server master key was supplied, Dopbase re-keys the restored secret
+- If a cross-server master key was supplied, Vault re-keys the restored secret
   metadata to the target server's existing `master.key` without replacing it.
 - An audit record (`backup.restored`) is written to the audit log.
 
@@ -113,7 +113,7 @@ the same protected setup flow. Explicit `server setup --web` remains useful
 when an email is set or the web UI is disabled. During restoration, avoid
 automatic root creation so the backup supplies the original accounts.
 
-When initializing a brand-new Dopbase instance, start the existing web setup
+When initializing a brand-new Vault instance, start the existing web setup
 listener with `dopbase server setup --web`. It prints a setup link and token.
 
 1. Open the setup link in your browser.

@@ -1,5 +1,7 @@
 # Vault
 
+<img src="ui/public/vault-logo.png" alt="Vault logo" width="96" />
+
 Vault is an independent secrets manager based on [Dopbase 0.2.5](https://github.com/dophq/dopbase/commit/10463d71dd9413ba896249debb07ef68155a40e3). It keeps the `dopbase` executable, API, configuration and database compatibility. Releases and container images come from this repository.
 
 ## Use a folder

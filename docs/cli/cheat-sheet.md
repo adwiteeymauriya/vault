@@ -1,6 +1,6 @@
 ---
 title: "CLI cheat sheet: commands and options"
-description: "Every Dopbase CLI command and option on one page, with short examples for servers, projects, environments, secrets, tokens, and backups."
+description: "Every Vault CLI command and option on one page, with short examples for servers, projects, environments, secrets, tokens, and backups."
 pageClass: cli-cheat-sheet
 ---
 
@@ -17,10 +17,10 @@ option when it does not apply, such as `--server` with a local server command.
 | Option                  | What it does                                                                           | Example                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `--server <SERVER>`     | Use this server for one client command instead of the saved server or `DOPBASE_SERVER` | `dopbase --server https://example.dopbase.dev project list` |
-| `--data-dir <DIR>`      | Use another directory for Dopbase state and configuration                              | `dopbase --data-dir /srv/dopbase server status`             |
+| `--data-dir <DIR>`      | Use another directory for Vault state and configuration                                | `dopbase --data-dir /srv/dopbase server status`             |
 | `--json`                | Print machine-readable JSON where the command supports it                              | `dopbase --json project list`                               |
 | `-h`, `--help`          | Show help for the current command                                                      | `dopbase secret set --help`                                 |
-| `-v`, `-V`, `--version` | Show the installed Dopbase version                                                     | `dopbase -v`                                                |
+| `-v`, `-V`, `--version` | Show the installed Vault version                                                       | `dopbase -v`                                                |
 
 The built-in help command accepts the same command path. For example,
 `dopbase help secret set` shows the usage, argument descriptions, options, and

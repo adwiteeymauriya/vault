@@ -149,7 +149,7 @@ struct RemovedInfo<'a> {
   message: &'a str,
   #[serde(skip_serializing_if = "Option::is_none")]
   replacement: Option<&'a str>,
-  /// A server an older Dopbase started in the background, still running.
+  /// A server an older Vault started in the background, still running.
   #[serde(skip_serializing_if = "Option::is_none")]
   running_pid: Option<u32>,
 }

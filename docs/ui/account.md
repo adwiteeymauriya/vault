@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: account settings"
-description: "Manage your profile, password, and personal tokens, view session status, and understand offline password recovery in the Dopbase Admin UI."
+description: "Manage your profile, password, and personal tokens, view session status, and understand offline password recovery in the Vault Admin UI."
 ---
 
 # Account settings
@@ -51,7 +51,7 @@ Choose **New token**:
 - **Start from**: **AI agent** picks Names only for 30 days, **Script** picks
   Read for 90 days. Change anything and it becomes **Custom**.
 - **Name**: lowercase letters, numbers, and hyphens, such as `claude-laptop`.
-  Leave it empty and Dopbase picks one, such as `token-7kq2mx`. Two of your
+  Leave it empty and Vault picks one, such as `token-7kq2mx`. Two of your
   live tokens can't share a name, but a revoked or expired token's name is
   free to use again.
 - **Can**: Names only, Read, or Write. Levels above what your role allows are
@@ -61,7 +61,7 @@ Choose **New token**:
   limit. Personal tokens always expire.
 
 A line at the bottom sums it up, for example "claude-laptop can list names in
-payments until Nov 26, 2026, and never more than you can." Dopbase shows the
+payments until Nov 26, 2026, and never more than you can." Vault shows the
 token once, so copy it straight into a secret store.
 
 ## Audit tokens

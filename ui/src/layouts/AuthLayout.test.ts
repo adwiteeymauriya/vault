@@ -42,7 +42,7 @@ describe("AuthLayout", () => {
       /\s+/g,
       " ",
     );
-    expect(footer?.trim()).toBe(`Self-hosted, Dopbase ${__APP_VERSION__}`);
+    expect(footer?.trim()).toBe(`Self-hosted, Vault ${__APP_VERSION__}`);
   });
 
   it("says Secure cloud on a dopbase.dev workspace", () => {
@@ -53,7 +53,7 @@ describe("AuthLayout", () => {
 
   it("prefers the server's own version once it answers", () => {
     const host = mount({ version: "9.9.9" });
-    expect(byId(host, "auth-version")?.textContent).toContain("Dopbase 9.9.9");
+    expect(byId(host, "auth-version")?.textContent).toContain("Vault 9.9.9");
   });
 
   it("shows the dial at full strength behind the headline", () => {

@@ -28,7 +28,7 @@ const NONCE_LENGTH: usize = 24;
 const KEY_LENGTH: usize = 32;
 const HEADER_LENGTH: usize = MAGIC.len() + 1 + NONCE_LENGTH;
 const AAD: &[u8] = b"dopbase-cli-session-v2";
-/// The single login file Dopbase kept before logins were saved per server.
+/// The single login file Vault kept before logins were saved per server.
 /// It is moved into `logins/` the first time it is found.
 const LEGACY_SESSION_FILENAME: &str = "session";
 const LEGACY_VERSION: u8 = 1;
@@ -91,7 +91,7 @@ pub fn load_slot(
   };
   let payload: SessionPayload = decrypt(directory, &stored, VERSION, AAD)?;
   if payload.token.is_empty() {
-    bail!("saved Dopbase session is invalid. Run dopbase logout and dopbase login");
+    bail!("saved Vault session is invalid. Run dopbase logout and dopbase login");
   }
   if payload.server != server.url {
     return Ok(None);
@@ -117,7 +117,7 @@ pub fn save_slot(
   email: Option<&str>,
 ) -> Result<()> {
   if token.is_empty() {
-    bail!("Dopbase refused to save an empty session token");
+    bail!("Vault refused to save an empty session token");
   }
   let directory = data_directory(server)?;
   migrate_legacy(directory)?;
@@ -260,7 +260,7 @@ fn migrate_legacy(directory: &Path) -> Result<()> {
   };
   let legacy: LegacyPayload = decrypt(directory, &stored, LEGACY_VERSION, LEGACY_AAD)?;
   if legacy.token.is_empty() {
-    bail!("saved Dopbase session is invalid. Run dopbase logout and dopbase login");
+    bail!("saved Vault session is invalid. Run dopbase logout and dopbase login");
   }
   let login_path = slot_path(directory, &legacy.server_url, Slot::Login);
   if !login_path.exists() {
@@ -290,17 +290,15 @@ fn decrypt<T: for<'de> Deserialize<'de>>(
   aad: &[u8],
 ) -> Result<T> {
   if stored.len() <= HEADER_LENGTH || &stored[..MAGIC.len()] != MAGIC {
-    bail!("saved Dopbase session has an invalid format. Run dopbase logout and dopbase login");
+    bail!("saved Vault session has an invalid format. Run dopbase logout and dopbase login");
   }
   if stored[MAGIC.len()] != version {
-    bail!(
-      "saved Dopbase session uses an unsupported version. Run dopbase logout and dopbase login"
-    );
+    bail!("saved Vault session uses an unsupported version. Run dopbase logout and dopbase login");
   }
   let key_path = directory.join(SESSION_KEY_FILENAME);
   let key = read_key(&key_path).with_context(|| {
     format!(
-      "saved Dopbase session key is unavailable at {}. Run dopbase logout and dopbase login",
+      "saved Vault session key is unavailable at {}. Run dopbase logout and dopbase login",
       key_path.display()
     )
   })?;
@@ -317,12 +315,10 @@ fn decrypt<T: for<'de> Deserialize<'de>>(
     )
     .map(Zeroizing::new)
     .map_err(|_| {
-      anyhow::anyhow!(
-        "could not decrypt saved Dopbase session. Run dopbase logout and dopbase login"
-      )
+      anyhow::anyhow!("could not decrypt saved Vault session. Run dopbase logout and dopbase login")
     })?;
   serde_json::from_slice(&clear).map_err(|_| {
-    anyhow::anyhow!("saved Dopbase session is invalid. Run dopbase logout and dopbase login")
+    anyhow::anyhow!("saved Vault session is invalid. Run dopbase logout and dopbase login")
   })
 }
 
@@ -349,7 +345,7 @@ fn write_slot(
         aad: AAD,
       },
     )
-    .map_err(|_| anyhow::anyhow!("failed to encrypt Dopbase session"))?;
+    .map_err(|_| anyhow::anyhow!("failed to encrypt Vault session"))?;
   let mut envelope = Vec::with_capacity(HEADER_LENGTH + ciphertext.len());
   envelope.extend_from_slice(MAGIC);
   envelope.push(VERSION);
@@ -380,7 +376,7 @@ fn load_or_create_key(
     return read_key(path);
   }
   if any_saved(directory)? {
-    bail!("saved Dopbase session key is missing. Run dopbase logout and dopbase login");
+    bail!("saved Vault session key is missing. Run dopbase logout and dopbase login");
   }
   let mut generated = Zeroizing::new([0_u8; KEY_LENGTH]);
   getrandom::fill(generated.as_mut_slice())?;

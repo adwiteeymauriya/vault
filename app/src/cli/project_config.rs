@@ -19,7 +19,7 @@ pub const SCHEMA_URL: &str = "https://docs.dopbase.com/schema/dopbase.json";
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct ProjectSettings {
-  /// Editors read it to validate the file. Dopbase doesn't.
+  /// Editors read it to validate the file. Vault doesn't.
   #[serde(rename = "$schema", default)]
   pub schema: Option<String>,
   pub server: Option<String>,

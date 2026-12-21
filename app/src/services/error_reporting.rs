@@ -1,5 +1,5 @@
 //! Error reporting from the server and its web UI to Dopbase's Sentry
-//! projects. Only binaries from Dopbase's own release workflow know the
+//! projects. Only binaries from Vault's own release workflow know the
 //! projects, so builds from source and forks never report.
 //! `DOPBASE_ERROR_REPORTING=false` turns it off in an official binary.
 

@@ -58,7 +58,7 @@ test(
       );
       await step("It says it failed to query the latest release", async () => {
         expect(result.stderr).toContain(
-          "failed to query the latest Dopbase release",
+          "failed to query the latest Vault release",
         );
       });
       await step(
@@ -101,7 +101,7 @@ test(
       );
       await step("It tried GitHub and says the check failed", async () => {
         expect(result.stderr).toContain(
-          "failed to query the latest Dopbase release",
+          "failed to query the latest Vault release",
         );
         expect(proxy.requests).toEqual(["CONNECT api.github.com:443 HTTP/1.1"]);
       });

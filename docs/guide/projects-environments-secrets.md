@@ -1,11 +1,11 @@
 ---
 title: "Projects, environments, and secrets"
-description: "How Dopbase organizes application configuration: projects, environments, and individually managed secret records."
+description: "How Vault organizes application configuration: projects, environments, and individually managed secret records."
 ---
 
 # Projects, environments, and secrets
 
-Dopbase keeps its data model deliberately small. Most work happens within a
+Vault keeps its data model deliberately small. Most work happens within a
 project, an environment, and a set of secrets.
 
 ## Projects
@@ -15,7 +15,7 @@ A project represents one application or service, such as `payment-service`,
 
 Projects provide the scope for environments, membership, service tokens, and
 audit history. A project name should identify the application rather than the
-team that happens to own it today. Names are unique within one Dopbase server,
+team that happens to own it today. Names are unique within one Vault server,
 and every project also receives an immutable ID.
 
 Manage projects explicitly:
@@ -52,7 +52,7 @@ dopbase env show payment-service/staging
 
 ## Explicit targeting
 
-Dopbase does not save an active project or environment and does not add a
+Vault does not save an active project or environment and does not add a
 configuration file to the repository. Instead, commands accept either a
 readable environment reference or immutable ID:
 
@@ -79,7 +79,7 @@ STRIPE_SECRET_KEY
 REDIS_URL
 ```
 
-Dopbase does not treat an entire `.env` file as one database value. Individual
+Vault does not treat an entire `.env` file as one database value. Individual
 records allow one secret to be updated, audited, versioned, revealed, or rolled
 back without replacing everything else.
 
@@ -97,7 +97,7 @@ environment reveals without a prompt.
 
 ### Generated values
 
-Dopbase can make a random value for a secret your app makes up itself: a
+Vault can make a random value for a secret your app makes up itself: a
 session or JWT secret, an API token, a database password, a webhook signing
 secret or an encryption key. The value is made on the server and never shown
 when you save it. Reveal the secret to copy it.
@@ -140,14 +140,14 @@ dopbase secret set mobile/production ANDROID_KEYSTORE --file ./release.jks
 In the Admin UI, choose **File** in **Add secret** or **Edit value**, then drop
 the file on the upload box or pick it with **Choose file**.
 
-A value is always text, so Dopbase stores a file one of two ways:
+A value is always text, so Vault stores a file one of two ways:
 
 | File                                                    | Stored as                                |
 | ------------------------------------------------------- | ---------------------------------------- |
 | Text, such as `.pem`, `.key`, `.p8` or `.json`          | The text as it is, line endings included |
-| Anything else, such as `.p12`, `.pfx`, `.jks` or `.der` | Standard base64 text, encoded by Dopbase |
+| Anything else, such as `.p12`, `.pfx`, `.jks` or `.der` | Standard base64 text, encoded by Vault   |
 
-Dopbase also remembers the file's name and size. The name is saved in lower
+Vault also remembers the file's name and size. The name is saved in lower
 case, with spaces and other characters a URL would escape turned into `-`, so
 `My JSON secrets file.json` becomes `my-json-secrets-file.json`. Listings show
 the name and size in place of the masked value, and people with Names only access see them too. Any file
@@ -176,7 +176,7 @@ keystore's password is a separate secret: store it under its own key.
 ### Versions and rollback
 
 Every save gives a secret a new version number: setting it, importing it, or
-rolling it back. Dopbase keeps each version encrypted with the same envelope
+rolling it back. Vault keeps each version encrypted with the same envelope
 encryption as the current value, so you can see who changed a secret and when,
 and restore an earlier value:
 
@@ -193,7 +193,7 @@ see either the old value or the restored one, never a partial change.
 Retention keeps the value of the newest 20 versions of each secret. Older
 versions keep only their metadata (the change, who made it, and when) and
 show as `expired`. Change the count with `secret_history_versions` in
-`server.toml`, or `DOPBASE_SECRET_HISTORY_VERSIONS`, to anything from 2 to 1000. Dopbase applies it when a secret is next saved, so lowering the count
+`server.toml`, or `DOPBASE_SECRET_HISTORY_VERSIONS`, to anything from 2 to 1000. Vault applies it when a secret is next saved, so lowering the count
 does not remove old values from secrets that stop changing. Each retained
 version takes about the size of its value plus a few hundred bytes.
 
@@ -206,7 +206,7 @@ environment at once is not supported yet.
 
 Deleting an environment also removes its secrets, their version history, and
 its scoped tokens. Deleting a
-project removes all of its environments. Dopbase shows affected resource counts
+project removes all of its environments. Vault shows affected resource counts
 and requires confirmation or `--yes` before either operation.
 
 ## Environment inheritance
@@ -214,5 +214,5 @@ and requires confirmation or `--yes` before either operation.
 Inheritance is planned for a later release. It may allow environments to share
 non-varying values through a base environment while overriding selected keys.
 
-The final rules must stay easy to trace. Dopbase will not add inheritance if a
+The final rules must stay easy to trace. Vault will not add inheritance if a
 user cannot clearly determine which value reaches the application.

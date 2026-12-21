@@ -34,7 +34,7 @@ export interface RecoveryKitDetails {
 /** The text file "Download recovery kit" saves. */
 export function recoveryKitText(kit: RecoveryKitDetails): string {
   return [
-    "Dopbase recovery kit",
+    "Vault recovery kit",
     "",
     `Server: ${kit.origin}`,
     `Root account: ${kit.email}`,
@@ -48,7 +48,7 @@ export function recoveryKitText(kit: RecoveryKitDetails): string {
     "manager or a printed copy.",
     "",
     "To restore a backup on a new server:",
-    "1. Start Dopbase there and open the setup link it prints.",
+    "1. Start Vault there and open the setup link it prints.",
     "2. Choose Restore a backup and pick the .dop file.",
     "3. Paste the master key above.",
     "",

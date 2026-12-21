@@ -97,7 +97,7 @@ describe("DashboardLayout", () => {
 
   const sheet = () =>
     document.body.querySelector<HTMLElement>(
-      '[role="dialog"][aria-label="Dopbase"]',
+      '[role="dialog"][aria-label="Vault"]',
     );
 
   it("opens the navigation in a sheet from the top bar menu", async () => {

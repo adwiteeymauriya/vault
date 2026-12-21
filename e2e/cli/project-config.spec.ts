@@ -299,7 +299,7 @@ test(
         expect(status.project_file).toBe(join(dir, "dopbase.toml"));
         expect(status.server).toBe(app.url);
         expect(result.stderr).toContain(
-          `Dopbase warning: ignoring ${join(dir, "dopbase.json")} because ${join(dir, "dopbase.toml")} is in the same folder.`,
+          `Vault warning: ignoring ${join(dir, "dopbase.json")} because ${join(dir, "dopbase.toml")} is in the same folder.`,
         );
       },
     );
@@ -1251,7 +1251,7 @@ test(
       "It says your login is used, and the secret is saved",
       async () => {
         expect(result.stderr).toContain(
-          "Dopbase: this project's token can't do that, so your login is used instead.",
+          "Vault: this project's token can't do that, so your login is used instead.",
         );
         const keys = await app
           .cli(["--json", "secret", "list", env.development.ref], {
@@ -1289,7 +1289,7 @@ test(
     await step("It warns and runs with your login", async () => {
       expect(result.stdout).toBe(where.development);
       expect(result.stderr).toContain(
-        "Dopbase warning: this project's token was refused, so your login is used instead.",
+        "Vault warning: this project's token was refused, so your login is used instead.",
       );
     });
   },

@@ -1,6 +1,6 @@
 ---
 title: "Production operations: TLS, monitoring, upgrades"
-description: "Operate a Dopbase server safely: network and TLS setup, monitoring, upgrades, backups, and recovery for a secrets manager."
+description: "Operate a Vault server safely: network and TLS setup, monitoring, upgrades, backups, and recovery for a secrets manager."
 ---
 
 # Operations
@@ -11,19 +11,19 @@ Operating a secrets manager requires protecting both service availability and st
 
 Localhost is the expected development default. Any server reachable over a network needs authenticated encryption in transit, a deliberate bind address, and firewall rules that expose only the required interface.
 
-Terminate TLS with a reviewed reverse proxy and restrict the Dopbase listener to the network interfaces that need it.
+Terminate TLS with a reviewed reverse proxy and restrict the Vault listener to the network interfaces that need it.
 
-Behind a proxy, every connection Dopbase sees comes from the proxy, so the audit log would record the proxy's address for every action. List the proxy in `trusted_proxies` in `server.toml`, or in `DOPBASE_TRUSTED_PROXIES`, and Dopbase reads the client address from `X-Forwarded-For` for connections from that proxy only:
+Behind a proxy, every connection Vault sees comes from the proxy, so the audit log would record the proxy's address for every action. List the proxy in `trusted_proxies` in `server.toml`, or in `DOPBASE_TRUSTED_PROXIES`, and Vault reads the client address from `X-Forwarded-For` for connections from that proxy only:
 
 ```toml
 trusted_proxies = ["127.0.0.1", "172.16.0.0/12"]
 ```
 
-Dopbase reads the header from the right and stops at the first address that is not a trusted proxy, so a client cannot choose the address it is recorded under. Configure the proxy to set or append `X-Forwarded-For`, and list only proxies you run: any address on the list can claim to be any client.
+Vault reads the header from the right and stops at the first address that is not a trusted proxy, so a client cannot choose the address it is recorded under. Configure the proxy to set or append `X-Forwarded-For`, and list only proxies you run: any address on the list can claim to be any client.
 
 ## Secret history
 
-Dopbase keeps the value of the newest 20 versions of every secret so they can
+Vault keeps the value of the newest 20 versions of every secret so they can
 be [rolled back](/guide/projects-environments-secrets#versions-and-rollback).
 Set `secret_history_versions` in `server.toml`, or
 `DOPBASE_SECRET_HISTORY_VERSIONS`, to keep between 2 and 1000:
@@ -39,7 +39,7 @@ only metadata.
 
 ## Re-authentication interval
 
-Dopbase can ask for a fresh password or single sign-on confirmation before
+Vault can ask for a fresh password or single sign-on confirmation before
 sensitive actions: revealing or exporting secrets, managing access, minting
 tokens, and backups and restores. It is off by default. Set
 `reauth_interval_minutes` in `server.toml`, or
@@ -134,7 +134,7 @@ Application logs may include timestamps, operation names, request identifiers, s
 
 ## Upgrades
 
-Back up the database and master key before an upgrade. Review the [release notes](https://github.com/dopbase/dopbase/releases) for migration and compatibility information before replacing the executable.
+Back up the database and master key before an upgrade. Review the [release notes](https://github.com/adwiteeymauriya/vault/releases) for migration and compatibility information before replacing the executable.
 
 Replacing the executable doesn't upgrade 0.1.x to 0.2.0: 0.2.0 won't start on a
 0.1.x data directory. Back up on 0.1.x and restore into a fresh 0.2.0 instance,
@@ -154,7 +154,7 @@ An incident plan should cover a stolen database, exposed master key, leaked serv
 
 ## Production readiness checklist
 
-- A supported Dopbase release is installed.
+- A supported Vault release is installed.
 - TLS and network exposure are reviewed.
 - The database and master key use separate protected storage.
 - Backups are automated and restoration has been tested.

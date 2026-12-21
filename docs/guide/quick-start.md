@@ -1,58 +1,36 @@
 ---
 title: "Quick start: install and run your first app"
-description: "Install Dopbase, start a local secrets server, import an existing .env file, and run an application with its secrets."
+description: "Install Vault, start a local secrets server, import an existing .env file, and run an application with its secrets."
 ---
 
 # Quick start
 
-This walkthrough installs Dopbase {{version}}, starts a local server, imports an
+This walkthrough installs Vault {{version}}, starts a local server, imports an
 existing `.env` file, and runs an application with its secrets.
 
 ::: warning Upgrading from 0.1.9
-Dopbase {{version}} migrates an existing database when the server starts, and a
+Vault {{version}} migrates an existing database when the server starts, and a
 migrated database cannot go back to 0.1.9. Back up the database and
 `master.key` before you upgrade. Instances that are already set up do not need
 setup again. Databases and backups from unsupported earlier releases cannot be
 used.
 :::
 
-## 1. Install Dopbase
+## 1. Install Vault
 
-The shell installer downloads the matching tar.gz archive from GitHub Releases,
-shows download progress, verifies its SHA-256 checksum, and checks the binary's
-version before installing it. It requires curl, tar/gzip, and either sha256sum
-or shasum.
-
-On macOS or Linux, install to `~/.local/bin`:
+On macOS or Linux, install the public Vault release with Git and the GitHub CLI:
 
 ```bash
-curl -fsSL https://dopbase.com/install.sh | sh
+git clone https://github.com/adwiteeymauriya/vault.git vault-source
+bash vault-source/scripts/release/install.sh adwiteeymauriya/vault
+dopbase --version
 ```
 
-On Windows x64, in PowerShell:
-
-```powershell
-irm https://dopbase.com/install.ps1 | iex
-```
-
-The PowerShell installer downloads the zip from GitHub Releases, checks it
-against the release's `checksums.txt` and runs the binary's version check, the
-same way the shell installer does. It installs `dopbase.exe` in
-`%LOCALAPPDATA%\Programs\Dopbase` and adds that folder to your user `PATH`.
-Terminals that were already open need a restart to see it. Run the same line
-to update. Windows 11 on ARM runs the AMD64 build under emulation.
-
-Add the reported installation directory to `PATH` if the installer asks you
-to, then confirm the installation:
-
-```bash
-dopbase -v
-```
-
-Set `DOPBASE_INSTALL_DIR` to choose another directory and
-`DOPBASE_VERSION` to install a specific release. Mirrors can set
-`DOPBASE_REPOSITORY_URL`. An explicit
-`DOPBASE_DOWNLOAD_BASE_URL` still overrides the complete release download path.
+The installer verifies the SHA-256 checksum and binary version before installing
+`dopbase` to `~/.local/bin`. Add that directory to your `PATH` if needed. Set
+`DOPBASE_BIN_DIR` to use a different directory. An optional version argument
+selects a specific release. Vault publishes macOS and Linux builds for AMD64
+and ARM64. See [Vault releases](https://github.com/adwiteeymauriya/vault/releases).
 
 ## 2. Start the server
 
@@ -87,7 +65,7 @@ web UI settings and interrupted-reset recovery.
 The default local server exposes:
 
 ```text
-Dopbase {{version}}
+Vault {{version}}
 Keep control of what they can access.
 
 Public URL: http://localhost:8840
@@ -104,7 +82,7 @@ Keep this process running while you use the client.
 
 ## 4. Confirm the client configuration
 
-Open another terminal. With no configured server, Dopbase uses the local
+Open another terminal. With no configured server, Vault uses the local
 default automatically:
 
 ```bash
@@ -143,7 +121,7 @@ cd my-project
 dopbase init
 ```
 
-Dopbase shows the variable count and asks for a new target such as
+Vault shows the variable count and asks for a new target such as
 `my-project/development`. It then creates the project and environment in one
 transaction and stores every `.env` entry as an encrypted secret. After the
 import, it asks whether to delete `.env`, with Yes selected by default.
@@ -159,7 +137,7 @@ Use the readable environment reference while developing:
 dopbase run my-project/development -- npm start
 ```
 
-Dopbase retrieves that environment and adds its secrets to the child process.
+Vault retrieves that environment and adds its secrets to the child process.
 It does not write a new `.env` file to disk.
 
 For production and staging deployments, use immutable environment IDs and

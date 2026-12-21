@@ -5,7 +5,7 @@ use utoipa::ToSchema;
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct InstanceStatus {
-  /// Running Dopbase server version.
+  /// Running Vault server version.
   pub version: &'static str,
   /// Configured public base URL for this instance.
   pub public_url: String,
@@ -30,7 +30,7 @@ pub struct InstanceStatus {
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct StatusResponse {
-  /// Running Dopbase server version.
+  /// Running Vault server version.
   pub version: &'static str,
   /// Server process uptime in seconds.
   pub uptime_seconds: u64,
@@ -69,7 +69,7 @@ pub struct StatusResponse {
   pub observed_at: String,
 }
 
-/// The latest Dopbase release, as last seen on GitHub.
+/// The latest Vault release, as last seen on GitHub.
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct LatestRelease {

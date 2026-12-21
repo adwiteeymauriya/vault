@@ -466,7 +466,7 @@ describe("useAccountController edges", () => {
   it.each([
     [
       new ApiError(0, { NETWORK: "offline" }),
-      "Cannot reach the Dopbase server. Try again.",
+      "Cannot reach the Vault server. Try again.",
     ],
     [
       new ApiError(500, { INTERNAL_ERROR: "down" }),

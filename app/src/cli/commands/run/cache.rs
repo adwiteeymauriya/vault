@@ -144,7 +144,7 @@ async fn load_aliased(
       api,
       reference,
       format!(
-        "Dopbase at {} did not complete the runtime fetch within 5 seconds",
+        "Vault at {} did not complete the runtime fetch within 5 seconds",
         server.url
       ),
     ),
@@ -271,7 +271,7 @@ async fn load_runner_live(
     Ok(Err(error)) if client::is_missing_route(&error) => match expected {
       Some(reference) => load_aliased(server, api, reference, vec![RUNNER_ALIAS.to_owned()]).await,
       None => bail!(
-        "This Dopbase server can't pick the environment from a runner token. Pass ENVIRONMENT_REF or upgrade the server."
+        "This Vault server can't pick the environment from a runner token. Pass ENVIRONMENT_REF or upgrade the server."
       ),
     },
     Ok(Err(error)) if client::is_availability_error(&error) => {
@@ -282,7 +282,7 @@ async fn load_runner_live(
       api,
       expected,
       format!(
-        "Dopbase at {} did not complete the runtime fetch within 5 seconds",
+        "Vault at {} did not complete the runtime fetch within 5 seconds",
         server.url
       ),
     ),
@@ -436,7 +436,7 @@ fn concise_reason(error: &anyhow::Error) -> String {
     .to_string()
     .lines()
     .next()
-    .unwrap_or("Dopbase is unavailable")
+    .unwrap_or("Vault is unavailable")
     .to_owned()
 }
 

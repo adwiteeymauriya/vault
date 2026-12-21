@@ -66,10 +66,10 @@ fn update_message_explains_how_to_install_safely() {
 
   let message = update_message(&status);
 
-  assert!(message.contains("A new Dopbase release is available"));
+  assert!(message.contains("A new Vault release is available"));
   assert!(message.contains("Current version  \u{1b}[36m0.0.12"));
   assert!(message.contains("Latest version   \u{1b}[36m0.1.0"));
-  assert!(message.contains("Stop every running Dopbase server before updating."));
+  assert!(message.contains("Stop every running Vault server before updating."));
   assert!(message.contains("https://github.com/adwiteeymauriya/vault/releases/latest"));
   assert!(message.contains("checksums.txt"));
   assert!(message.contains("SHA-256"));

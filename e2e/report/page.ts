@@ -1,14 +1,14 @@
 // The HTML report page. build.ts replaces the data and font placeholders.
 // It follows the Admin UI (ui/src/style.css and components/ui): the same
 // dark tokens, purple accent, 6px corners, 14px text floor, sidebar and
-// tables, so a run reads like the rest of Dopbase.
+// tables, so a run reads like the rest of Vault.
 // The page script avoids template literals so this file can hold it as one.
 export const PAGE = String.raw`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>E2E report · Dopbase</title>
+<title>E2E report · Vault</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 64'%3E%3Cpath fill='%23c4a3fc' d='M6 0h14a20 20 0 0 1 20 20v4a20 20 0 0 1-20 20H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6Z'/%3E%3Cpath fill='%23c4a3fc' d='M20 20h14a20 20 0 0 1 20 20v4a20 20 0 0 1-20 20H20a6 6 0 0 1-6-6V26a6 6 0 0 1 6-6Z'/%3E%3Cpath fill='%23af8ef0' d='M34 20a20 20 0 0 1 6 .92V24a20 20 0 0 1-20 20h-6V26a6 6 0 0 1 6-6Z'/%3E%3C/svg%3E">
 <style>
 /*__FONT_FACE__*/
@@ -270,7 +270,7 @@ button.chip { border: 0; cursor: pointer; font: inherit; font-family: var(--mono
         <path fill="var(--brand-mark-overlap)" d="M34 20a20 20 0 0 1 6 .92V24a20 20 0 0 1-20 20h-6V26a6 6 0 0 1 6-6Z"/>
       </svg>
       <div>
-        <p class="brand-name">Dopbase</p>
+        <p class="brand-name">Vault</p>
         <p class="brand-sub">e2e report</p>
       </div>
     </div>
@@ -678,7 +678,7 @@ button.chip { border: 0; cursor: pointer; font: inherit; font-family: var(--mono
     });
     $("page-title").textContent = PAGES[name][0];
     $("page-sub").textContent = PAGES[name][1];
-    document.title = PAGES[name][0] + " · E2E report · Dopbase";
+    document.title = PAGES[name][0] + " · E2E report · Vault";
   }
   overviewPanel(); renderScenarios(); failuresPanel(); coveragePanel();
   window.addEventListener("hashchange", function () { show(); });

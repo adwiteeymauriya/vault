@@ -1,13 +1,13 @@
 ---
 title: "Give AI agents scoped access to projects"
-description: "Let an AI coding agent read Dopbase projects with a personal token or a shared AI agent account, limited to the projects, environments, and level it needs."
+description: "Let an AI coding agent read Vault projects with a personal token or a shared AI agent account, limited to the projects, environments, and level it needs."
 ---
 
 # AI agent access
 
 An AI coding agent often needs to know how a project is configured: which
 variables exist in each environment, which ones the code references but nobody
-has set, what belongs in `.env.example`. Dopbase gives it that with a token it
+has set, what belongs in `.env.example`. Vault gives it that with a token it
 uses through `DOPBASE_TOKEN`, limited to the projects and level you choose.
 
 There are two ways to do it:
@@ -26,7 +26,7 @@ Start with **Names only** (`metadata`). The agent can then list projects,
 environments, secret names, versions, timestamps, and the `.env` layout, which
 covers tasks such as:
 
-- checking that every variable the code references exists in Dopbase;
+- checking that every variable the code references exists in Vault;
 - comparing secret names across development, staging, and production;
 - finding a missing or renamed variable;
 - writing an `.env.example` with empty placeholders.
@@ -51,7 +51,7 @@ the filename and size, such as `AuthKey_8XK2P9.p8`.
 1. Open **Account** and choose **New token** under **Personal tokens**.
 2. Name it after the agent or machine, such as `laptop-agent`.
 3. Pick **Names only** and the project it needs, then a short expiry.
-4. Copy the token when it appears. Dopbase shows it once.
+4. Copy the token when it appears. Vault shows it once.
 
 Or from the CLI, signed in as yourself:
 
@@ -117,7 +117,7 @@ For example, ask a coding agent:
 
 ```text
 Find every environment variable referenced by this repository. Compare those
-names with payment-service/staging in Dopbase and report missing or unused
+names with payment-service/staging in Vault and report missing or unused
 names. Use metadata commands only. Do not attempt to reveal or change secrets.
 ```
 

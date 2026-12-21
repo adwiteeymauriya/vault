@@ -436,10 +436,10 @@ impl ApiClient {
     let write = !matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS);
     if status == reqwest::StatusCode::UNAUTHORIZED {
       eprintln!(
-        "Dopbase warning: this project's token was refused, so your login is used instead. Run `dopbase login` to replace it."
+        "Vault warning: this project's token was refused, so your login is used instead. Run `dopbase login` to replace it."
       );
     } else if status == reqwest::StatusCode::FORBIDDEN && write {
-      eprintln!("Dopbase: this project's token can't do that, so your login is used instead.");
+      eprintln!("Vault: this project's token can't do that, so your login is used instead.");
     } else {
       return false;
     }
@@ -530,7 +530,7 @@ impl ApiClient {
     let status = response.status();
     if classify_availability && status.is_server_error() {
       return Err(
-        AvailabilityError::new(format!("Dopbase at {} returned {status}", self.base_url)).into(),
+        AvailabilityError::new(format!("Vault at {} returned {status}", self.base_url)).into(),
       );
     }
     let bytes = if classify_availability {
@@ -733,7 +733,7 @@ impl ApiClient {
     self
       .active_token()
       .map(|token| token.as_str())
-      .context("Dopbase authentication is required")
+      .context("Vault authentication is required")
   }
 
   /// The run cache for the credential in use.
@@ -785,18 +785,18 @@ fn transport_error(
   // `limit` is the request's limit, not the connect limit that ran out.
   let message = if error.is_connect() {
     format!(
-      "Could not connect to Dopbase at {base_url}.\n\
+      "Could not connect to Vault at {base_url}.\n\
 Check that the server is running and verify the active server with `dopbase status`."
     )
   } else if error.is_timeout() {
     format!(
-      "Dopbase at {base_url} did not respond within {}.\n\
+      "Vault at {base_url} did not respond within {}.\n\
 Check the network connection and that the server is running, then try again.",
       describe_limit(limit)
     )
   } else {
     format!(
-      "The request to Dopbase at {base_url} failed before a response was received.\n\
+      "The request to Vault at {base_url} failed before a response was received.\n\
 Check DNS, TLS, proxy, and network settings, then try again."
     )
   };
@@ -945,13 +945,13 @@ pub fn validate_runner_token(token: &str) -> Result<()> {
 
   let encoded = token
     .strip_prefix(RUNNER_TOKEN_PREFIX)
-    .context("Enter a Dopbase runner token beginning with dbs_.")?;
+    .context("Enter a Vault runner token beginning with dbs_.")?;
   if encoded.len() != 43
     || encoded
       .bytes()
       .any(|byte| !(byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_')))
   {
-    bail!("Enter a valid Dopbase runner token.");
+    bail!("Enter a valid Vault runner token.");
   }
   Ok(())
 }
@@ -1143,7 +1143,7 @@ async fn browser_approval(
     .unwrap_or(600);
 
   let (title, action) = match approval {
-    BrowserApproval::Login => ("Dopbase login", "Approve this login in the Admin UI"),
+    BrowserApproval::Login => ("Vault login", "Approve this login in the Admin UI"),
     BrowserApproval::Confirmation {
       has_password: false,
     } => (
@@ -1156,7 +1156,7 @@ async fn browser_approval(
     ),
   };
   eprintln!(
-    "{title}\nServer: {}\n\n{action}. Copy this link into a browser where you can sign in to Dopbase:\n\n    {approval_url}\n\nThen check that the page shows this code:\n\n    {user_code}\n",
+    "{title}\nServer: {}\n\n{action}. Copy this link into a browser where you can sign in to Vault:\n\n    {approval_url}\n\nThen check that the page shows this code:\n\n    {user_code}\n",
     client.base_url
   );
   if open_browser {
@@ -1259,7 +1259,7 @@ async fn prompt_login(server: &ResolvedServer) -> Result<(String, Zeroizing<Stri
 }
 
 fn prompt_credentials(server_url: &str) -> Result<(String, Zeroizing<String>)> {
-  eprintln!("Dopbase login\nServer: {server_url}\n");
+  eprintln!("Vault login\nServer: {server_url}\n");
   let email = prompt::email("Email:", CliCancelled::Login)?;
   let password = prompt::password("Password:", false, CliCancelled::Login)?;
   Ok((email, password))
@@ -1325,7 +1325,7 @@ async fn acquire_human_client_with_credential(
     if source == CredentialSource::FolderToken
       && let Some(login) = fallback
     {
-      eprintln!("Dopbase: this project's token can't do that, so your login is used instead.");
+      eprintln!("Vault: this project's token can't do that, so your login is used instead.");
       return Box::pin(acquire_human_client_with_credential(
         server,
         Credential {
@@ -1513,5 +1513,5 @@ pub fn authenticated_client(
   if credential.token.is_some() {
     return ApiClient::for_credential(server, credential);
   }
-  bail!("Dopbase authentication is required. Run `dopbase login` first or set DOPBASE_TOKEN.")
+  bail!("Vault authentication is required. Run `dopbase login` first or set DOPBASE_TOKEN.")
 }

@@ -280,7 +280,7 @@ const runCommands = computed(() => [
           <div class="flex min-w-0 flex-1 flex-col gap-2.5">
             <div>
               <p class="text-[15px] font-semibold leading-5 text-ink">
-                Run your app with Dopbase
+                Run your app with Vault
               </p>
               <p class="mt-1 text-sm leading-[22px] text-ink-faint">
                 Run it through the CLI and the secrets arrive as environment

@@ -22,7 +22,7 @@ async fn restore_rejects_when_server_is_offline() {
   let err = app::cli::commands::execute(cli).await.unwrap_err();
   let msg = err.to_string();
   assert!(
-    msg.contains("Cannot perform restore: Dopbase server at http://127.0.0.1:1 is not connected or offline (live status required)"),
+    msg.contains("Cannot perform restore: Vault server at http://127.0.0.1:1 is not connected or offline (live status required)"),
     "unexpected message: {msg}"
   );
 }

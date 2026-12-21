@@ -178,7 +178,7 @@ describe("Status page", () => {
     const banner = find(host, "status-banner")!;
     expect(banner.dataset.tone).toBe("crit");
     expect(banner.textContent).toContain("2 things need attention");
-    expect(banner.textContent).toContain("Dopbase 0.2.0 · up 6d 4h");
+    expect(banner.textContent).toContain("Vault 0.2.0 · up 6d 4h");
   });
 
   it("badges each failing check with its severity", async () => {

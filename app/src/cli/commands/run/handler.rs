@@ -50,7 +50,7 @@ pub(crate) async fn execute(
     && client::is_authentication_error(error)
   {
     eprintln!(
-      "Dopbase warning: this project's token was refused, so your login is used instead. Run `dopbase login` to replace it."
+      "Vault warning: this project's token was refused, so your login is used instead. Run `dopbase login` to replace it."
     );
     let api = ApiClient::for_credential(
       server,
@@ -101,7 +101,7 @@ pub(crate) async fn execute(
   match &loaded.source {
     RuntimeSource::Live { cache_warning } => {
       if let Some(warning) = cache_warning {
-        eprintln!("Dopbase warning: {warning}");
+        eprintln!("Vault warning: {warning}");
       }
     }
     RuntimeSource::Cache {
@@ -110,7 +110,7 @@ pub(crate) async fn execute(
       reason,
     } => {
       eprintln!(
-        "Dopbase warning: {}. Using encrypted cache fetched at {fetched_at} ({age} old).",
+        "Vault warning: {}. Using encrypted cache fetched at {fetched_at} ({age} old).",
         reason.trim_end_matches('.')
       );
     }
@@ -119,31 +119,31 @@ pub(crate) async fn execute(
   let selection = select(loaded.entries, &options, |key| env::var_os(key).is_some())?;
   if !selection.skipped.is_empty() {
     eprintln!(
-      "Dopbase warning: skipped reserved name(s): {}",
+      "Vault warning: skipped reserved name(s): {}",
       selection.skipped.join(", ")
     );
   }
   if !selection.blocked.is_empty() {
     eprintln!(
-      "Dopbase warning: skipped name(s) that can load code into the child: {}. Name them in --only to inject them.",
+      "Vault warning: skipped name(s) that can load code into the child: {}. Name them in --only to inject them.",
       selection.blocked.join(", ")
     );
   }
   if !selection.missing.is_empty() {
     eprintln!(
-      "Dopbase warning: --only key(s) not stored: {}",
+      "Vault warning: --only key(s) not stored: {}",
       selection.missing.join(", ")
     );
   }
   if !selection.dangerous.is_empty() {
     eprintln!(
-      "Dopbase warning: these names can change how programs load or run: {}",
+      "Vault warning: these names can change how programs load or run: {}",
       selection.dangerous.join(", ")
     );
   }
   if !selection.preserved.is_empty() {
     eprintln!(
-      "Dopbase: kept existing value for: {}",
+      "Vault: kept existing value for: {}",
       selection.preserved.join(", ")
     );
   }
@@ -167,7 +167,7 @@ pub(crate) async fn execute(
   // token's environment to itself.
   if runner {
     eprintln!(
-      "Dopbase: {injected} on {}, source={}{shell}",
+      "Vault: {injected} on {}, source={}{shell}",
       server.url,
       loaded.source.as_str()
     );
@@ -177,7 +177,7 @@ pub(crate) async fn execute(
       .map(|chosen| format!(", from {}", chosen.origin))
       .unwrap_or_default();
     eprintln!(
-      "Dopbase: {}/{} ({}) on {}{origin}, {injected}, source={}{shell}",
+      "Vault: {}/{} ({}) on {}{origin}, {injected}, source={}{shell}",
       loaded.project,
       loaded.environment,
       loaded.environment_id,
@@ -187,7 +187,7 @@ pub(crate) async fn execute(
   }
   let signals = Signals::detect();
   if !selection.mount.is_empty() {
-    // Dopbase stays alive as the parent here: it writes the files, runs the
+    // Vault stays alive as the parent here: it writes the files, runs the
     // child, and deletes them when the child ends.
     return mount::run(
       &launch,
@@ -203,9 +203,9 @@ pub(crate) async fn execute(
   for entry in selection.inject {
     child_command.env(entry.key, entry.value);
   }
-  // With no terminal to signal every step of a shell string, Dopbase stays
+  // With no terminal to signal every step of a shell string, Vault stays
   // as the parent and signals them itself. A single program gets signals
-  // directly, so it still replaces Dopbase below.
+  // directly, so it still replaces Vault below.
   if signals == Signals::Group && launch.shell_name().is_some() {
     let status = supervise::run(child_command, &program, signals).await?;
     return Ok(supervise::exit_code(status));
@@ -218,7 +218,7 @@ pub(crate) async fn execute(
     let error = child_command.as_std_mut().exec();
     Err(error).with_context(|| format!("failed to start {program}"))
   }
-  // Windows can't replace a process, so Dopbase waits for the command.
+  // Windows can't replace a process, so Vault waits for the command.
   #[cfg(not(unix))]
   {
     let status = supervise::run(child_command, &program, signals).await?;

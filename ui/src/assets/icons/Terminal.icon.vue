@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * TerminalIcon — Dopbase brand mark and CLI-related copy.
+ * TerminalIcon — Vault brand mark and CLI-related copy.
  * Inherit attrs so callers can override size/color via class or style.
  */
 defineOptions({ inheritAttrs: true });

@@ -1,11 +1,11 @@
 ---
 title: "REST API reference"
-description: "Dopbase exposes a versioned REST API with a generated OpenAPI 3 specification and Swagger UI from a running server."
+description: "Vault exposes a versioned REST API with a generated OpenAPI 3 specification and Swagger UI from a running server."
 ---
 
 # REST API
 
-Dopbase exposes the versioned REST API used by the CLI and embedded Admin UI.
+Vault exposes the versioned REST API used by the CLI and embedded Admin UI.
 Fresh startup enters [automatic setup](/cli/setup); complete it before using
 authenticated endpoints.
 Enable API documentation with `dopbase server start --docs`. The generated OpenAPI 3
@@ -555,7 +555,7 @@ The CLI sends `User-Agent: dopbase/<version>` and warns once per command when
 the server is a minor or major release ahead. Set `DOPBASE_VERSION_WARNING=false`
 to hide the warning.
 
-A request whose User-Agent names a Dopbase CLI older than 0.2.0, such as
+A request whose User-Agent names a Vault CLI older than 0.2.0, such as
 `dopbase/0.1.9`, gets `400` `CLI_UPGRADE_REQUIRED` with the command to update,
 before authentication runs. The check reads only a User-Agent of the form
 `dopbase/X.Y.Z`, so browsers, scripts, and 0.1.x CLIs (which send no

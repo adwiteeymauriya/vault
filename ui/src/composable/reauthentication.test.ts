@@ -300,7 +300,7 @@ it.each([
   [
     "the server can't be reached",
     new ApiError(0, { NETWORK_ERROR: "offline" }),
-    "Cannot reach the Dopbase server.",
+    "Cannot reach the Vault server.",
   ],
   [
     "there were too many tries",

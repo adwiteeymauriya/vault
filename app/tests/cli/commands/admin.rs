@@ -34,7 +34,7 @@ fn factory_reset_requires_a_local_database_inside_the_data_directory() {
   let missing = validate_factory_reset_target(&data_dir, &database)
     .unwrap_err()
     .to_string();
-  assert!(missing.contains("only available on the Dopbase server host"));
+  assert!(missing.contains("only available on the Vault server host"));
 
   std::fs::create_dir(&data_dir).unwrap();
   std::fs::write(&database, b"database").unwrap();
@@ -372,7 +372,7 @@ mod reset_password {
       let mut terminal = reset(data_dir);
       assert_eq!(terminal.finish().code(), Some(1));
       assert!(
-        terminal.transcript.contains("there's no Dopbase instance"),
+        terminal.transcript.contains("there's no Vault instance"),
         "{}",
         terminal.transcript
       );
@@ -399,7 +399,7 @@ mod reset_password {
     let mut terminal = reset(&fixture.data_dir);
     assert_eq!(terminal.finish().code(), Some(1));
     assert!(
-      terminal.transcript.contains("a newer version of Dopbase"),
+      terminal.transcript.contains("a newer version of Vault"),
       "{}",
       terminal.transcript
     );
@@ -590,7 +590,7 @@ mod connected_server {
       let transcript = terminal.transcript.replace(['\r', '\n'], "");
       assert!(
         transcript.contains(&format!(
-          "another Dopbase server is answering at {}, please run {command} action on that server",
+          "another Vault server is answering at {}, please run {command} action on that server",
           container.url
         )),
         "{transcript}"

@@ -1,13 +1,13 @@
 ---
 title: "Inject secrets into an app with dopbase run"
-description: "Start a child process with secrets injected from one explicit Dopbase environment using dopbase run."
+description: "Start a child process with secrets injected from one explicit Vault environment using the dopbase run command."
 ---
 
 # Run an application
 
 `dopbase run` starts a child process with secrets from one explicit environment.
 
-Use `--` to separate Dopbase arguments from the application command:
+Use `--` to separate Vault arguments from the application command:
 
 ```bash
 dopbase run payment-service/development -- npm run dev
@@ -27,12 +27,12 @@ so no active project selection is needed.
 ## Run a shell command
 
 After `--`, your command goes to the program as typed. Your own shell reads
-the line first, so `$API_TOKEN` in an argument is replaced before Dopbase has
+the line first, so `$API_TOKEN` in an argument is replaced before Vault has
 loaded anything, usually with nothing. `&&` and `|` are also handled by your
 shell, not by the command.
 
 Pass the whole command as one string with `--command`, or `-c`, instead.
-Dopbase loads the secrets and then runs the string in a shell that has them:
+Vault loads the secrets and then runs the string in a shell that has them:
 
 ```bash
 dopbase run payment-service/development --command 'curl -H "Authorization: Bearer $API_TOKEN" https://api.internal/health'
@@ -40,13 +40,13 @@ dopbase run payment-service/production -c 'npm run migrate && npm start'
 ```
 
 Use single quotes. In double quotes your shell expands `$API_TOKEN` before
-Dopbase starts, and the command gets an empty value.
+Vault starts, and the command gets an empty value.
 
 The string runs in the shell that `SHELL` names when that is bash, dash, zsh,
 fish, ksh, csh or tcsh. Otherwise it runs in `sh`, which is also what happens
 in most CI jobs and containers, where `SHELL` isn't set. The run banner names
 the shell, as in `shell=zsh`. A stored secret called `SHELL` reaches the
-command like any other secret but never picks the shell. Dopbase never prints
+command like any other secret but never picks the shell. Vault never prints
 the string, because it can hold a token you typed in.
 
 On Windows the string always runs with `cmd /C`, so a variable is written
@@ -63,7 +63,7 @@ with the shell's exit code, which is the exit code of the last command it ran.
 A stop has to reach every step of a string such as
 `npm run migrate && npm start`, and not only the shell that runs them. In your
 terminal, Ctrl-C already does that. With no terminal, as in CI, systemd,
-Kubernetes or `docker` without `-t`, Dopbase stays running as the parent,
+Kubernetes or `docker` without `-t`, Vault stays running as the parent,
 gives the command a process group of its own, and sends every stop, hang-up,
 interrupt or quit it receives to that whole group. A `kill <pid>` from another
 terminal tab, or on a run started with `&`, still reaches only the shell. Stop
@@ -137,14 +137,14 @@ dopbase run -- ./payment-service
 ```
 
 An explicit positional environment takes precedence over `DOPBASE_ENV`. If
-neither is present, Dopbase uses the server-scoped default saved by:
+neither is present, Vault uses the server-scoped default saved by:
 
 ```bash
 dopbase env default payment-service/development
 dopbase run -- ./payment-service
 ```
 
-If no matching default exists, Dopbase stops with instructions for setting
+If no matching default exists, Vault stops with instructions for setting
 one. Use `dopbase env default --clear` to remove it. An empty `DOPBASE_ENV` is
 treated as a configuration error rather than falling back.
 
@@ -159,13 +159,13 @@ direction, or use the keyboard controls.
 
 ```mermaid
 flowchart TB
-    accTitle: How Dopbase injects runtime secrets
-    accDescr: Dopbase resolves the requested environment and fetches its secrets from the configured server. A successful response refreshes an encrypted local cache. If the server is unavailable, Dopbase can use a matching cache. It then injects the values into the child process without creating a .env file.
+    accTitle: How Vault injects runtime secrets
+    accDescr: Vault resolves the requested environment and fetches its secrets from the configured server. A successful response refreshes an encrypted local cache. If the server is unavailable, Vault can use a matching cache. It then injects the values into the child process without creating a .env file.
 
     START["dopbase run starts"] --> RESOLVE["Resolve the server, credential, and environment"]
     RESOLVE --> FETCH["Fetch the environment and runtime secrets"]
 
-    subgraph SERVER["Dopbase server"]
+    subgraph SERVER["Vault server"]
         AUTH["Authenticate and authorize the credential"]
         DATABASE[("Encrypted secrets at rest")]
         MASTER["Master key outside the database"]
@@ -246,7 +246,7 @@ dopbase run payment-service/production --only API_KEY,DATABASE_URL -- npm start
 dopbase run payment-service/production --only API_KEY --only DATABASE_URL -- npm start
 ```
 
-If a key named by `--only` is not stored in the environment, Dopbase stops
+If a key named by `--only` is not stored in the environment, Vault stops
 before the application starts and lists the missing names. Pass
 `--allow-missing` to start anyway; the missing names are then printed as a
 warning:
@@ -281,7 +281,7 @@ runs:
 dopbase run ops/production --mount SSH_PRIVATE -- ssh -i {SSH_PRIVATE} root@203.0.113.10
 ```
 
-For each mounted secret, Dopbase:
+For each mounted secret, Vault:
 
 1. writes the secret to a temporary file only you can read;
 2. replaces `{SSH_PRIVATE}` in the arguments after `--` with the file's path;
@@ -315,7 +315,7 @@ What ends up in the file depends on how the secret was stored:
 A pasted private key often loses its final line break, and `ssh` refuses a key
 file without one. When a plain value starts with `-----BEGIN` and has no final
 line break, the mounted file gets one. The stored secret is not changed.
-Base64 that was pasted by hand is not decoded, because Dopbase cannot tell it
+Base64 that was pasted by hand is not decoded, because Vault cannot tell it
 from any other text. Upload the file instead.
 
 `--mount` stops before the command starts when a key is not stored, is left
@@ -326,20 +326,20 @@ The files live in a folder only you can open. On Linux that is under
 `$XDG_RUNTIME_DIR` when it is set, which is memory only. Otherwise, and on
 macOS, it is your temporary directory, so the file is on disk while the
 command runs. On Windows it is the temporary folder in your user profile, and
-only you, SYSTEM and Administrators can open it. Dopbase refuses a folder there
+only you, SYSTEM and Administrators can open it. Vault refuses a folder there
 that someone else made.
 
 A plain `dopbase run` replaces itself with your command. A mounted run can't,
-because something has to delete the files afterwards, so Dopbase stays running
+because something has to delete the files afterwards, so Vault stays running
 as the parent, passes the terminal through, forwards a stop signal to the
 command, and exits with the command's exit code. With no terminal, the signal
 goes to the command's whole process group, as for `--command`. On Windows,
-Ctrl+C and Ctrl+Break reach the command straight from the console, and Dopbase
+Ctrl+C and Ctrl+Break reach the command straight from the console, and Vault
 waits for it to exit before deleting the files. When the console window closes,
-Dopbase ends the command first so it can still delete them. Signing out or
-shutting down may not leave Dopbase that chance. If it can't clean up, or is
+Vault ends the command first so it can still delete them. Signing out or
+shutting down may not leave Vault that chance. If it can't clean up, or is
 killed first, the next `dopbase run` removes what was left. On Windows the command and everything it started end
-with Dopbase, so they can't keep reading the secrets after that.
+with Vault, so they can't keep reading the secrets after that.
 
 On Windows a key named after a device, such as `CON`, `NUL`, `AUX` or `COM1`,
 can't be mounted, because Windows would open the device instead of a file.
@@ -377,10 +377,10 @@ those two keys and keeps the shell's `PORT` if it has one.
 
 ### Reserved names
 
-Some stored names are never injected, even when `--only` asks for them. Dopbase
+Some stored names are never injected, even when `--only` asks for them. Vault
 skips them and prints the skipped names, never their values, to standard error.
 
-- Dopbase control variables: `DOPBASE_TOKEN`, `DOPBASE_SERVER` and its old
+- Vault control variables: `DOPBASE_TOKEN`, `DOPBASE_SERVER` and its old
   name `DOPBASE_URL`, `DOPBASE_ENV`, `DOPBASE_DATA_DIR`, and
   `DOPBASE_SECRETS_PATH`. A stored secret cannot hand
   the child a different credential or server.
@@ -388,14 +388,14 @@ skips them and prints the skipped names, never their values, to standard error.
   `XDG_` or `LC_`. Replacing them could make the child run a different program
   or read a different home directory. Doppler and Infisical skip the same names.
 
-Dopbase also removes `DOPBASE_TOKEN` from the inherited environment, so the
+Vault also removes `DOPBASE_TOKEN` from the inherited environment, so the
 application never receives the credential used to fetch its secrets.
 
 ### Names that load code
 
 Some names make a program load extra code or run extra commands. A stored
 secret with one of these names could run code inside your application, or in
-a tool it starts, such as `git` on a CI runner. Dopbase skips them unless you
+a tool it starts, such as `git` on a CI runner. Vault skips them unless you
 name them in `--only`:
 
 - Loaders: `LD_PRELOAD`, `LD_LIBRARY_PATH`, `LD_AUDIT`,
@@ -416,11 +416,11 @@ memory limit, list it with the other keys the application uses:
 dopbase run payment-service/production --only API_KEY,NODE_OPTIONS -- npm start
 ```
 
-Dopbase then injects it and prints a warning that names it. Without `--only`,
+Vault then injects it and prints a warning that names it. Without `--only`,
 the warning lists the names it skipped instead.
 
 A few other names change program behavior without loading code: `NODE_VERSION`,
-`BROWSER`, `HOSTNAME`, `WINDIR`, and `USERPROFILE`. Dopbase injects them and
+`BROWSER`, `HOSTNAME`, `WINDIR`, and `USERPROFILE`. Vault injects them and
 prints a warning.
 
 If you did not expect one of these names in the environment, find out who
@@ -428,7 +428,7 @@ stored it before you run the application again.
 
 ### Order of precedence
 
-For each stored secret, Dopbase checks in this order:
+For each stored secret, Vault checks in this order:
 
 1. With `--only`, keys that were not named are left out.
 2. Reserved names are skipped.
@@ -442,7 +442,7 @@ the application's standard output stays clean.
 
 ## Runtime behavior
 
-Before starting the application, Dopbase writes the resolved project,
+Before starting the application, Vault writes the resolved project,
 environment, immutable ID, injected key count, and `live` or `cache` source to
 standard error. When filtering left keys out, the count reads `2 of 7 key(s)`. Cached runs also print the fetch timestamp and age. Values are
 never printed.
@@ -451,10 +451,10 @@ With a runner token the line leaves out the project, environment and ID, since
 that output usually lands in CI logs:
 
 ```text
-Dopbase: 12 key(s), source=live
+Vault: 12 key(s), source=live
 ```
 
-Dopbase then:
+Vault then:
 
 - Stops before launch if live retrieval fails and no usable matching cache is
   available, or when authentication, authorization, environment resolution,
@@ -464,4 +464,4 @@ Dopbase then:
 - Avoids retaining plaintext values after the child starts where practical.
 
 Applications still need to avoid printing their own environment variables.
-Dopbase cannot prevent a child process from logging a value after receiving it.
+Vault cannot prevent a child process from logging a value after receiving it.

@@ -130,9 +130,9 @@ pub fn router(state: AppState) -> Router {
   let mut router = Router::new().merge(modules::routes(&state));
   if state.config.docs_enabled {
     let mut openapi = modules::openapi();
-    openapi.info.title = "Dopbase API".to_string();
+    openapi.info.title = "Vault API".to_string();
     openapi.info.description = Some(
-      "API for managing Dopbase projects, environments, secrets, access, backups, and instance settings."
+      "API for managing Vault projects, environments, secrets, access, backups, and instance settings."
         .to_string(),
     );
     let components = openapi.components.get_or_insert_with(Default::default);
@@ -315,7 +315,7 @@ pub fn legacy_background_pid(data_dir: &std::path::Path) -> Option<u32> {
 /// How to stop the server [`legacy_background_pid`] found.
 pub fn legacy_background_hint(pid: u32) -> String {
   format!(
-    "An older Dopbase started a server in the background and it is still running (pid {pid}). Stop it with `kill {pid}`"
+    "An older Vault started a server in the background and it is still running (pid {pid}). Stop it with `kill {pid}`"
   )
 }
 
@@ -329,7 +329,7 @@ pub fn startup_banner(
   let public_url = public_url.trim_end_matches('/');
   let heading = Style::new().effects(Effects::BOLD);
   let mut rows = vec![
-    format!("{heading}Dopbase {}{heading:#}", env!("CARGO_PKG_VERSION")),
+    format!("{heading}Vault {}{heading:#}", env!("CARGO_PKG_VERSION")),
     "Keep control of what they can access.".to_string(),
     String::new(),
     format!("Public URL: {public_url}"),
@@ -415,7 +415,7 @@ async fn serve_instance(
   let _lock = InstanceLock::acquire(&config.database_url).map_err(|error| {
     match legacy_background_pid(&config.data_dir) {
       Some(pid) => anyhow::anyhow!(
-        "Dopbase server is already running for this database. {}, then start the server again",
+        "Vault server is already running for this database. {}, then start the server again",
         legacy_background_hint(pid)
       ),
       None => error,
@@ -510,7 +510,7 @@ async fn serve_instance(
       setup_token_message_with_email(public_url, setup, setup_email)
     );
   }
-  tracing::info!(%address,"Dopbase server started");
+  tracing::info!(%address,"Vault server started");
   // The audit head goes to the log at startup and shutdown, so the log
   // collector keeps a copy of it outside the database.
   crate::services::audit_chain::log_checkpoint(state.db.pool()).await;
@@ -689,7 +689,7 @@ impl InstanceLock {
     file
       .try_lock()
       .context(
-        "Dopbase server is already running for this database. \nStop the running server before starting another one",
+        "Vault server is already running for this database. \nStop the running server before starting another one",
       )?;
     Ok(Some(Self { file }))
   }
@@ -705,7 +705,7 @@ impl InstanceLock {
       Ok(()) => Ok(Some(Self { file })),
       Err(std::fs::TryLockError::WouldBlock) => Ok(None),
       Err(std::fs::TryLockError::Error(error)) => {
-        Err(error).context("failed to take the Dopbase database lock")
+        Err(error).context("failed to take the Vault database lock")
       }
     }
   }
@@ -726,7 +726,7 @@ impl InstanceLock {
       }
       Err(std::fs::TryLockError::WouldBlock) => Ok(true),
       Err(std::fs::TryLockError::Error(error)) => {
-        Err(error).context("failed to inspect the Dopbase database lock")
+        Err(error).context("failed to inspect the Vault database lock")
       }
     }
   }

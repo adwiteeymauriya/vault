@@ -1,6 +1,6 @@
 ---
 title: "Admin UI: manage secrets"
-description: "Set, reveal, replace, and delete secrets in the Dopbase Admin UI. Values stay hidden until you explicitly reveal one."
+description: "Set, reveal, replace, and delete secrets in the Vault Admin UI. Values stay hidden until you explicitly reveal one."
 ---
 
 # Managing secrets
@@ -63,7 +63,7 @@ has access** takes them there to find one.
 
 ## Set and delete
 
-- **Set a secret** by key name. Dopbase encrypts the value on the server before
+- **Set a secret** by key name. Vault encrypts the value on the server before
   it is stored. Setting an existing key replaces its value, and **Add secret**
   tells you when the key already exists before you save. **Trim whitespace**
   is on by default. Like `.trim()`, it removes spaces and line breaks at the
@@ -81,7 +81,7 @@ Deleting a secret also deletes its version history.
 
 **Add secret** and **Edit value** ask whether the value is **Text** or a
 **File**. Choose **File**, then drop the file on the upload box or click
-**Choose file**. One file makes one secret. When the Key box is empty, Dopbase
+**Choose file**. One file makes one secret. When the Key box is empty, Vault
 suggests a key from the filename, such as `RELEASE_JKS` for `release.jks`, and
 you can change it. The file's name is saved in lower case with spaces turned
 into `-`, so `My JSON secrets file.json` shows as `my-json-secrets-file.json`.
@@ -120,7 +120,7 @@ password like any reveal, and hides the value again after thirty seconds.
 **Roll back** saves the value of that version as a new version. The dialog
 asks you to confirm first and shows the version number the result gets.
 History is never changed, so you can roll back a rollback. If someone changed
-the secret while the dialog was open, Dopbase refuses the rollback, reloads
+the secret while the dialog was open, Vault refuses the rollback, reloads
 the history, and asks you to check it and try again.
 
 Apps get the restored value the next time they fetch secrets. Processes
@@ -180,11 +180,11 @@ The editor provides:
 
 - Syntax highlighting with a line-number gutter, and malformed lines flagged
   both inline and in a list below the editor.
-- Comments and blank lines are yours to keep. Dopbase remembers the layout
+- Comments and blank lines are yours to keep. Vault remembers the layout
   (ordering and comments) separately from the values, so they survive reloads
   and deploys.
 - A change summary before saving, grouped by added, updated, unchanged, and
-  deleted keys. Dopbase stores the changes only after you accept the summary.
+  deleted keys. Vault stores the changes only after you accept the summary.
 
 A value with line breaks, such as a certificate or formatted JSON, shows over
 several lines inside quotes. To add one, type the key and an opening quote,

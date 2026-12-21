@@ -41,7 +41,7 @@ const commands = ["dopbase login", "dopbase project create payments"];
       <h2
         id="setup-checklist-title"
         class="text-lg font-semibold leading-[26px] text-ink-strong">
-        Finish setting up Dopbase
+        Finish setting up Vault
       </h2>
       <p class="text-[15px] leading-6 text-ink-muted">
         One step left. This list goes away once your first project exists.

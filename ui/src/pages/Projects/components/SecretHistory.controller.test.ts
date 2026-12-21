@@ -308,7 +308,7 @@ describe("useSecretHistoryController", () => {
     );
     const { controller: c } = makeController();
     await vi.waitFor(() =>
-      expect(c.loadError.value).toBe("Cannot reach the Dopbase server."),
+      expect(c.loadError.value).toBe("Cannot reach the Vault server."),
     );
     expect(c.versions.value).toBeNull();
     expect(c.retainedVersions.value).toBeNull();

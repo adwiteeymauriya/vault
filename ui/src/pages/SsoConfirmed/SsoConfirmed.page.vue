@@ -35,7 +35,7 @@ onMounted(() => {
       <h1 class="text-2xl font-semibold text-ink-strong">Not confirmed</h1>
       <DbAlert>{{ error }}</DbAlert>
       <p class="text-sm text-ink-muted">
-        Close this tab and try again from Dopbase.
+        Close this tab and try again from Vault.
       </p>
     </div>
     <div v-else class="flex flex-col items-center gap-5 text-center">
@@ -47,7 +47,7 @@ onMounted(() => {
         <h1 class="text-2xl font-semibold text-ink-strong">Confirmed</h1>
         <p class="text-sm text-ink-muted">
           This tab closes on its own. If it doesn't, close it and go back to
-          Dopbase.
+          Vault.
         </p>
       </div>
     </div>

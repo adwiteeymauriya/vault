@@ -184,7 +184,7 @@ async fn dopbase_server_picks_the_server() {
 async fn a_leftover_config_toml_is_ignored() {
   use super::support::{command, output, success};
   let directory = TempDir::new().unwrap();
-  // An older Dopbase writes `config.toml` again when it runs after a newer one.
+  // An older Vault writes `config.toml` again when it runs after a newer one.
   let leftover = directory.path().join("config.toml");
   std::fs::write(
     &leftover,
@@ -394,7 +394,7 @@ async fn connect_skips_the_live_check_only_for_this_machines_instance() {
     .args(["connect", &local_url]);
   failure(
     &output(unreachable, None).await,
-    &format!("Could not connect to Dopbase at {local_url}"),
+    &format!("Could not connect to Vault at {local_url}"),
   );
   assert_eq!(std::fs::read(&config_path).unwrap(), before);
 
@@ -439,7 +439,7 @@ async fn connect_local_fails_when_tls_fails_instead_of_calling_it_stopped() {
   let result = output(connect, None).await;
   failure(
     &result,
-    &format!("Could not connect to Dopbase at {https_url}"),
+    &format!("Could not connect to Vault at {https_url}"),
   );
   assert!(
     !String::from_utf8_lossy(&result.stdout).contains("No server is running"),
@@ -473,7 +473,7 @@ async fn connect_local_refuses_a_non_dopbase_answer() {
     .args(["connect", "local"]);
   failure(
     &output(connect, None).await,
-    "the server is not a compatible Dopbase v1 server",
+    "the server is not a compatible Vault v1 server",
   );
   assert_eq!(std::fs::read(&config_path).unwrap(), before);
 }
@@ -499,7 +499,7 @@ async fn connect_refuses_to_leave_the_local_foreground_server() {
     .args(["connect", &destination.url]);
   failure(
     &output(connect, None).await,
-    &format!("{} is a Dopbase server running from", fixture.url),
+    &format!("{} is a Vault server running from", fixture.url),
   );
   assert_eq!(std::fs::read(&config_path).unwrap(), before);
 }

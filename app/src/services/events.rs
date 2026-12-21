@@ -1,4 +1,4 @@
-//! The audit event catalog: every action Dopbase records, as one type.
+//! The audit event catalog: every action Vault records, as one type.
 //! Writers can only record an action listed here, and readers ask an
 //! action what it is (does it change secret values? hand them out?)
 //! instead of keeping their own lists of names that go stale.
@@ -303,7 +303,7 @@ impl Action {
     }
   }
 
-  /// The action stored under `name`, if Dopbase knows it.
+  /// The action stored under `name`, if Vault knows it.
   pub fn parse(name: &str) -> Option<Self> {
     Self::ALL.into_iter().find(|action| action.as_str() == name)
   }

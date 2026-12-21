@@ -18,7 +18,7 @@ use crate::{
   services::authx::Capability,
 };
 
-/// A part of Dopbase the server can turn off.
+/// A part of Vault the server can turn off.
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, ToSchema, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Feature {
   /// Single sign-on with an OpenID Connect provider.

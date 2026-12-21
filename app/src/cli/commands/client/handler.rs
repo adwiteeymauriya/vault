@@ -70,13 +70,13 @@ pub(crate) async fn connect(
     project_file: None,
   };
   // Nothing listening at our own instance just means it is not started yet.
-  // Anything that does answer must still be a compatible Dopbase server.
+  // Anything that does answer must still be a compatible Vault server.
   let reachable = match ApiClient::new(&prospective, None)?.health().await {
     Ok(health) => {
       if health.get("product").and_then(Value::as_str) != Some("dopbase")
         || health.get("apiVersion").and_then(Value::as_str) != Some("v1")
       {
-        bail!("the server is not a compatible Dopbase v1 server");
+        bail!("the server is not a compatible Vault v1 server");
       }
       true
     }
@@ -121,7 +121,7 @@ pub(crate) async fn connect(
       None => "Stop it with Ctrl+C".to_owned(),
     };
     bail!(
-      "{} is a Dopbase server running from {}. {stop} before you switch away from it, then run `dopbase connect` again",
+      "{} is a Vault server running from {}. {stop} before you switch away from it, then run `dopbase connect` again",
       current.url,
       server_config.data_dir.display()
     );
@@ -184,7 +184,7 @@ async fn confirm_server_switch(
   current: &str,
   target: &str,
 ) -> Result<()> {
-  eprintln!("Change active Dopbase server?\nCurrent: {current}\nNew:     {target}\n\nThis will:");
+  eprintln!("Change active Vault server?\nCurrent: {current}\nNew:     {target}\n\nThis will:");
   eprintln!("- clear the saved default project and environment");
   eprintln!("Your login for each server stays saved.");
   prompt::confirm_with_cancel("Continue?", false, client::CliCancelled::ServerSwitch)
@@ -408,7 +408,7 @@ pub(crate) async fn ensure_server_is_connected(
 ) -> Result<()> {
   if !server_is_connected(server).await {
     bail!(
-      "Cannot perform {operation}: Dopbase server at {} is not connected or offline (live status required).\n\
+      "Cannot perform {operation}: Vault server at {} is not connected or offline (live status required).\n\
        Check that the server is running with `dopbase server start` and verify the server with `dopbase status`.",
       server.url
     );

@@ -159,7 +159,7 @@ async fn guided_init_imports_and_deletes_the_source_only_after_confirmation() {
   let mut command = fixture.command();
   command.current_dir(working.path()).arg("init");
   let mut terminal = Terminal::new(command);
-  terminal.reply("Import into Dopbase?", "n\r");
+  terminal.reply("Import into Vault?", "n\r");
   assert!(terminal.finish().success());
   assert!(
     fixture
@@ -173,7 +173,7 @@ async fn guided_init_imports_and_deletes_the_source_only_after_confirmation() {
   let mut command = fixture.command();
   command.current_dir(working.path()).arg("init");
   let mut terminal = Terminal::new(command);
-  terminal.reply("Import into Dopbase?", "y\r");
+  terminal.reply("Import into Vault?", "y\r");
   terminal.reply("Project/environment", "guided/local\r");
   terminal.reply("Delete .env now?", "y\r");
   assert!(terminal.finish().success());
@@ -247,7 +247,7 @@ async fn guided_init_asks_again_after_a_target_it_cannot_use() {
   let mut command = fixture.command();
   command.current_dir(working.path()).arg("init");
   let mut terminal = Terminal::new(command);
-  terminal.reply("Import into Dopbase?", "y\r");
+  terminal.reply("Import into Vault?", "y\r");
   terminal.reply("Project/environment", "no-environment\r");
   terminal.reply("Project/environment", "taken/local\r");
   terminal.reply("Project/environment", "fresh/local\r");
@@ -278,7 +278,7 @@ async fn guided_init_keeps_the_env_file_when_told_to() {
   let mut command = fixture.command();
   command.current_dir(working.path()).arg("init");
   let mut terminal = Terminal::new(command);
-  terminal.reply("Import into Dopbase?", "y\r");
+  terminal.reply("Import into Vault?", "y\r");
   terminal.reply("Project/environment", "kept/local\r");
   terminal.reply("Delete .env now?", "n\r");
   assert!(terminal.finish().success());
@@ -304,7 +304,7 @@ async fn guided_init_leaves_an_env_file_that_changed_after_it_was_read() {
   let mut command = fixture.command();
   command.current_dir(working.path()).arg("init");
   let mut terminal = Terminal::new(command);
-  terminal.reply("Import into Dopbase?", "y\r");
+  terminal.reply("Import into Vault?", "y\r");
   terminal.reply("Project/environment", "edited/local\r");
   std::fs::write(&source, b"API_KEY=edited-meanwhile\n").unwrap();
   terminal.reply("Delete .env now?", "y\r");

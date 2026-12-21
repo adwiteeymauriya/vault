@@ -11,7 +11,7 @@ import { VersionProxy } from "./support.ts";
 
 const app = useServer();
 
-const WARNING = "Warning: The server runs Dopbase";
+const WARNING = "Warning: The server runs Vault";
 
 /** The version the test server reports on /health. */
 async function serverVersion(): Promise<string> {
@@ -121,7 +121,7 @@ test(
       await step("stderr has the warning exactly once", async () => {
         expect(warnings(result.stderr)).toBe(1);
         expect(result.stderr).toContain(
-          `Warning: The server runs Dopbase ${ahead} and this CLI is ${version}. Run \`dopbase update\`.`,
+          `Warning: The server runs Vault ${ahead} and this CLI is ${version}. Run \`dopbase update\`.`,
         );
       });
     } finally {

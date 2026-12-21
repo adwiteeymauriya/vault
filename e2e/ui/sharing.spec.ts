@@ -70,6 +70,11 @@ test(
     await app.make.secret(env, "SAVED_KEY");
     await app.signIn(page);
     await step("Open MCP setup from the sidebar", async () => {
+      await expect(page).toHaveTitle("Vault Admin UI");
+      const icon = await page.request.get("/vault-logo.png");
+      expect(icon.ok()).toBe(true);
+      expect(icon.headers()["content-type"]).toContain("image/png");
+
       await page.getByRole("link", { name: "MCP setup", exact: true }).click();
       await expect(
         page.getByRole("heading", { name: "MCP setup", exact: true }),

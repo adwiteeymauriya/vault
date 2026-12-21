@@ -22,7 +22,7 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
 ///
 /// An address can look like this instance and still be another one: a
 /// container published on this instance's port answers on the same
-/// loopback address. So when this instance is stopped and a Dopbase server
+/// loopback address. So when this instance is stopped and a Vault server
 /// answers at the connected address anyway, that server is someone else.
 pub(super) async fn ensure_connected_here(
   command: &str,
@@ -37,14 +37,12 @@ pub(super) async fn ensure_connected_here(
     bail!("please connect to local instance to perform {command} action");
   }
   if !InstanceLock::is_held(&config.database_url)? && answers_as_dopbase(url).await {
-    bail!(
-      "another Dopbase server is answering at {url}, please run {command} action on that server"
-    );
+    bail!("another Vault server is answering at {url}, please run {command} action on that server");
   }
   Ok(())
 }
 
-/// Whether a Dopbase server answers its health check at `url`.
+/// Whether a Vault server answers its health check at `url`.
 async fn answers_as_dopbase(url: &str) -> bool {
   // Redirects are off, so only an HTTPS `url` needs root certificates.
   let Ok(client) = reqwest::Client::builder()

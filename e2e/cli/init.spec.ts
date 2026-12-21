@@ -325,7 +325,7 @@ test(
   async () => {
     test.setTimeout(60_000);
     const answers = (project: string) => [
-      { wait: "Import into Dopbase?", send: "y\r" },
+      { wait: "Import into Vault?", send: "y\r" },
       { wait: "Project/environment", send: `${project}/local\r` },
       { wait: "Delete .env now?", send: "n\r" },
     ];

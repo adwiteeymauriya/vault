@@ -54,4 +54,4 @@ staged=$(mktemp "$destination/.dopbase.XXXXXXXX")
 install -m 755 "$work/dopbase" "$staged"
 mv -f "$staged" "$destination/dopbase"
 staged=
-printf 'Installed Dopbase v%s in %s/dopbase\n' "$version" "$destination"
+printf 'Installed Vault v%s in %s/dopbase\n' "$version" "$destination"

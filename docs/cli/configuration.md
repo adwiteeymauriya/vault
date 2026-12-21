@@ -1,11 +1,11 @@
 ---
 title: "CLI client configuration (dopbase.toml)"
-description: "How the Dopbase CLI stores its global settings and logins, reads a project file, and picks the server, environment and credential for each command."
+description: "How the Vault CLI stores its global settings and logins, reads a project file, and picks the server, environment and credential for each command."
 ---
 
 # Client configuration
 
-Dopbase keeps your server, logins and an optional default environment in a
+Vault keeps your server, logins and an optional default environment in a
 global configuration in your home folder. A repository can also carry a
 [project file](#project-file), `dopbase.json` or `dopbase.toml`, that picks
 the server, project and environment for commands run inside it.
@@ -23,7 +23,7 @@ file. Setup and startup create a missing `dopbase.toml` with commented examples.
 Startup also recreates missing reference files for an initialized instance. The examples leave
 the implicit local connection and unset default environment unchanged.
 
-If a configured remote server is unavailable, Dopbase fails clearly. It never
+If a configured remote server is unavailable, Vault fails clearly. It never
 falls back to localhost, Cloud, or another server.
 
 ## Configuration file
@@ -35,7 +35,7 @@ macOS and Linux: ~/.dopbase/dopbase.toml
 Windows:         %USERPROFILE%\.dopbase\dopbase.toml
 ```
 
-Releases up to 0.2.3 called this file `config.toml`. Dopbase no longer reads
+Releases up to 0.2.3 called this file `config.toml`. Vault no longer reads
 it, so after upgrading run `dopbase connect <URL>` and
 `dopbase env default` again. You can delete the old file.
 
@@ -45,7 +45,7 @@ over the environment variable.
 
 The generated file describes every client setting with commented examples.
 Existing files stay untouched during setup and server startup. When `connect` or
-`env default` saves settings, Dopbase writes the reference at the top and the
+`env default` saves settings, Vault writes the reference at the top and the
 active settings below `# Saved client settings`. Edit active settings there
 instead of uncommenting an example for the same key.
 
@@ -58,7 +58,7 @@ project = "payment-service"
 environment = "development"
 ```
 
-`server` is omitted when the implicit local server is active. Dopbase
+`server` is omitted when the implicit local server is active. Vault
 writes configuration atomically and restricts file permissions to the current
 user where the platform supports them. Unknown keys are refused with the
 key's name, so an old `server_url` line is never ignored silently.
@@ -107,14 +107,14 @@ staging = "staging"
 | `project`     | The project a bare environment name belongs to, so `staging` means `payment-service/staging` |
 | `environment` | The environment commands use when you don't pass one                                         |
 | `branches`    | Git branch to environment. A match wins over `environment`                                   |
-| `$schema`     | Lets editors check and complete the file. Dopbase ignores it                                 |
+| `$schema`     | Lets editors check and complete the file. Vault ignores it                                   |
 
 Every key is optional. An unknown key is refused with its name, so a typo
 such as `enviroment` fails instead of being ignored.
 
-Dopbase looks for the file in the folder you run a command in, then in each
+Vault looks for the file in the folder you run a command in, then in each
 parent folder, and uses the first one it finds. When one folder has both,
-`dopbase.toml` wins and Dopbase warns that it ignored `dopbase.json`. The
+`dopbase.toml` wins and Vault warns that it ignored `dopbase.json`. The
 global `~/.dopbase/dopbase.toml` is never read as a project file.
 
 `dopbase init` writes a `dopbase.json` into the folder it runs in after the
@@ -125,7 +125,7 @@ put in it.
 ### Branches
 
 A branch matches on its full name first, then on the part after its last
-`/`, so `release/staging` uses the `staging` entry. Dopbase reads the branch
+`/`, so `release/staging` uses the `staging` entry. Vault reads the branch
 from `.git/HEAD`, so git doesn't have to be installed. Worktrees and
 submodules work. A detached HEAD matches nothing and falls through to
 `environment`.
@@ -134,7 +134,7 @@ submodules work. A detached HEAD matches nothing and falls through to
 
 A cloned repository can name any server, and a token sent to the wrong one
 is a leaked token. So the first time a project file points at a server this
-computer hasn't used, Dopbase asks before it sends any credential:
+computer hasn't used, Vault asks before it sends any credential:
 
 ```text
 ? Trust this server https://example.dopbase.dev and continue? (y/N)
@@ -143,12 +143,12 @@ computer hasn't used, Dopbase asks before it sends any credential:
 For a plain `http://` server, the question comes after the same warning
 `dopbase connect` shows: the traffic isn't encrypted.
 
-A yes adds the server to `trusted-servers` beside `dopbase.toml`, and Dopbase
+A yes adds the server to `trusted-servers` beside `dopbase.toml`, and Vault
 doesn't ask again. A server you already have a login or a folder token for,
 or the one your global file saves, counts as confirmed, and so does the
 server `dopbase init` writes into the project file. Without a terminal the command stops and tells you to
 confirm it in a terminal or set `DOPBASE_SERVER`. A server from `--server`,
-`DOPBASE_SERVER` or the global file is your own choice, so Dopbase never asks
+`DOPBASE_SERVER` or the global file is your own choice, so Vault never asks
 about it.
 
 `dopbase env default` refuses to run where a project file picks the server,
@@ -164,13 +164,13 @@ dopbase connect https://example.dopbase.dev
 ```
 
 `connect` accepts an absolute URL. Remote servers must use HTTPS, HTTP is
-limited to `localhost` and loopback IP addresses. Dopbase normalizes the URL,
+limited to `localhost` and loopback IP addresses. Vault normalizes the URL,
 rejects embedded credentials, query strings, and fragments, then verifies that
 the address is a compatible server. The new server is saved only after
 validation succeeds. A failed connection leaves the previous configuration and
 credential unchanged.
 
-After validation, Dopbase asks for confirmation. A successful switch clears
+After validation, Vault asks for confirmation. A successful switch clears
 the saved default project and environment, which belong to the old server.
 Your login for the old server stays saved, so switching back doesn't need a
 new login. When the current server is a local server running from the same
@@ -192,11 +192,11 @@ dopbase login
 
 The `local` alias resolves to the public URL of the instance in the same data
 directory, which is `http://localhost:8840` by default. On that default URL
-Dopbase removes the `server` setting; any other public URL is saved. Your
+Vault removes the `server` setting; any other public URL is saved. Your
 login for the previous server stays saved either way. The local server can be
-stopped when you switch: if nothing answers at its URL, Dopbase switches
+stopped when you switch: if nothing answers at its URL, Vault switches
 anyway and asks you to start it. Something that answers but isn't a
-compatible Dopbase server is still refused.
+compatible Vault server is still refused.
 
 Persistent switching is rejected while `DOPBASE_SERVER` is set because that
 environment variable would override the newly saved server.
@@ -208,9 +208,9 @@ under `logins/` beside `dopbase.toml`, one file per server.
 `dopbase login --token` reads an existing runner or personal token from a
 masked prompt or standard input and saves it the same way. The random
 32-byte key is stored separately in `session-key`. The token is never written
-to `dopbase.toml`, a project file or a Dopbase server's SQLite database.
+to `dopbase.toml`, a project file or a Vault server's SQLite database.
 
-Before logins were saved per server, Dopbase kept one login in a `session`
+Before logins were saved per server, Vault kept one login in a `session`
 file. The first command that needs it moves it into `logins/`.
 
 ### Tokens for one folder
@@ -222,13 +222,13 @@ narrower choice. A folder token is stored under `folders/` and is used only
 in that folder and the folders below it.
 
 A folder token belongs to the server it was saved for. If the project file
-later names another server, for example after a `git pull`, Dopbase doesn't
+later names another server, for example after a `git pull`, Vault doesn't
 use the token there, and it doesn't count as you confirming the new server.
 You're asked before anything goes to it.
 
 A runner token saved for a folder locks it to the token's environment, which
 is handy for a checkout that should only ever see `development`. When a
-folder token is refused, Dopbase falls back to your login for that server:
+folder token is refused, Vault falls back to your login for that server:
 
 - A rejected or expired token (401) switches to your login for the rest of
   the command, with a warning.
@@ -256,7 +256,7 @@ saved here.
 
 On macOS and Linux, the data directory, `logins/` and `folders/` are mode
 `0700`, and `session-key` and every saved login and folder token are mode
-`0600`. On Windows, a data directory Dopbase creates can only be opened by
+`0600`. On Windows, a data directory Vault creates can only be opened by
 you, SYSTEM and Administrators, and everything in it inherits that. A folder
 that already exists, such as one you made for `--data-dir`, keeps the access
 it has. Keeping the key in its own file
@@ -300,7 +300,7 @@ unless `--yes` is present. `--dry-run` shows the matching entries without
 writing files. Both commands support global `--json` output.
 
 Cleanup rewrites the encrypted document atomically while holding its lock. If
-the last entry is removed, Dopbase deletes that server's cache document but
+the last entry is removed, Vault deletes that server's cache document but
 keeps the local cache key and lock file. The next successful live run creates a
 new document.
 
@@ -342,7 +342,7 @@ same safe fields for diagnostics and automation:
 ```
 
 The server status is `connected` with a `live` source when the health check
-succeeds. It is `offline` with a `cache` source when Dopbase cannot be reached;
+succeeds. It is `offline` with a `cache` source when Vault cannot be reached;
 the remaining fields still come from safe local configuration and session
 metadata. The health probe times out after three seconds.
 
@@ -363,11 +363,11 @@ those saved for this folder only, or a token in `DOPBASE_TOKEN`. In JSON,
 `none`, and `identity` is the kind of credential:
 `admin` (a saved login session), `human`, `runner`, `personal_token`,
 `ai_agent` (an agent token from before personal tokens), `unknown`, or `none`.
-Dopbase reads the kind from the token prefix, so it does not confirm that the
+Vault reads the kind from the token prefix, so it does not confirm that the
 token is valid. Environment credentials have no email in status output.
 
 Role is the account's role as the server names it, such as `Root`, `Admin`,
-`Member`, `Auditor`, `AI agent`, or a custom role. Dopbase asks the server, so
+`Member`, `Auditor`, `AI agent`, or a custom role. Vault asks the server, so
 the role is only shown while it is connected; offline, it reads
 `unknown (server offline)` and the JSON `role` is `null`. Runner tokens act for
 one environment and have no role. A personal token reaches at most what its
@@ -424,11 +424,11 @@ from `--server` or `DOPBASE_SERVER`, it saves that server too and says so.
 branch or a file is never a surprise:
 
 ```text
-Dopbase: payment-service/development (env_482731) on https://example.dopbase.dev, from /home/alex/src/payments/dopbase.json, 12 key(s), source=live
+Vault: payment-service/development (env_482731) on https://example.dopbase.dev, from /home/alex/src/payments/dopbase.json, 12 key(s), source=live
 ```
 
 A stored credential is used only when its server matches the effective server.
-Dopbase never sends a saved token to a server selected by an unrelated
+Vault never sends a saved token to a server selected by an unrelated
 `--server` or `DOPBASE_SERVER` override.
 
 Command-line and environment-variable overrides affect only the current
@@ -437,11 +437,11 @@ along with the default.
 
 ## Multiple instances on one machine
 
-Each Dopbase server instance has its own address and server-owned SQLite
+Each Vault server instance has its own address and server-owned SQLite
 database. For example, two local instances might listen on ports `8840` and
 `8377`.
 
-Only one server can be globally active, though Dopbase keeps your login for
+Only one server can be globally active, though Vault keeps your login for
 each server you use. A project file can point a repository at another one:
 
 ```bash

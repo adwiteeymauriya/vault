@@ -31,6 +31,8 @@ use crate::{
   utils::env_layout::valid_key,
 };
 
+mod browser;
+
 const PAGE: &str = "/share/secret";
 const SCRIPT: &str = "/share/secret.js";
 const STYLES: &str = "/share/secret.css";
@@ -38,14 +40,16 @@ const PREFIX: &str = "dpshare_";
 
 pub(super) fn routes(state: &AppState) -> Router<AppState> {
   if !state.config.public_sharing {
-    return Router::new();
+    return browser::routes();
   }
-  Router::new()
-    .route(PAGE, get(page))
-    .route(SCRIPT, get(script))
-    .route(STYLES, get(styles))
-    .route(api::SHARE_REDEEM, post(redeem))
-    .layer(DefaultBodyLimit::max(1024))
+  browser::routes().merge(
+    Router::new()
+      .route(PAGE, get(page))
+      .route(SCRIPT, get(script))
+      .route(STYLES, get(styles))
+      .route(api::SHARE_REDEEM, post(redeem))
+      .layer(DefaultBodyLimit::max(1024)),
+  )
 }
 
 #[derive(OpenApi)]
@@ -53,7 +57,9 @@ pub(super) fn routes(state: &AppState) -> Router<AppState> {
 struct Doc;
 
 pub(super) fn openapi() -> utoipa::openapi::OpenApi {
-  Doc::openapi()
+  let mut spec = Doc::openapi();
+  spec.merge(browser::openapi());
+  spec
 }
 
 fn unavailable() -> HttpError {
@@ -286,7 +292,7 @@ struct Redeem {
 
 /// Reveal one public share. Available only when public sharing is enabled.
 #[utoipa::path(post, path = api::SHARE_REDEEM, tag = "Secret sharing", request_body = Redeem,
-  responses((status = 200, description = "One-time text secret", body = inline(crate::http::HttpResponseFormat<Value>)),
+  responses((status = 200, description = "Revealed text secret", body = inline(crate::http::HttpResponseFormat<Value>)),
             (status = 404, description = "Share unavailable"),
             (status = 429, description = "Too many redemption attempts")))]
 async fn redeem(
@@ -348,9 +354,12 @@ async fn consume(
   // The write lock serializes permission revalidation, consumption, and audit.
   // No competing request can receive the value after this transaction commits.
   let mut change = Change::begin(state.db.pool()).await?;
-  let share: Share = sqlx::query_as("DELETE FROM secret_shares WHERE token_hash=? AND expires_at > ? RETURNING id, issuer_id, collection_id, key, version")
+  let share: Option<Share> = sqlx::query_as("DELETE FROM secret_shares WHERE token_hash=? AND expires_at > ? RETURNING id, issuer_id, collection_id, key, version")
     .bind(token::hash(raw)).bind(Utc::now().timestamp())
-    .fetch_optional(&mut *change).await?.ok_or_else(unavailable)?;
+    .fetch_optional(&mut *change).await?;
+  let Some(share) = share else {
+    return browser::consume(state, change, raw).await;
+  };
   let issuer = credentials::personal_in(state, &mut change, None, Some(&share.issuer_id))
     .await
     .map_err(hide_denied)?

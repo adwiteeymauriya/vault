@@ -69,6 +69,8 @@ fn with_params(
 }
 
 pub const MCP: &str = api_path!("/mcp");
+pub const SHARES: &str = api_path!("/secret-shares");
+pub const SHARE_ITEM: &str = api_path!("/secret-shares/{id}");
 pub const SHARE_REDEEM: &str = api_path!("/secret-shares/redeem");
 
 pub mod docs {

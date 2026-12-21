@@ -142,6 +142,16 @@ export const router = createRouter({
       beforeEnter: redirectLegacyEnvironment,
     },
     {
+      path: "/secret-sharing",
+      name: "secret-sharing",
+      component: () => import("~/pages/Integrations/PublicSharing.page.vue"),
+    },
+    {
+      path: "/mcp-setup",
+      name: "mcp-setup",
+      component: () => import("~/pages/Integrations/McpSetup.page.vue"),
+    },
+    {
       path: "/backups",
       name: "backups",
       component: () => import("~/pages/Backups/Backups.page.vue"),

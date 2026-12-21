@@ -2,6 +2,10 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.15 - 2026-12-21
+
+The Admin UI adds Public sharing and MCP setup under Integrations. Create a public link from entered text or a saved secret, choose an expiration and view limit, and revoke active links. MCP setup provides a server URL, scoped-token guidance and copyable client configuration. Existing MCP-created public links remain single-use. Back up the data directory and master key before upgrading.
+
 ## 0.2.14 - 2026-12-21
 
 Vault adds OpenBao KV v2 reads for Doco-CD, Pocket ID sign-in, a bearer-authenticated MCP endpoint, signed-in and one-time public secret links, and rotation webhooks. OIDC and public sharing remain off by default. Back up the data directory and master key before upgrading. See the [changes since the last published release](https://github.com/adwiteeymauriya/vault/compare/0.2.12...0.2.14).

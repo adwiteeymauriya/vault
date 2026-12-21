@@ -44,6 +44,9 @@ pub async fn wipe(connection: &mut SqliteConnection) -> Result<(), sqlx::Error> 
   sqlx::query("DELETE FROM secret_shares")
     .execute(&mut *connection)
     .await?;
+  sqlx::query("DELETE FROM browser_secret_shares")
+    .execute(&mut *connection)
+    .await?;
   for table in INSTANCE_TABLES.iter().rev() {
     let statement = match *table {
       "roles" => "DELETE FROM roles WHERE builtin = 0",

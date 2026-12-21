@@ -46,6 +46,8 @@ const icons: Record<PageName, Component> = {
   agents: BotIcon,
   groups: UsersIcon,
   roles: SlidersHorizontalIcon,
+  "secret-sharing": KeyIcon,
+  "mcp-setup": BotIcon,
   status: ServerIcon,
   backups: ArchiveIcon,
   sso: KeyIcon,

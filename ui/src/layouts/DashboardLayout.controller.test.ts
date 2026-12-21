@@ -87,6 +87,7 @@ describe("useDashboardLayoutController", () => {
 
     expect(c.sections.value.map((section) => section.label)).toEqual([
       "Workspace",
+      "Integrations",
       "Instance",
     ]);
   });
@@ -160,6 +161,7 @@ describe("useDashboardLayoutController", () => {
     expect(c.sections.value.map((section) => section.label)).toEqual([
       "Workspace",
       "Access",
+      "Integrations",
       "Instance",
     ]);
   });

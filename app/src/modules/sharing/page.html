@@ -1,19 +1,21 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="referrer" content="no-referrer">
-    <meta name="robots" content="noindex, nofollow">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>Shared secret · Vault</title>
-    <link rel="stylesheet" href="/share/secret.css">
+    <link rel="stylesheet" href="/share/secret.css" />
     <script defer src="/share/secret.js"></script>
   </head>
   <body>
     <main>
       <p class="brand">Vault</p>
       <h1>Shared secret</h1>
-      <p id="status" role="status">You can reveal this secret once. Keep this page open until you’ve saved it.</p>
+      <p id="status" role="status">
+        Revealing this secret uses one of the link’s available views.
+      </p>
       <button id="reveal" type="button" disabled>Reveal secret</button>
       <section id="result" aria-label="Secret value" hidden>
         <h2 id="key"></h2>

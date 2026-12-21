@@ -34,6 +34,8 @@ export const pages = {
     capabilities: ["roles.manage"],
     feature: "rbac.roles",
   },
+  "secret-sharing": { label: "Public sharing", capabilities: [] },
+  "mcp-setup": { label: "MCP setup", capabilities: [] },
   status: { label: "Status", capabilities: [] },
   backups: { label: "Backups", capabilities: ["instance.backup"] },
   sso: {
@@ -55,6 +57,7 @@ export const sidebarSections: readonly {
 }[] = [
   { label: "Workspace", pages: ["projects", "audit"] },
   { label: "Access", pages: ["users", "agents", "groups", "roles"] },
+  { label: "Integrations", pages: ["secret-sharing", "mcp-setup"] },
   { label: "Instance", pages: ["status", "backups", "sso"] },
 ];
 

@@ -39,6 +39,7 @@ describe("visibleSections", () => {
     expect(sections.map((section) => section.label)).toEqual([
       "Workspace",
       "Access",
+      "Integrations",
       "Instance",
     ]);
     expect(sections.flatMap((s) => s.items.map((item) => item.name))).toEqual([
@@ -48,6 +49,8 @@ describe("visibleSections", () => {
       "agents",
       "groups",
       "roles",
+      "secret-sharing",
+      "mcp-setup",
       "status",
       "backups",
       "sso",
@@ -64,6 +67,7 @@ describe("visibleSections", () => {
       ]),
     ).toEqual([
       ["Workspace", ["projects", "audit"]],
+      ["Integrations", ["secret-sharing", "mcp-setup"]],
       ["Instance", ["status"]],
     ]);
   });

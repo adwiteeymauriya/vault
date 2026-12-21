@@ -2,14 +2,9 @@
 
 All notable changes to Dopbase are documented in this file.
 
-## 0.2.13 - 2026-12-21
+## 0.2.14 - 2026-12-21
 
-- Add optional OpenBao KV v2 read compatibility for Doco-CD, using Vault's existing scoped tokens and folder grants.
-- Add Pocket ID sign-in support. OIDC remains disabled by default.
-- Add a bearer-authenticated MCP endpoint for secret metadata and signed-in links. Optional public links let someone reveal a text secret once.
-- Add optional rotation webhooks that notify receivers of committed secret changes without sending values.
-
-Back up the data directory and master key before upgrading. Public sharing, OpenBao compatibility, and rotation webhooks require server configuration.
+Vault adds OpenBao KV v2 reads for Doco-CD, Pocket ID sign-in, a bearer-authenticated MCP endpoint, signed-in and one-time public secret links, and rotation webhooks. OIDC and public sharing remain off by default. Back up the data directory and master key before upgrading. See the [changes since the last published release](https://github.com/adwiteeymauriya/vault/compare/0.2.12...0.2.14).
 
 ## 0.2.12 - 2026-12-20
 

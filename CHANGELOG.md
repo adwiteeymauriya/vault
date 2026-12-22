@@ -2,6 +2,10 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.19 - 2026-12-22
+
+The recursive folder API can include canonical secret names derived from project, environment, folder and key. Set `includeCanonicalNames=true` to return `keyEntries` for synchronization. Metadata permissions still apply.
+
 ## 0.2.18 - 2026-12-21
 
 The password-reset page uses an example email address and tells admins to substitute their root account email.

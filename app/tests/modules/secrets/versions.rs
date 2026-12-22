@@ -473,6 +473,84 @@ async fn rollback_and_version_reveal_need_a_confirmed_project_manager() {
 }
 
 #[tokio::test]
+async fn recursive_lookup_includes_canonical_names_only_when_requested() {
+  let (_dir, _state, router, token, id) = admin_environment().await;
+  let folders = format!("/api/v1/environments/{id}/folders");
+  put_secret(&router, &token, &id, "API_KEY", "hidden-value").await;
+  for path in [
+    "/api-key",
+    "/api-key/cache",
+    "/api_D_key",
+    "/café now.v1",
+    "/empty",
+  ] {
+    let (status, body, _) = call(
+      &router,
+      "POST",
+      &folders,
+      Some(&token),
+      Some(json!({"op":"create","path":path})),
+    )
+    .await;
+    assert_eq!(status, 200, "{body}");
+    if path != "/empty" {
+      let folder = body["data"]["id"].as_str().unwrap();
+      put_secret(
+        &router,
+        &token,
+        &format!("{id}~{folder}"),
+        "API_KEY",
+        "hidden-value",
+      )
+      .await;
+    }
+  }
+
+  let index = format!("{folders}?keysUnder={id}&includeSelf=true");
+  let (_, original, _) = call(&router, "GET", &index, Some(&token), None).await;
+  let original = original["data"].as_array().unwrap();
+  assert!(
+    original
+      .iter()
+      .all(|folder| folder.get("keyEntries").is_none())
+  );
+
+  let (status, body, _) = call(
+    &router,
+    "GET",
+    &format!("{index}&includeCanonicalNames=true"),
+    Some(&token),
+    None,
+  )
+  .await;
+  assert_eq!(status, 200, "{body}");
+  let entries = body["data"].as_array().unwrap();
+  for (path, suffix) in [
+    ("/", "API_U_KEY"),
+    ("/api-key", "api_D_key__API_U_KEY"),
+    ("/api-key/cache", "api_D_key__cache__API_U_KEY"),
+    ("/api_D_key", "api_U_D_U_key__API_U_KEY"),
+    ("/café now.v1", "caf_XC3__XA9__X20_now_P_v1__API_U_KEY"),
+  ] {
+    let folder = entries
+      .iter()
+      .find(|folder| folder["path"] == path)
+      .unwrap();
+    assert_eq!(folder["keys"], json!(["API_KEY"]));
+    assert_eq!(
+      folder["keyEntries"],
+      json!([{"key":"API_KEY","canonicalName":format!("concurrency_D_test__production__{suffix}")}])
+    );
+  }
+  let empty = entries
+    .iter()
+    .find(|folder| folder["path"] == "/empty")
+    .unwrap();
+  assert_eq!(empty["keyEntries"], json!([]));
+  assert!(!body.to_string().contains("hidden-value"));
+}
+
+#[tokio::test]
 async fn nested_folder_isolation_and_runner_access() {
   let (_dir, _state, router, token, id) = admin_environment().await;
   let endpoint = format!("/api/v1/environments/{id}/folders");
@@ -518,7 +596,15 @@ async fn nested_folder_isolation_and_runner_access() {
   let subject = format!("runner:{}", data["data"]["token"]["id"].as_str().unwrap());
   let search = format!("{endpoint}?keysUnder={id}");
   assert_eq!(
-    call(&router, "GET", &search, Some(runner), None).await.0,
+    call(
+      &router,
+      "GET",
+      &format!("{search}&includeCanonicalNames=true"),
+      Some(runner),
+      None
+    )
+    .await
+    .0,
     403
   );
   let (_, listing, _) = call(&router, "GET", &endpoint, Some(&token), None).await;

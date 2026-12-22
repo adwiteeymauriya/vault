@@ -43,6 +43,31 @@ Search includes the selected folder and accessible descendants. A key matches if
 
 Both commands require a server with recursive key lookup and metadata access to the selected folder. They never request secret values. Plain `secret list` remains limited to the selected folder.
 
+## Canonical names for syncing
+
+Request canonical names from the recursive folder API.
+
+```http
+GET /api/v1/environments/{environment_id}/folders?keysUnder={environment_id}&includeSelf=true&includeCanonicalNames=true
+```
+
+The environment ID also identifies the root folder. Pass a nested folder ID as
+`keysUnder` to scope the lookup to that subtree. Each returned folder retains
+its `keys` array and adds `keyEntries` with the original `key` and derived
+`canonicalName`. The API applies the same metadata permissions and returns
+no secret values. Without the flag, it omits `keyEntries`.
+
+A root secret uses `project/environment/key`. Nested secrets also include
+every folder segment. The API preserves ASCII letters, digits, and case,
+joins segments with `__`, and escapes hyphens as `_D_`, underscores as `_U_`,
+and periods as `_P_`. Every other UTF-8 byte in a segment uses `_XHH_` with
+two uppercase hexadecimal digits.
+
+For example, `flaredog/prod/prod-stacks/pocket-id/ENCRYPTION_KEY` becomes
+`flaredog__prod__prod_D_stacks__pocket_D_id__ENCRYPTION_U_KEY`. Renaming or
+moving part of the path changes the canonical name. Check your destination's
+length, case, and character rules before writing a synced secret.
+
 ## Find a key in the Admin UI
 
 The Secrets tab lists subfolders above the current folder’s keys. Choose **Show all** to expand a long list. **Filter keys** matches partial names regardless of case. Start at Root to search the whole environment, or select a folder to limit results to its branch. This works even when the selected folder has no keys of its own.

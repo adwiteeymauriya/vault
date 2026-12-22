@@ -17,6 +17,7 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use sqlx::SqliteConnection;
+use std::fmt::Write as _;
 
 fn invalid() -> HttpError {
   HttpError::bad_request(
@@ -40,6 +41,17 @@ pub struct Folder {
   #[sqlx(skip)]
   #[serde(skip_serializing_if = "Option::is_none")]
   keys: Option<Vec<String>>,
+  #[sqlx(skip)]
+  /// Present with includeCanonicalNames on recursive key lookups.
+  #[serde(rename = "keyEntries", skip_serializing_if = "Option::is_none")]
+  key_entries: Option<Vec<CanonicalKeyEntry>>,
+}
+
+#[derive(Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct CanonicalKeyEntry {
+  key: String,
+  canonical_name: String,
 }
 
 #[derive(Deserialize)]
@@ -48,6 +60,8 @@ pub struct FolderQuery {
   keys_under: Option<String>,
   #[serde(default, rename = "includeSelf")]
   include_self: bool,
+  #[serde(default, rename = "includeCanonicalNames")]
+  include_canonical_names: bool,
 }
 
 pub async fn owner(
@@ -162,10 +176,38 @@ pub async fn authorize(
   Ok(env)
 }
 
+fn canonical_name(
+  project: &str,
+  environment: &str,
+  folder: &str,
+  key: &str,
+) -> String {
+  let mut name = String::new();
+  let segments = [project, environment]
+    .into_iter()
+    .chain(folder.trim_start_matches('/').split_terminator('/'))
+    .chain(std::iter::once(key));
+  for (index, segment) in segments.enumerate() {
+    if index > 0 {
+      name.push_str("__");
+    }
+    for byte in segment.bytes() {
+      match byte {
+        b'-' => name.push_str("_D_"),
+        b'_' => name.push_str("_U_"),
+        b'.' => name.push_str("_P_"),
+        b if b.is_ascii_alphanumeric() => name.push(char::from(b)),
+        b => write!(name, "_X{b:02X}_").expect("writing to a String cannot fail"),
+      }
+    }
+  }
+  name
+}
+
 /// List visible folders. With keysUnder, return only accessible descendants
 /// of that folder, including key names but never values or versions.
 #[utoipa::path(get,path=crate::constants::api::secrets::FOLDERS,tag="secrets",
- security(("bearerAuth"=[]),("cookieAuth"=[])),params(("environment_id"=String,Path),("keysUnder"=Option<String>,Query,description="Parent folder ID for recursive key lookup"),("includeSelf"=Option<bool>,Query,description="Include the selected folder with keysUnder")),
+ security(("bearerAuth"=[]),("cookieAuth"=[])),params(("environment_id"=String,Path),("keysUnder"=Option<String>,Query,description="Parent folder ID for recursive key lookup"),("includeSelf"=Option<bool>,Query,description="Include the selected folder with keysUnder"),("includeCanonicalNames"=Option<bool>,Query,description="Include keyEntries with a canonicalName for each key returned by keysUnder")),
  responses((status=200,description="Visible folders",body=inline(crate::http::HttpResponseFormat<Vec<Folder>>))))]
 pub async fn list(
   State(state): State<AppState>,
@@ -224,7 +266,24 @@ pub async fn list(
         grouped.entry(id).or_default().push(key);
       }
       for folder in chunk {
-        folder.keys = Some(grouped.remove(&folder.id).unwrap_or_default());
+        let keys = grouped.remove(&folder.id).unwrap_or_default();
+        if query.include_canonical_names {
+          folder.key_entries = Some(
+            keys
+              .iter()
+              .map(|key| CanonicalKeyEntry {
+                key: key.clone(),
+                canonical_name: canonical_name(
+                  &environment.project_name,
+                  &environment.name,
+                  &folder.path,
+                  key,
+                ),
+              })
+              .collect(),
+          );
+        }
+        folder.keys = Some(keys);
       }
     }
   }

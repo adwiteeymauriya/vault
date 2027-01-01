@@ -155,7 +155,7 @@ fn rpc_error(
 }
 
 fn tools(public_sharing: bool) -> Value {
-  let collection = json!({"type":"string","description":"Vault environment ID or the environment ID followed by ~ and the folder ID"});
+  let collection = json!({"type":"string","description":"Vault environment ID or a folder collection ID returned by list_folders"});
   let mut tools = vec![
     json!({"name":"list_folders","description":"List accessible folder paths and collection IDs in an environment, including nested folders and root when visible. Use a returned collection ID to list keys.",
      "inputSchema":{"type":"object","properties":{"environmentId":{"type":"string","description":"Vault environment ID"}},"required":["environmentId"],"additionalProperties":false},

@@ -21,7 +21,13 @@ test(
       op: "create",
       path: "/private",
     });
+    const nested = await app.api.must("POST", endpoint, {
+      op: "create",
+      path: "/private/nested",
+    });
+    await app.api.must("POST", endpoint, { op: "create", path: "/hidden" });
     await app.make.secret({ ...env, id: folder.id }, "PRIVATE_KEY");
+    await app.make.secret({ ...env, id: nested.id }, "NESTED_KEY");
     await grant(app, user, "metadata", { environment: env.id });
     const personal = await personalToken(app, user, {
       as: await app.apiAs(user),
@@ -86,6 +92,7 @@ test(
         expect(
           tools.body.result.tools.map((tool: { name: string }) => tool.name),
         ).toEqual([
+          "list_folders",
           "list_secret_keys",
           "get_secret_metadata",
           "open_secret_link",
@@ -100,17 +107,46 @@ test(
         expect(root.body.result.content[0].text).toContain("API_KEY");
         expect(root.body.result.content[0].text).not.toContain(value);
         expect((await call(folder.id)).body.result.isError).toBe(true);
-        for (const subject of [`account:${user.id}`, `token:${personal.id}`]) {
+        const listFolders = (environmentId: string) =>
+          rpc(
+            "tools/call",
+            { name: "list_folders", arguments: { environmentId } },
+            personal.token,
+          );
+        const visibleFolders = async () =>
+          JSON.parse((await listFolders(env.id)).body.result.content[0].text);
+        const rootFolder = { path: "/", collectionId: env.id };
+        expect(await visibleFolders()).toEqual([rootFolder]);
+        expect(
+          (await listFolders((await app.make.environment()).id)).body.result
+            .isError,
+        ).toBe(true);
+        for (const path of ["/private", "/private/nested"]) {
           await app.api.must("POST", endpoint, {
             op: "access",
-            path: "/private",
-            subject,
+            path,
+            subject: `account:${user.id}`,
             level: "metadata",
           });
         }
-        expect((await call(folder.id)).body.result.content[0].text).toContain(
-          "PRIVATE_KEY",
-        );
+        expect(await visibleFolders()).toEqual([rootFolder]);
+        for (const path of ["/private", "/private/nested"]) {
+          await app.api.must("POST", endpoint, {
+            op: "access",
+            path,
+            subject: `token:${personal.id}`,
+            level: "metadata",
+          });
+        }
+        const discovered = await visibleFolders();
+        expect(discovered).toEqual([
+          rootFolder,
+          { path: "/private", collectionId: folder.id },
+          { path: "/private/nested", collectionId: nested.id },
+        ]);
+        expect(
+          (await call(discovered[2].collectionId)).body.result.content[0].text,
+        ).toContain("NESTED_KEY");
       },
     );
   },

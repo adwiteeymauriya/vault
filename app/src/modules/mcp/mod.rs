@@ -12,9 +12,13 @@ use url::Url;
 use utoipa::OpenApi;
 
 use crate::{
+  extractors::require_metadata_access,
   http::HttpError,
   models::AuthIdentity,
-  modules::{secrets::service, sharing},
+  modules::{
+    secrets::{folders, service},
+    sharing,
+  },
   state::AppState,
 };
 
@@ -41,6 +45,12 @@ pub(super) fn openapi() -> utoipa::openapi::OpenApi {
 struct SecretArguments {
   collection_id: String,
   key: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct FolderArguments {
+  environment_id: String,
 }
 
 #[utoipa::path(post, path = crate::constants::api::MCP, tag = "MCP", request_body = Value,
@@ -147,6 +157,9 @@ fn rpc_error(
 fn tools(public_sharing: bool) -> Value {
   let collection = json!({"type":"string","description":"Vault environment ID or the environment ID followed by ~ and the folder ID"});
   let mut tools = vec![
+    json!({"name":"list_folders","description":"List accessible folder paths and collection IDs in an environment, including nested folders and root when visible. Use a returned collection ID to list keys.",
+     "inputSchema":{"type":"object","properties":{"environmentId":{"type":"string","description":"Vault environment ID"}},"required":["environmentId"],"additionalProperties":false},
+     "annotations":{"readOnlyHint":true}}),
     json!({"name":"list_secret_keys","description":"List secret key metadata in one environment or folder.",
      "inputSchema":{"type":"object","properties":{"collectionId":collection},"required":["collectionId"],"additionalProperties":false},
      "annotations":{"readOnlyHint":true}}),
@@ -191,6 +204,18 @@ async fn dispatch(
   arguments: Value,
 ) -> Result<Value, HttpError> {
   let invalid = |_| HttpError::bad_request("MCP_INVALID_ARGUMENTS", "Invalid tool arguments.");
+  if name == "list_folders" {
+    let args = serde_json::from_value::<FolderArguments>(arguments).map_err(invalid)?;
+    require_metadata_access(identity)?;
+    let visible =
+      folders::list_for(state, identity, &args.environment_id, Default::default()).await?;
+    return Ok(Value::Array(
+      visible
+        .into_iter()
+        .map(|folder| json!({"path":folder.path,"collectionId":folder.id}))
+        .collect(),
+    ));
+  }
   if name == "create_secret_share" {
     let args = serde_json::from_value::<ShareArguments>(arguments).map_err(invalid)?;
     return sharing::create(

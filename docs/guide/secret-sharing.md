@@ -23,7 +23,7 @@ Connect your MCP client to `https://vault.example.com/api/v1/mcp` with a scoped 
 | `create_secret_share` | A public link, share ID and expiry. Anyone holding the link can reveal the secret once.                                                    |
 | `revoke_secret_share` | Confirmation that an unused public link was removed. Pass the returned `shareId` to the same token that created it.                        |
 
-The first two tools take `collectionId` and `key`. Use an environment ID for its root, a folder ID, or `ENVIRONMENT_ID~FOLDER_ID`. For example, ask your MCP client to open the Admin UI for the named key. When you intend to send the value outside Vault, ask for a one-time public link specifically.
+The first two tools take `collectionId` and `key`. Call `list_folders` to find a folder's collection ID. Use the environment ID for its root. For example, ask your MCP client to open the Admin UI for the named key. When you intend to send the value outside Vault, ask for a one-time public link specifically.
 
 ## Enable public sharing
 

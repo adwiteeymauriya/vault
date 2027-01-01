@@ -34,8 +34,8 @@ fn denied() -> HttpError {
 
 #[derive(sqlx::FromRow, Serialize, utoipa::ToSchema)]
 pub struct Folder {
-  id: String,
-  path: String,
+  pub(crate) id: String,
+  pub(crate) path: String,
   #[sqlx(skip)]
   level: Level,
   #[sqlx(skip)]
@@ -54,7 +54,7 @@ pub(super) struct CanonicalKeyEntry {
   canonical_name: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 pub struct FolderQuery {
   #[serde(rename = "keysUnder")]
   keys_under: Option<String>,
@@ -215,11 +215,21 @@ pub async fn list(
   Path(env): Path<String>,
   Query(query): Query<FolderQuery>,
 ) -> Result<HttpResponse<Vec<Folder>>, HttpError> {
+  let visible = list_for(&state, &identity, &env, query).await?;
+  Ok(HttpResponse::ok(visible, "FOLDERS_FETCHED"))
+}
+
+pub(crate) async fn list_for(
+  state: &AppState,
+  identity: &AuthIdentity,
+  env: &str,
+  query: FolderQuery,
+) -> Result<Vec<Folder>, HttpError> {
   if query.keys_under.is_some() {
-    require_metadata_access(&identity)?;
+    require_metadata_access(identity)?;
   }
   let mut tx = state.db.pool().begin().await?;
-  let (environment, _) = authorize_in(&mut tx, &identity, &env, Level::Metadata).await?;
+  let (environment, _) = authorize_in(&mut tx, identity, env, Level::Metadata).await?;
   let rows = sqlx::query_as::<_, Folder>(
     "SELECT id,path FROM secret_folders WHERE environment_id=? ORDER BY path",
   )
@@ -228,7 +238,7 @@ pub async fn list(
   .await?;
   let mut visible = Vec::new();
   for mut folder in rows {
-    folder.level = effective(&mut tx, &identity, &folder.id, environment.level).await?;
+    folder.level = effective(&mut tx, identity, &folder.id, environment.level).await?;
     if folder.level >= Level::Metadata {
       visible.push(folder)
     }
@@ -287,7 +297,7 @@ pub async fn list(
       }
     }
   }
-  Ok(HttpResponse::ok(visible, "FOLDERS_FETCHED"))
+  Ok(visible)
 }
 
 #[derive(Deserialize, Serialize, utoipa::ToSchema)]

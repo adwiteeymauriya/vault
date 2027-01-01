@@ -2,6 +2,10 @@
 
 All notable changes to Dopbase are documented in this file.
 
+## 0.2.20 - 2027-01-01
+
+Vault MCP can list the nested folder paths and collection IDs a token can access. Use a returned ID to list secret keys in that folder.
+
 ## 0.2.19 - 2026-12-22
 
 The recursive folder API can include canonical secret names derived from project, environment, folder and key. Set `includeCanonicalNames=true` to return `keyEntries` for synchronization. Metadata permissions still apply.
